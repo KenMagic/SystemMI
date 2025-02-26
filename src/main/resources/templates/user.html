@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>User Page</title>
+</head>
+<body>
+
+<h2>User Dashboard</h2>
+<p th:text="${message}"></p>
+
+<!-- Chỉ hiện nếu user có role USER -->
+<div sec:authorize="hasRole('USER')">
+    <a href="/user">Trang cá nhân</a>
+</div>
+
+<!-- Đăng xuất -->
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Logout</button>
+</form>
+
+
+</body>
+</html>

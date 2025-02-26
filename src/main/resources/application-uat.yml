@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: SystemMI
+
+  datasource:
+    url: jdbc:sqlserver://localhost:1433;databaseName=demoscr;encrypt=false
+    username: sa
+    password: 123
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+  jpa:
+    database-platform: org.hibernate.dialect.SQLServerDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  devtools:
+    restart:
+      enabled: true
+
+server:
+  port: 9090
