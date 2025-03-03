@@ -1,0 +1,32 @@
+package pjto.SystemMI.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import pjto.SystemMI.model.Candidate;
+import pjto.SystemMI.repository.CandidateRepository;
+
+import java.util.List;
+
+@Service
+public class CandidateServiceImpl implements CandidateService {
+    private CandidateRepository candidateRepository;
+
+    @Autowired
+    public CandidateServiceImpl(CandidateRepository candidateRepository) {
+        this.candidateRepository = candidateRepository;
+    }
+    @Override
+    public List<Candidate> getCandidates() {
+        return candidateRepository.getCandidates();
+    }
+
+    @Override
+    public Candidate getCandidate(int id) {
+        return candidateRepository.getCandidate(id);
+    }
+
+    @Override
+    public List<Candidate> getCandidates(int pageNum, int pageSize) {
+        return candidateRepository.getCandidates(pageNum, pageSize);
+    }
+}

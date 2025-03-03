@@ -1,0 +1,11 @@
+package pjto.SystemMI.repository;
+
+import pjto.SystemMI.model.Candidate;
+
+import java.util.List;
+
+public interface CandidateRepository {
+    public List<Candidate> getCandidates();
+    public Candidate getCandidate(int id);
+    public List<Candidate> getCandidates(int pageNumber, int pageSize);
+}

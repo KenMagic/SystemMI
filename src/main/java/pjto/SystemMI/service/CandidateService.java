@@ -1,0 +1,12 @@
+package pjto.SystemMI.service;
+
+import org.springframework.stereotype.Service;
+import pjto.SystemMI.model.Candidate;
+
+import java.util.List;
+
+public interface CandidateService {
+    public List<Candidate> getCandidates();
+    public Candidate getCandidate(int id);
+    public List<Candidate> getCandidates(int pageNum, int pageSize);
+}
