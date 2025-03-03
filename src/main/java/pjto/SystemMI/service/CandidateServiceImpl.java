@@ -15,6 +15,7 @@ public class CandidateServiceImpl implements CandidateService {
     public CandidateServiceImpl(CandidateRepository candidateRepository) {
         this.candidateRepository = candidateRepository;
     }
+
     @Override
     public List<Candidate> getCandidates() {
         return candidateRepository.getCandidates();
@@ -26,7 +27,14 @@ public class CandidateServiceImpl implements CandidateService {
     }
 
     @Override
-    public List<Candidate> getCandidates(int pageNum, int pageSize) {
-        return candidateRepository.getCandidates(pageNum, pageSize);
+    public List<Candidate> getCandidates(int pageNumber, int pageSize, String search, String statusFilter) {
+        {
+            return candidateRepository.getCandidates(pageNumber, pageSize, search, statusFilter);
+        }
+    }
+
+    @Override
+    public int countCandidate(String search, String status) {
+        return candidateRepository.countCandidate(search, status);
     }
 }

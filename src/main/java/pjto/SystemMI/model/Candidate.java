@@ -53,11 +53,14 @@ public class Candidate {
     @Column(nullable = false, updatable = false)
     private Date timeCreated;
 
+    @Column()
+    private String ownerHr;
+
 
     public Candidate() {
     }
 
-    public Candidate(int candidatesID, String fullName, String address, String resume, String highestLevel, String note, String email, String phoneNumber, Date dateOfBirth, String gender, int yearOfExperience, String status, String position, Date timeCreated) {
+    public Candidate(int candidatesID, String fullName, String address, String resume, String highestLevel, String note, String email, String phoneNumber, Date dateOfBirth, String gender, int yearOfExperience, String status, String position, Date timeCreated, String ownerHr) {
         this.candidatesID = candidatesID;
         this.fullName = fullName;
         this.address = address;
@@ -72,6 +75,7 @@ public class Candidate {
         this.status = status;
         this.position = position;
         this.timeCreated = timeCreated;
+        this.ownerHr = ownerHr;
     }
 
     public int getCandidatesID() {
@@ -186,23 +190,11 @@ public class Candidate {
         this.timeCreated = timeCreated;
     }
 
-    @Override
-    public String toString() {
-        return "Candidate{" +
-                "candidatesID=" + candidatesID +
-                ", fullName='" + fullName + '\'' +
-                ", address='" + address + '\'' +
-                ", resume='" + resume + '\'' +
-                ", highestLevel='" + highestLevel + '\'' +
-                ", note='" + note + '\'' +
-                ", email='" + email + '\'' +
-                ", phoneNumber='" + phoneNumber + '\'' +
-                ", dateOfBirth=" + dateOfBirth +
-                ", gender='" + gender + '\'' +
-                ", yearOfExperience=" + yearOfExperience +
-                ", status='" + status + '\'' +
-                ", position='" + position + '\'' +
-                ", timeCreated=" + timeCreated +
-                '}';
+    public String getOwnerHr() {
+        return ownerHr;
+    }
+
+    public void setOwnerHr(String ownerHr) {
+        this.ownerHr = ownerHr;
     }
 }

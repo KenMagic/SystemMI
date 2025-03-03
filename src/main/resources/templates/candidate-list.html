@@ -19,7 +19,7 @@
     </div>
 
     <!-- Search & Filter -->
-    <form th:action="@{/candidates}" method="get" class="row g-2 mb-3">
+    <form th:action="@{/admin/candidate-list}" method="get" class="row g-2 mb-3">
         <div class="col-md-4">
             <input type="text" name="search" class="form-control" placeholder="Search..."
                    th:value="${search}">
@@ -37,7 +37,7 @@
             <button type="submit" class="btn btn-primary">Search</button>
         </div>
         <div class="col-md-2 text-end">
-            <a href="/candidates/new" class="btn btn-success">Add New</a>
+            <a href="/admin/candidate-list/new" class="btn btn-success">Add New</a>
         </div>
     </form>
 
@@ -63,12 +63,14 @@
                 </td>
                 <td th:text="${candidate.phoneNumber}"></td>
                 <td th:text="${candidate.position}"></td>
-                <td></td>
+                <td th:text="${candidate.ownerHr}"></td>
                 <td th:text="${candidate.status}"></td>
                 <td>
-                    <a th:href="@{/candidates/edit/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-warning">✏️</a>
-                    <a th:href="@{/candidates/delete/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-danger">🗑️</a>
+                    <a th:href="@{/admin/candidates/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-info">👁️ View</a>
+                    <a th:href="@{/candidates/edit/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-warning">✏️ Edit</a>
+                    <a th:href="@{/candidates/delete/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-danger">🗑️ Delete</a>
                 </td>
+
             </tr>
             <tr th:if="${#lists.isEmpty(candidates)}">
                 <td colspan="7" class="text-center">No candidates found.</td>
@@ -80,26 +82,36 @@
     <!-- Pagination -->
     <nav th:if="${totalPages > 1}">
         <ul class="pagination justify-content-center">
+            <!-- First Page -->
             <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                <a class="page-link" th:href="@{/candidates(page=1, search=${search}, status=${selectedStatus})}">First</a>
-            </li>
-            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                <a class="page-link" th:href="@{/candidates(page=${currentPage - 1}, search=${search}, status=${selectedStatus})}">«</a>
+                <a class="page-link" th:href="@{/admin/candidate-list(page=1, search=${search}, status=${selectedStatus})}">First</a>
             </li>
 
-            <li th:each="i : ${#numbers.sequence(1, totalPages)}"
+            <!-- Previous Page -->
+            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                <a class="page-link" th:href="@{/admin/candidate-list(page=${currentPage - 1}, search=${search}, status=${selectedStatus})}">«</a>
+            </li>
+
+            <!-- Dynamic Page Numbers (Max 3 pages) -->
+            <li th:each="i : ${#numbers.sequence(
+                        currentPage > 2 ? currentPage - 1 : 1,
+                        currentPage < totalPages - 1 ? currentPage + 1 : totalPages)}"
                 class="page-item" th:classappend="${currentPage == i} ? 'active'">
-                <a class="page-link" th:href="@{/candidates(page=${i}, search=${search}, status=${selectedStatus})}" th:text="${i}"></a>
+                <a class="page-link" th:href="@{/admin/candidate-list(page=${i}, search=${search}, status=${selectedStatus})}" th:text="${i}"></a>
             </li>
 
+            <!-- Next Page -->
             <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
-                <a class="page-link" th:href="@{/candidates(page=${currentPage + 1}, search=${search}, status=${selectedStatus})}">»</a>
+                <a class="page-link" th:href="@{/admin/candidate-list(page=${currentPage + 1}, search=${search}, status=${selectedStatus})}">»</a>
             </li>
+
+            <!-- Last Page -->
             <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
-                <a class="page-link" th:href="@{/candidates(page=${totalPages}, search=${search}, status=${selectedStatus})}">Last</a>
+                <a class="page-link" th:href="@{/admin/candidate-list(page=${totalPages}, search=${search}, status=${selectedStatus})}">Last</a>
             </li>
         </ul>
     </nav>
+
 
 </div>
 

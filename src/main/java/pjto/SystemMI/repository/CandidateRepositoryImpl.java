@@ -29,14 +29,61 @@ public class CandidateRepositoryImpl implements CandidateRepository {
     }
 
     @Override
-    public List<Candidate> getCandidates(int pageNumber, int pageSize) {
-        TypedQuery<Candidate> query = em.createQuery("SELECT c FROM Candidate c", Candidate.class);
+    public List<Candidate> getCandidates(int pageNumber, int pageSize, String search, String statusFilter) {
+        // Base Query
+        StringBuilder queryString = new StringBuilder("SELECT c FROM Candidate c WHERE 1=1");
 
-        // Apply pagination
-        query.setFirstResult((pageNumber - 1) * pageSize); // Calculate offset
-        query.setMaxResults(pageSize); // Limit results
+        // Add search filter
+        if (search != null && !search.isEmpty()) {
+            queryString.append(" AND LOWER(c.fullName) LIKE LOWER(:search)");
+        }
+
+        // Add status filter
+        if (statusFilter != null && !statusFilter.isEmpty()) {
+            queryString.append(" AND c.status = :status");
+        }
+
+        // Create Query
+        TypedQuery<Candidate> query = em.createQuery(queryString.toString(), Candidate.class);
+
+        // Set Parameters
+        if (search != null && !search.isEmpty()) {
+            query.setParameter("search", "%" + search + "%");
+        }
+        if (statusFilter != null && !statusFilter.isEmpty()) {
+            query.setParameter("status", statusFilter);
+        }
+
+        // Apply Pagination
+        query.setFirstResult((pageNumber - 1) * pageSize);
+        query.setMaxResults(pageSize);
 
         return query.getResultList();
     }
+
+    @Override
+    public int countCandidate(String search, String status) {
+        String query = "SELECT COUNT(c) FROM Candidate c WHERE 1=1";
+
+        if (search != null && !search.isEmpty()) {
+            query += " AND LOWER(c.fullName) LIKE LOWER(:search)";
+        }
+        if (status != null && !status.isEmpty()) {
+            query += " AND c.status = :status";
+        }
+
+        TypedQuery<Long> typedQuery = em.createQuery(query, Long.class);
+
+        if (search != null && !search.isEmpty()) {
+            typedQuery.setParameter("search", "%" + search + "%");
+        }
+        if (status != null && !status.isEmpty()) {
+            typedQuery.setParameter("status", status);
+        }
+
+        return typedQuery.getSingleResult().intValue();
+    }
+
+
 
 }
