@@ -14,8 +14,8 @@ public class HomeController {
         String role = auth.getAuthorities().toString();
 
         if (role.contains("ROLE_ADMIN")) {
-            return "redirect:/admin";
-        } else if (role.contains("ROLE_USER")) {
+            return "redirect:/admin/home";
+        } else if (role.contains("ROLE_RECRUITER")) {
             return "redirect:/user";
         }
 
