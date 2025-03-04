@@ -9,7 +9,6 @@ spring:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
 
   jpa:
-    database-platform: org.hibernate.dialect.SQLServerDialect
     hibernate:
       ddl-auto: update
     show-sql: true
@@ -20,6 +19,21 @@ spring:
   devtools:
     restart:
       enabled: true
+
+  mail:
+    protocol: smtp
+    host: smtp.gmail.com
+    port: 587
+    username: phamnguyenquocanh833@gmail.com
+    password: nhdz rdsd lwvx qdmk
+
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
 
 server:
   port: 9090
