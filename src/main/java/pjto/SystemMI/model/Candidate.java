@@ -2,6 +2,8 @@ package pjto.SystemMI.model;
 
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.util.Date;
 
@@ -13,40 +15,55 @@ public class Candidate {
     private int candidatesID;
 
     @Column(nullable = false)
+    @NotNull(message = "Full name required")
     private String fullName;
 
     @Column(nullable = false)
+    @NotBlank(message = "Address is required")
     private String address;
 
     @Column(nullable = false)
     private String resume;
 
     @Column(nullable = false)
+    @NotBlank(message = "Highest level is required")
     private String highestLevel;
 
     @Column()
     private String note;
 
     @Column(nullable = false)
+    @NotBlank(message = "Email is required")
+    @Email(message = "Invalid email format")
     private String email;
 
     @Column(nullable = false)
+    @NotBlank(message = "Phone number is required")
+    @Pattern(regexp = "^[0-9]{10,15}$", message = "Phone number must be 10-15 digits")
     private String phoneNumber;
 
     @Temporal(TemporalType.DATE)
     @Column(nullable = false)
+    @NotNull(message = "Date of Birth is required")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @Past(message = "Date of Birth must be in the past")
     private Date dateOfBirth;
 
     @Column(nullable = false)
+    @NotBlank(message = "Gender is required")
     private String gender;
 
     @Column(nullable = false)
+    @NotNull(message = "Years of experience is required")
+    @Min(value = 0, message = "Experience must be at least 0 years")
     private int yearOfExperience;
 
     @Column(nullable = false)
+    @NotBlank(message = "Status is required")
     private String status;
 
     @Column(nullable = false)
+    @NotBlank(message = "Position is required")
     private String position;
 
     @Temporal(TemporalType.TIMESTAMP)
@@ -196,5 +213,26 @@ public class Candidate {
 
     public void setOwnerHr(String ownerHr) {
         this.ownerHr = ownerHr;
+    }
+
+    @Override
+    public String toString() {
+        return "Candidate{" +
+                "candidatesID=" + candidatesID +
+                ", fullName='" + fullName + '\'' +
+                ", address='" + address + '\'' +
+                ", resume='" + resume + '\'' +
+                ", highestLevel='" + highestLevel + '\'' +
+                ", note='" + note + '\'' +
+                ", email='" + email + '\'' +
+                ", phoneNumber='" + phoneNumber + '\'' +
+                ", dateOfBirth=" + dateOfBirth +
+                ", gender='" + gender + '\'' +
+                ", yearOfExperience=" + yearOfExperience +
+                ", status='" + status + '\'' +
+                ", position='" + position + '\'' +
+                ", timeCreated=" + timeCreated +
+                ", ownerHr='" + ownerHr + '\'' +
+                '}';
     }
 }

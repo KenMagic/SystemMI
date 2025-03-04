@@ -37,4 +37,14 @@ public class CandidateServiceImpl implements CandidateService {
     public int countCandidate(String search, String status) {
         return candidateRepository.countCandidate(search, status);
     }
+
+    @Override
+    public void updateCandidate(Candidate candidate) {
+        candidateRepository.updateCandidate(candidate);
+    }
+
+    @Override
+    public void saveCandidate(Candidate candidate) {
+        candidateRepository.saveCandidate(candidate);
+    }
 }

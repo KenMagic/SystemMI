@@ -97,12 +97,45 @@
     </tr>
   </table>
 
+  <!-- Confirmation Modal -->
+  <div class="modal fade" id="confirmBanModal" tabindex="-1" aria-labelledby="confirmBanLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="confirmBanLabel">Confirm Ban</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to ban this candidate?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <a id="confirmBanBtn" href="#" class="btn btn-danger">🚫 Confirm Ban</a>
+        </div>
+      </div>
+    </div>
+  </div>
+<!--  Button-->
   <div class="text-center">
     <a th:href="@{/candidates/edit/{id}(id=${candidate.candidatesID})}" class="btn btn-warning">✏️ Edit</a>
-    <a th:href="@{/candidates}" class="btn btn-secondary">Cancel</a>
-    <a th:href="@{/candidates/delete/{id}(id=${candidate.candidatesID})}" class="btn btn-danger">🚫 Ban Candidate</a>
+    <a th:href="@{/admin/candidate-list}" class="btn btn-secondary">Cancel</a>
+    <a href="#" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmBanModal"
+       th:attr="data-id=${candidate.candidatesID}">🚫 Ban Candidate</a>
   </div>
 </div>
 
 </body>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const confirmBanModal = document.getElementById("confirmBanModal");
+    const confirmBanBtn = document.getElementById("confirmBanBtn");
+
+    confirmBanModal.addEventListener("show.bs.modal", function (event) {
+      const button = event.relatedTarget;
+      const candidateId = button.getAttribute("data-id");
+      confirmBanBtn.setAttribute("href", `/admin/ban/${candidateId}`);
+    });
+  });
+</script>
+
 </html>

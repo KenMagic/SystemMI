@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 import pjto.SystemMI.model.Candidate;
 
 import java.util.List;
@@ -84,6 +85,16 @@ public class CandidateRepositoryImpl implements CandidateRepository {
         return typedQuery.getSingleResult().intValue();
     }
 
+    @Transactional
+    @Override
+    public void updateCandidate(Candidate candidate) {
+        em.merge(candidate); // Merge the updated candidate directly
+    }
+    @Transactional
+    @Override
+    public void saveCandidate(Candidate c) {
+        em.persist(c);
+    }
 
 
 }
