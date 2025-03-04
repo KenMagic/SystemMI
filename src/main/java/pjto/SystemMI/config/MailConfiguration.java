@@ -16,7 +16,7 @@ import java.util.Collections;
 import java.util.Properties;
 
 @Configuration
-public class MailConfig {
+public class MailConfiguration {
     private static final String EMAIL_TEMPLATE_ENCODING = "UTF-8";
     private static final String EMAIL_TEMPLATE_RESOLVER_PREFIX = "/templates/mail/";
 
@@ -37,6 +37,7 @@ public class MailConfig {
     @Value("${spring.mail.properties.mail.smtp.starttls.required}")
     private boolean starttlsRequired;
 
+    //This exists mostly to stop Intellij from screaming that no bean found...
     @Bean
     public JavaMailSender getJavaMailSender() {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
@@ -99,7 +100,7 @@ public class MailConfig {
         final StringTemplateResolver templateResolver = new StringTemplateResolver();
         templateResolver.setOrder(3);
         // No resolvable pattern, will simply process as a String template everything not previously matched
-        templateResolver.setTemplateMode("HTML5");
+        templateResolver.setTemplateMode(TemplateMode.HTML);
         templateResolver.setCacheable(false);
         return templateResolver;
     }
