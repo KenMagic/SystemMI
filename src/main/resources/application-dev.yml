@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: {url}
-    username: {username}
-    password: {password}
+    url: { url }
+    username: { username }
+    password: { password }
   jpa:
     show-sql: true
     hibernate:
