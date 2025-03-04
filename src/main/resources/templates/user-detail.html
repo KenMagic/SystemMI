@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Detail</title>
+</head>
+<body>
+<h2>User Detail</h2>
+
+<p><strong>ID:</strong> <span th:text="${user.id}"></span></p>
+<p><strong>Username:</strong> <span th:text="${user.username}"></span></p>
+<p><strong>Full Name:</strong> <span th:text="${user.fullName}"></span></p>
+<p><strong>Email:</strong> <span th:text="${user.email}"></span></p>
+<p><strong>Role:</strong> <span th:text="${user.role}"></span></p>
+<p><strong>Created At:</strong> <span th:text="${#temporals.format(user.created, 'yyyy-MM-dd HH:mm:ss')}"></span></p>
+
+<a href="/admin/users">Back to List</a>
+</body>
+</html>
