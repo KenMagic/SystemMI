@@ -13,4 +13,5 @@ public class UserController {
         model.addAttribute("message", "Welcome User!");
         return "user"; // Hiển thị trang user.html
     }
+
 }
