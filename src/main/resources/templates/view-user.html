@@ -31,7 +31,7 @@
     <th>ID</th>
     <th>Username</th>
     <th>Full Name</th>
-    <th>Email</th>
+
     <th>Role</th>
     <th>Created</th>
     <th>Action</th>
@@ -42,7 +42,6 @@
     <td th:text="${user.id}"></td>
     <td th:text="${user.username}"></td>
     <td th:text="${user.fullName}"></td>
-    <td th:text="${user.email}"></td>
     <td th:text="${user.role}"></td>
     <td th:text="${#temporals.format(user.created, 'yyyy-MM-dd HH:mm:ss')}"></td>
     <td class="action-icons">
