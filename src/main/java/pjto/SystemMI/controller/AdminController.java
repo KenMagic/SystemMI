@@ -32,5 +32,8 @@ UserService userService;
 
     return "user-detail";
     }
-
+    @GetMapping("/sidebar")
+public String sidebar(Model model) {
+        return "tasbar-home";
+    }
 }
