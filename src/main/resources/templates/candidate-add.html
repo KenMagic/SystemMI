@@ -26,27 +26,33 @@
       <h5 class="border-bottom pb-2">I. Personal Information</h5>
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label">Full Name  </label>
+          <label class="form-label">Full Name</label>
           <input type="text" th:field="*{fullName}" class="form-control" required>
+          <div class="text-danger" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
         </div>
         <div class="col-md-3">
-          <label class="form-label">D.O.B  </label>
+          <label class="form-label">D.O.B</label>
           <input type="date" th:field="*{dateOfBirth}" class="form-control" required>
+          <div class="text-danger" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></div>
         </div>
         <div class="col-md-3">
-          <label class="form-label">Phone Number  </label>
+          <label class="form-label">Phone Number</label>
           <input type="text" th:field="*{phoneNumber}" class="form-control" required>
+          <div class="text-danger" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></div>
         </div>
         <div class="col-md-6">
-          <label class="form-label">Email  </label>
+          <label class="form-label">Email</label>
           <input type="email" th:field="*{email}" class="form-control" required>
+          <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
         </div>
         <div class="col-md-6">
-          <label class="form-label">Address  </label>
+          <label class="form-label">Address</label>
           <input type="text" th:field="*{address}" class="form-control" required>
+          <div class="text-danger" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
         </div>
       </div>
     </div>
+
 
     <!-- Section: Job Information -->
     <div class="mb-4 p-3 border rounded">
@@ -60,6 +66,8 @@
             <option value="Female">Female</option>
             <option value="Other">Other</option>
           </select>
+          <div class="text-danger" th:if="${#fields.hasErrors('gender')}" th:errors="*{address}"></div>
+
         </div>
         <div class="col-md-6">
           <label class="form-label">CV Attachment  </label>
@@ -76,19 +84,25 @@
             <option value="Project Manager">Project Manager</option>
             <option value="Not available">Not available</option>
           </select>
+          <div class="text-danger" th:if="${#fields.hasErrors('position')}" th:errors="*{address}"></div>
+
         </div>
         <div class="col-md-6">
           <label class="form-label">Recruiter  </label>
           <input type="text" th:field="*{ownerHr}" class="form-control" required>
+          <div class="text-danger" th:if="${#fields.hasErrors('ownerHr')}" th:errors="*{address}"></div>
+
         </div>
         <div class="col-md-4">
           <label class="form-label">Status  </label>
           <input type="text" class="form-control" value="Open" readonly>
-          <input type="hidden" th:field="*{status}" value="Open">
+          <input type="hidden" th:field="*{status}" th:value="'Open'">
         </div>
         <div class="col-md-4">
           <label class="form-label">Year of Experience  </label>
           <input type="number" th:field="*{yearOfExperience}" class="form-control" required>
+          <div class="text-danger" th:if="${#fields.hasErrors('yearOfExperience')}" th:errors="*{address}"></div>
+
         </div>
         <div class="col-md-4">
           <label class="form-label">Highest Level  </label>
@@ -98,13 +112,31 @@
             <option value="Master's Degree">Master's Degree</option>
             <option value="PhD">PhD</option>
           </select>
+          <div class="text-danger" th:if="${#fields.hasErrors('highestLevel')}" th:errors="*{address}"></div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Section: Skills -->
+    <div class="mb-4 p-3 border rounded">
+      <h5 class="border-bottom pb-2">III. Skills</h5>
+      <div class="row g-3">
+        <div class="col-md-12">
+          <label class="form-label">Select Skills</label>
+          <div class="form-check" th:each="skill : ${skills}">
+            <input class="form-check-input" type="checkbox" th:value="${skill.id}" name="selectedSkill" id="skill-[[${skill.id}]]">
+            <label class="form-check-label" th:for="'skill-' + ${skill.id}"
+                   th:text="${skill.name}"></label>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- Section: Additional Information -->
     <div class="mb-4 p-3 border rounded">
-      <h5 class="border-bottom pb-2">III. Additional Information</h5>
+      <h5 class="border-bottom pb-2">IV. Additional Information</h5>
       <div class="col-md-12">
         <label class="form-label">Note</label>
         <textarea th:field="*{note}" class="form-control"></textarea>

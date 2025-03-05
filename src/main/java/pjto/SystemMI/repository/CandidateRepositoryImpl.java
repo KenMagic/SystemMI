@@ -25,7 +25,7 @@ public class CandidateRepositoryImpl implements CandidateRepository {
     }
 
     @Override
-    public Candidate getCandidate(int id) {
+    public Candidate getCandidate(long id) {
         return em.find(Candidate.class, id);
     }
 
@@ -95,6 +95,16 @@ public class CandidateRepositoryImpl implements CandidateRepository {
     public void saveCandidate(Candidate c) {
         em.persist(c);
     }
+
+    @Transactional
+    @Override
+    public void deleteCandidate(long candidateId) {
+        Candidate c = em.find(Candidate.class, candidateId);
+        if (c != null) {
+            em.remove(c);
+        }
+    }
+
 
 
 }

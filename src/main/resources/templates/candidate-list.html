@@ -67,8 +67,9 @@
                 <td th:text="${candidate.status}"></td>
                 <td>
                     <a th:href="@{/admin/candidates/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-info">👁️ View</a>
-                    <a th:href="@{/candidates/edit/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-warning">✏️ Edit</a>
-                    <a th:href="@{/candidates/delete/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-danger">🗑️ Delete</a>
+                    <a th:href="@{/admin/candidates/edit/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-warning">✏️ Edit</a>
+                    <a href="#" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#confirmDelModal"
+                       th:attr="data-id=${candidate.candidatesID}">🗑️ Delete</a>
                 </td>
 
             </tr>
@@ -126,8 +127,24 @@
             <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
     </div>
-
-
+<!--    Popup notification-->
+    <div class="modal fade" id="confirmDelModal" tabindex="-1" aria-labelledby="confirmDelLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmDelLabel">Confirm Ban</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to ban this candidate?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a id="confirmDelBtn" href="#" class="btn btn-danger">🚫 Confirm Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 </body>
@@ -169,6 +186,14 @@
         if (errorMessage && errorMessage !== "null") {
             showToast(errorMessage, "error");
         }
+        const confirmBanModal = document.getElementById("confirmDelModal");
+        const confirmBanBtn = document.getElementById("confirmDelBtn");
+
+        confirmBanModal.addEventListener("show.bs.modal", function (event) {
+            const button = event.relatedTarget;
+            const candidateId = button.getAttribute("data-id");
+            confirmBanBtn.setAttribute("href", `/admin/delete/${candidateId}`);
+        });
     });
 </script>
 

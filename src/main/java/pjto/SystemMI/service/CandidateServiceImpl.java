@@ -22,7 +22,7 @@ public class CandidateServiceImpl implements CandidateService {
     }
 
     @Override
-    public Candidate getCandidate(int id) {
+    public Candidate getCandidate(long id) {
         return candidateRepository.getCandidate(id);
     }
 
@@ -46,5 +46,10 @@ public class CandidateServiceImpl implements CandidateService {
     @Override
     public void saveCandidate(Candidate candidate) {
         candidateRepository.saveCandidate(candidate);
+    }
+
+    @Override
+    public void deleteCandidate(long id) {
+        candidateRepository.deleteCandidate(id);
     }
 }

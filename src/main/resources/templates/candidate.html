@@ -81,8 +81,7 @@
     <tr>
       <th>Skills</th>
       <td colspan="3">
-        waiting for skill
-<!--        <span th:each="skill : ${candidate.skills}" class="badge" th:text="${skill}"></span>-->
+        <span th:each="s : ${skill}" class="badge" th:text="${s.name}"></span>
       </td>
     </tr>
     <tr>

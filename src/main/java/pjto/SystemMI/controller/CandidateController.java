@@ -14,7 +14,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pjto.SystemMI.model.Candidate;
+import pjto.SystemMI.model.Skill;
 import pjto.SystemMI.service.CandidateService;
+import pjto.SystemMI.service.CandidateSkillService;
+import pjto.SystemMI.service.SkillService;
+import pjto.SystemMI.service.UserService;
 
 import java.io.File;
 import java.io.IOException;
@@ -29,10 +33,19 @@ import java.util.List;
 @MultipartConfig
 public class CandidateController {
     private CandidateService candidateService;
+    private SkillService skillService;
+    private UserService userService;
+    private CandidateSkillService candidateSkillService;
     List<String> status;
     @Autowired
-    public CandidateController(CandidateService candidateService) {
+    public CandidateController(CandidateService candidateService,
+                               SkillService skillService,
+                               UserService userService,
+                               CandidateSkillService candidateSkillService) {
         this.candidateService = candidateService;
+        this.skillService = skillService;
+        this.userService = userService;
+        this.candidateSkillService = candidateSkillService;
     }
     @PostConstruct
     public void initData()
@@ -77,15 +90,17 @@ public class CandidateController {
 
 
     @GetMapping("/candidates/{id}")
-    public String viewCandidate(@PathVariable("id") int id, Model model) {
+    public String viewCandidate(@PathVariable("id") long id, Model model) {
         Candidate candidate = candidateService.getCandidate(id);
         model.addAttribute("candidate", candidate);
+        List<Skill> skills = candidateSkillService.findSkillsByCandidateId(Long.valueOf(id));
+        model.addAttribute("skill", skills);
         System.out.println(candidate.getFullName());
         return "candidate"; // This refers to "candidate.html" Thymeleaf template
     }
 
     @GetMapping("/ban/{id}")
-    public String ban(@PathVariable("id") int id, RedirectAttributes redirectAttributes) {
+    public String ban(@PathVariable("id") long id, RedirectAttributes redirectAttributes) {
         Candidate candidate = candidateService.getCandidate(id);
         if (candidate != null && !candidate.getStatus().equals("Banned")) {
             candidate.setStatus("Banned");
@@ -103,17 +118,22 @@ public class CandidateController {
 
     @GetMapping("/candidate-list/new")
     public String addNewCandidate(Model model) {
-        model.addAttribute("candidate", new Candidate());
+        Candidate candidate = new Candidate();
+        candidate.setStatus("Open");
+        model.addAttribute("candidate", candidate);
+        model.addAttribute("skills", skillService.findAll());
         return "candidate-add";
     }
     @PostMapping("/candidate-list/new")
     public String addNewCandidate(@Valid @ModelAttribute("candidate") Candidate candidate,
                                   BindingResult result,
                                   @RequestParam("resumeFile") MultipartFile resume,
+                                  @RequestParam("selectedSkill") List<Integer> selectedSkill,
                                   RedirectAttributes redirectAttribute,
                                   Model model
             ) {
         if (result.hasErrors()) {
+            result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
             return "candidate-add"; // Return form with validation errors
         }
 
@@ -122,14 +142,96 @@ public class CandidateController {
             candidate.setResume(fileName);
         }
         candidate.setTimeCreated(new Date());
+
         try {
             candidateService.saveCandidate(candidate);
+            candidateSkillService.updateSkill(candidate, selectedSkill);
             redirectAttribute.addFlashAttribute("successMessage", "Added successfully");
         } catch (Exception e) {
+            System.out.println(e.getMessage());
             redirectAttribute.addFlashAttribute("errorMessage", "Failed to add candidate. Error: " + e.getMessage());
         }
         return "redirect:/admin/candidate-list";
     }
+
+    //edit
+    @GetMapping("/candidates/edit/{id}")
+    public String editCandidate(@PathVariable("id") long id, Model model) {
+        Candidate candidate = candidateService.getCandidate(id);
+        List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(id);
+        model.addAttribute("existSkill", existSkill);
+        model.addAttribute("candidate", candidate);
+        model.addAttribute("skills", skillService.findAll());
+        return "candidate-edit";
+    }
+
+    @PostMapping("/candidates/edit")
+    public String updateCandidate(@Valid @ModelAttribute("candidate") Candidate candidate,
+                                  BindingResult result,
+                                  @RequestParam(value = "resumeFile", required = false) MultipartFile resume,
+                                  @RequestParam(value = "selectedSkill", required = false) List<Integer> selectedSkill,
+                                  RedirectAttributes redirectAttribute,
+                                  Model model) {
+        if (result.hasErrors()) {
+            return "candidate-edit"; // Return form with validation errors
+        }
+
+        Candidate existingCandidate = candidateService.getCandidate(candidate.getCandidatesID());
+        if (existingCandidate == null) {
+            redirectAttribute.addFlashAttribute("errorMessage", "Candidate not found");
+            return "redirect:/admin/candidate-list";
+        }
+
+        // Update fields except for fixed status
+        existingCandidate.setFullName(candidate.getFullName());
+        existingCandidate.setDateOfBirth(candidate.getDateOfBirth());
+        existingCandidate.setPhoneNumber(candidate.getPhoneNumber());
+        existingCandidate.setEmail(candidate.getEmail());
+        existingCandidate.setAddress(candidate.getAddress());
+        existingCandidate.setGender(candidate.getGender());
+        existingCandidate.setPosition(candidate.getPosition());
+        existingCandidate.setOwnerHr(candidate.getOwnerHr());
+        existingCandidate.setYearOfExperience(candidate.getYearOfExperience());
+        existingCandidate.setHighestLevel(candidate.getHighestLevel());
+        existingCandidate.setNote(candidate.getNote());
+
+        // Handle CV file update
+        if (resume != null && !resume.isEmpty()) {
+            String fileName = saveResumeFile(resume);
+            if (fileName != null) {
+                existingCandidate.setResume(fileName);
+            }
+        }
+
+        try {
+            candidateSkillService.updateSkill(existingCandidate,selectedSkill);
+            candidateService.saveCandidate(existingCandidate);
+            System.out.println(existingCandidate);
+            redirectAttribute.addFlashAttribute("successMessage", "Updated successfully");
+        } catch (Exception e) {
+            redirectAttribute.addFlashAttribute("errorMessage", "Failed to update candidate. Error: " + e.getMessage());
+        }
+
+        return "redirect:/admin/candidate-list";
+    }
+
+    @GetMapping("/delete/{id}")
+    public String deleteCandidate(@PathVariable("id") long id,
+                                  RedirectAttributes redirectAttributes)
+    {
+        Candidate c = candidateService.getCandidate(id);
+        if (c!=null)
+        {
+            candidateService.deleteCandidate(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Deleted Successful");
+        }
+        else {
+            redirectAttributes.addFlashAttribute("errorMessage", "An error occur");
+
+        }
+        return "redirect:/admin/candidate-list";
+    }
+
 
     private String saveResumeFile(MultipartFile resume) {
         if (resume.isEmpty()) {

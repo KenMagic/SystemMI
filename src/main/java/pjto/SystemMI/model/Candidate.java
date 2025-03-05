@@ -6,13 +6,14 @@ import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Table(name = "Candidates")
 public class Candidate {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int candidatesID;
+    private long candidatesID;
 
     @Column(nullable = false)
     @NotNull(message = "Full name required")
@@ -59,7 +60,6 @@ public class Candidate {
     private int yearOfExperience;
 
     @Column(nullable = false)
-    @NotBlank(message = "Status is required")
     private String status;
 
     @Column(nullable = false)
@@ -73,11 +73,14 @@ public class Candidate {
     @Column()
     private String ownerHr;
 
+    @OneToMany(mappedBy = "candidate", cascade = CascadeType.ALL)
+    private List<CandidateSkill> skills;
+
 
     public Candidate() {
     }
 
-    public Candidate(int candidatesID, String fullName, String address, String resume, String highestLevel, String note, String email, String phoneNumber, Date dateOfBirth, String gender, int yearOfExperience, String status, String position, Date timeCreated, String ownerHr) {
+    public Candidate(long candidatesID, String fullName, String address, String resume, String highestLevel, String note, String email, String phoneNumber, Date dateOfBirth, String gender, int yearOfExperience, String status, String position, Date timeCreated, String ownerHr, List<CandidateSkill> skills) {
         this.candidatesID = candidatesID;
         this.fullName = fullName;
         this.address = address;
@@ -93,13 +96,14 @@ public class Candidate {
         this.position = position;
         this.timeCreated = timeCreated;
         this.ownerHr = ownerHr;
+        this.skills = skills;
     }
 
-    public int getCandidatesID() {
+    public long getCandidatesID() {
         return candidatesID;
     }
 
-    public void setCandidatesID(int candidatesID) {
+    public void setCandidatesID(long candidatesID) {
         this.candidatesID = candidatesID;
     }
 
@@ -215,6 +219,14 @@ public class Candidate {
         this.ownerHr = ownerHr;
     }
 
+    public List<CandidateSkill> getSkills() {
+        return skills;
+    }
+
+    public void setSkills(List<CandidateSkill> skills) {
+        this.skills = skills;
+    }
+
     @Override
     public String toString() {
         return "Candidate{" +
@@ -233,6 +245,7 @@ public class Candidate {
                 ", position='" + position + '\'' +
                 ", timeCreated=" + timeCreated +
                 ", ownerHr='" + ownerHr + '\'' +
+                ", skills=" + skills +
                 '}';
     }
 }
