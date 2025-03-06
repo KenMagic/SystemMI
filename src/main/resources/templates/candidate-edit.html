@@ -83,10 +83,13 @@
                     <input type="text" th:field="*{ownerHr}" class="form-control" required>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Status  </label>
-                    <input type="text" class="form-control" value="Open" readonly>
-                    <input type="hidden" th:field="*{status}" value="Open">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" th:field="*{status}">
+                        <option value="Open">Open</option>
+                        <option value="Banned">Banned</option>
+                    </select>
                 </div>
+
                 <div class="col-md-4">
                     <label class="form-label">Year of Experience  </label>
                     <input type="number" th:field="*{yearOfExperience}" class="form-control" required>

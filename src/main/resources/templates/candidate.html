@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8">
   <title>Candidate Information</title>
@@ -21,11 +22,13 @@
       align-items: center;
     }
     .badge {
-      background: #ddd;
+      background: #6c6969;
+      color: white;
       padding: 5px 10px;
       border-radius: 5px;
       margin-right: 5px;
     }
+
     .section-title {
       font-weight: bold;
       margin-top: 20px;
@@ -116,10 +119,17 @@
   </div>
 <!--  Button-->
   <div class="text-center">
-    <a th:href="@{/candidates/edit/{id}(id=${candidate.candidatesID})}" class="btn btn-warning">✏️ Edit</a>
     <a th:href="@{/admin/candidate-list}" class="btn btn-secondary">Cancel</a>
-    <a href="#" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmBanModal"
-       th:attr="data-id=${candidate.candidatesID}">🚫 Ban Candidate</a>
+
+    <div sec:authorize="!hasRole('INTERVIEWER')">
+      <a th:href="@{/candidates/edit/{id}(id=${candidate.candidatesID})}"
+         class="btn btn-warning">✏️ Edit</a>
+
+      <a href="#" class="btn btn-danger" data-bs-toggle="modal"
+         data-bs-target="#confirmBanModal"
+         th:attr="data-id=${candidate.candidatesID}">🚫 Ban Candidate</a>
+    </div>
+
   </div>
 </div>
 

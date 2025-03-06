@@ -38,6 +38,12 @@ public class CandidateSkillServiceImpl implements CandidateSkillService {
         // Step 1: Delete old skills
         if(!candidateSkillRepository.findSkillsByCandidateId(candidateId).isEmpty()) {
             candidateSkillRepository.deleteByCandidateId(candidateId);
+            // Check if deletion was successful
+            if (candidateSkillRepository.findSkillsByCandidateId(candidateId).isEmpty()) {
+                System.out.println("Deletion successful.");
+            } else {
+                System.out.println("Deletion failed.");
+            }
         }
 
         // Step 2: Insert new skills

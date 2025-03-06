@@ -90,6 +90,7 @@
         <div class="col-md-6">
           <label class="form-label">Recruiter  </label>
           <input type="text" th:field="*{ownerHr}" class="form-control" required>
+          <a href="#" id="assignMeLink" class="ms-2 text-primary text-decoration-none">Assign Me</a>
           <div class="text-danger" th:if="${#fields.hasErrors('ownerHr')}" th:errors="*{address}"></div>
 
         </div>
@@ -165,6 +166,12 @@
       }, false)
     })
   })();
+  document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("assignMeLink").addEventListener("click", function () {
+      const loggedUser = "[[${#authentication.name}]]"; // Get the logged-in username
+      document.querySelector("input[name='ownerHr']").value = loggedUser;
+    });
+  });
 </script>
 </body>
 </html>

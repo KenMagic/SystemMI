@@ -194,6 +194,7 @@ public class CandidateController {
         existingCandidate.setYearOfExperience(candidate.getYearOfExperience());
         existingCandidate.setHighestLevel(candidate.getHighestLevel());
         existingCandidate.setNote(candidate.getNote());
+        existingCandidate.setStatus(candidate.getStatus());
 
         // Handle CV file update
         if (resume != null && !resume.isEmpty()) {
@@ -220,15 +221,19 @@ public class CandidateController {
                                   RedirectAttributes redirectAttributes)
     {
         Candidate c = candidateService.getCandidate(id);
-        if (c!=null)
+        if(c==null)
         {
-            candidateService.deleteCandidate(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Deleted Successful");
-        }
-        else {
             redirectAttributes.addFlashAttribute("errorMessage", "An error occur");
-
+            return "redirect:/admin/candidate-list";
         }
+        if (!c.getStatus().equals("Open"))
+        {
+            redirectAttributes.addFlashAttribute("errorMessage", "Invalid action ඞ");
+            return "redirect:/admin/candidate-list";
+        }
+        candidateService.deleteCandidate(id);
+        redirectAttributes.addFlashAttribute("successMessage", "Deleted Successful");
+
         return "redirect:/admin/candidate-list";
     }
 

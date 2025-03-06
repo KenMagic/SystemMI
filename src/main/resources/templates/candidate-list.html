@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>Candidate List</title>
@@ -66,11 +67,23 @@
                 <td th:text="${candidate.ownerHr}"></td>
                 <td th:text="${candidate.status}"></td>
                 <td>
-                    <a th:href="@{/admin/candidates/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-info">👁️ View</a>
-                    <a th:href="@{/admin/candidates/edit/{id}(id=${candidate.candidatesID})}" class="btn btn-sm btn-warning">✏️ Edit</a>
-                    <a href="#" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#confirmDelModal"
+                    <!-- View button (always visible) -->
+                    <a th:href="@{/admin/candidates/{id}(id=${candidate.candidatesID})}"
+                       class="btn btn-sm btn-info">👁️ View</a>
+
+                    <!-- Edit button (only visible for roles other than Interviewer) -->
+                    <a sec:authorize="!hasRole('INTERVIEWER')"
+                       th:href="@{/admin/candidates/edit/{id}(id=${candidate.candidatesID})}"
+                       class="btn btn-sm btn-warning">✏️ Edit</a>
+
+                    <!-- Delete button (only visible for roles other than Interviewer and when status is Open) -->
+                    <a sec:authorize="!hasRole('INTERVIEWER')"
+                       th:if="${candidate.status == 'Open'}"
+                       href="#" class="btn btn-sm btn-danger"
+                       data-bs-toggle="modal" data-bs-target="#confirmDelModal"
                        th:attr="data-id=${candidate.candidatesID}">🗑️ Delete</a>
                 </td>
+
 
             </tr>
             <tr th:if="${#lists.isEmpty(candidates)}">

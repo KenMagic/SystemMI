@@ -43,7 +43,7 @@ public class CandidateRepositoryImpl implements CandidateRepository {
         if (statusFilter != null && !statusFilter.isEmpty()) {
             queryString.append(" AND c.status = :status");
         }
-
+        queryString.append(" ORDER BY c.timeCreated DESC");
         // Create Query
         TypedQuery<Candidate> query = em.createQuery(queryString.toString(), Candidate.class);
 
