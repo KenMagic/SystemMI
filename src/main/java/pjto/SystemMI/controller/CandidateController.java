@@ -16,13 +16,13 @@ public class CandidateController {
     @Autowired
     private SkillServiceIplm skillServiceIplm;
 
-    @GetMapping("/creat")
+    @GetMapping("/create")
     public String userPage(Model model) {
        List<Skill>  slist = skillServiceIplm.findAll();
        model.addAttribute("skills", slist);
 
-        model.addAttribute("message", "Welcome create candidate page!");
-        return "ceate-candidate"; // Hiển thị trang user.html
+      //  model.addAttribute("message", "Welcome create candidat page!");
+        return "tasbar-home";
     }
 
 
