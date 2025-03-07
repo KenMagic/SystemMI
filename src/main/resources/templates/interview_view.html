@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Chi tiết lịch phỏng vấn</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-4">
+
+<h2 class="text-center mb-4">Chi tiết lịch phỏng vấn</h2>
+
+<div class="card">
+  <div class="card-body">
+    <h5 class="card-title" th:text="${schedule.title}"></h5>
+    <p><strong>Candidate Name:</strong> <span th:text="${schedule.candidateName}"></span></p>
+    <p><strong>Interviewer:</strong> <span th:text="${schedule.interviewer}"></span></p>
+    <p><strong>Schedule:</strong> <span th:text="${schedule.schedule}"></span></p>
+    <p><strong>Result:</strong> <span th:text="${schedule.result}"></span></p>
+    <p><strong>Status:</strong> <span th:text="${schedule.status}"></span></p>
+    <p><strong>Job:</strong> <span th:text="${schedule.job}"></span></p>
+  </div>
+</div>
+
+<a href="/interviews" class="btn btn-primary mt-3">Back to List</a>
+
+</body>
+</html>

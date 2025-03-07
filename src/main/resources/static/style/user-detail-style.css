@@ -1,0 +1,32 @@
+.row {
+    background-color: #F1F6FA;
+    height: 600px;
+}
+
+.btn-success {
+    margin-bottom: 10px;
+    margin-left: auto;
+    display: block;
+    height: 50px;
+}
+
+.p {
+
+
+    margin-top: 30px;
+    margin-bottom: 1rem;
+}
+table{
+    height: 300px;
+    width: auto;
+    margin-left: 50px;
+}
+
+
+
+.form-display {
+    align-items: center;
+}
+.td {
+    padding-left: 20px;
+}
