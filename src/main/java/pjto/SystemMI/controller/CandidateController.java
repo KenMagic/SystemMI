@@ -144,7 +144,7 @@ public class CandidateController {
     public String addNewCandidate(@Valid @ModelAttribute("candidate") Candidate candidate,
                                   BindingResult result,
                                   @RequestParam("resumeFile") MultipartFile resume,
-                                  @RequestParam("selectedSkill") List<Integer> selectedSkill,
+                                  @RequestParam(value = "selectedSkill", required = false) List<Integer> selectedSkill,
                                   RedirectAttributes redirectAttribute,
                                   Model model
             ) {
@@ -158,6 +158,28 @@ public class CandidateController {
             model.addAttribute("recruiters", recruiters);
             model.addAttribute("skills", skillService.findAll());
             return "candidate-add"; // Return form with validation errors
+        }
+        if(candidateService.existEmail(candidate.getEmail()))
+        {
+            List<User> users = userService.findAll();
+            List<User> recruiters = users.stream()
+                    .filter(user -> user.getRole() == Role.RECRUITER)
+                    .collect(Collectors.toList());
+            model.addAttribute("errorMessage", "Email already in use.");
+            model.addAttribute("recruiters", recruiters);
+            model.addAttribute("skills", skillService.findAll());
+            return "candidate-add";
+        }
+        if(selectedSkill == null || selectedSkill.isEmpty())
+        {
+            List<User> users = userService.findAll();
+            List<User> recruiters = users.stream()
+                    .filter(user -> user.getRole() == Role.RECRUITER)
+                    .collect(Collectors.toList());
+            model.addAttribute("errorMessage", "Select at least 1 skill.");
+            model.addAttribute("recruiters", recruiters);
+            model.addAttribute("skills", skillService.findAll());
+            return "candidate-add";
         }
 
         String fileName = saveResumeFile(resume);
@@ -180,8 +202,13 @@ public class CandidateController {
     //edit
     @GetMapping("/candidates/edit/{id}")
     public String editCandidate(@PathVariable("id") long id, Model model) {
+        List<User> users = userService.findAll();
+        List<User> recruiters = users.stream()
+                .filter(user -> user.getRole() == Role.RECRUITER)
+                .collect(Collectors.toList());
         Candidate candidate = candidateService.getCandidate(id);
         List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(id);
+        model.addAttribute("recruiters",recruiters);
         model.addAttribute("existSkill", existSkill);
         model.addAttribute("candidate", candidate);
         model.addAttribute("skills", skillService.findAll());
@@ -196,10 +223,40 @@ public class CandidateController {
                                   RedirectAttributes redirectAttribute,
                                   Model model) {
         if (result.hasErrors()) {
+            result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
+            List<User> users = userService.findAll();
+            List<User> recruiters = users.stream()
+                    .filter(user -> user.getRole() == Role.RECRUITER)
+                    .collect(Collectors.toList());
+
+            model.addAttribute("recruiters", recruiters);
+            model.addAttribute("skills", skillService.findAll());
             return "candidate-edit"; // Return form with validation errors
         }
-
         Candidate existingCandidate = candidateService.getCandidate(candidate.getCandidatesID());
+        if(!existingCandidate.getEmail().equals(candidate.getEmail()) && candidateService.existEmail(candidate.getEmail()))
+        {
+            List<User> users = userService.findAll();
+            List<User> recruiters = users.stream()
+                    .filter(user -> user.getRole() == Role.RECRUITER)
+                    .collect(Collectors.toList());
+            model.addAttribute("errorMessage", "Email already in use.");
+            model.addAttribute("recruiters", recruiters);
+            model.addAttribute("skills", skillService.findAll());
+            return "candidate-edit";
+        }
+        if(selectedSkill == null || selectedSkill.isEmpty())
+        {
+            List<User> users = userService.findAll();
+            List<User> recruiters = users.stream()
+                    .filter(user -> user.getRole() == Role.RECRUITER)
+                    .collect(Collectors.toList());
+            model.addAttribute("errorMessage", "Select at least 1 skill.");
+            model.addAttribute("recruiters", recruiters);
+            model.addAttribute("skills", skillService.findAll());
+            return "candidate-edit";
+        }
+
         if (existingCandidate == null) {
             redirectAttribute.addFlashAttribute("errorMessage", "Candidate not found");
             return "redirect:/admin/candidate-list";
@@ -229,7 +286,7 @@ public class CandidateController {
 
         try {
             candidateSkillService.updateSkill(existingCandidate,selectedSkill);
-            candidateService.saveCandidate(existingCandidate);
+            candidateService.updateCandidate(existingCandidate);
             System.out.println(existingCandidate);
             redirectAttribute.addFlashAttribute("successMessage", "Updated successfully");
         } catch (Exception e) {

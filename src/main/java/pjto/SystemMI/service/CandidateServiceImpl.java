@@ -52,4 +52,9 @@ public class CandidateServiceImpl implements CandidateService {
     public void deleteCandidate(long id) {
         candidateRepository.deleteCandidate(id);
     }
+
+    @Override
+    public boolean existEmail(String email) {
+        return candidateRepository.existsByEmail(email);
+    }
 }

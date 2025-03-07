@@ -107,17 +107,13 @@ public class CandidateRepositoryImpl implements CandidateRepository {
 
     @Override
     public boolean existsByEmail(String email) {
-        try {
-            String sql = "SELECT COUNT(c) FROM Candidate c WHERE c.email = :email";
-            TypedQuery<Long> query = em.createQuery(sql, Long.class);
-            query.setParameter("email", email);
-
-            Long count = query.getSingleResult();
-            return count != null && count > 0;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false; // If any error occurs, assume the email doesn't exist
+        List<Candidate> c = this.getCandidates();
+        for (Candidate candidate : c) {
+            if (candidate.getEmail().equals(email)) {
+                return true;
+            }
         }
+        return false;
     }
 
 

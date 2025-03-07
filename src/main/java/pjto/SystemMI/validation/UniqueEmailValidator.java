@@ -3,7 +3,6 @@ package pjto.SystemMI.validation;
 import jakarta.annotation.PostConstruct;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import org.springframework.stereotype.Component;
 import pjto.SystemMI.repository.CandidateRepository;
 
 public class UniqueEmailValidator implements ConstraintValidator<UniqueEmail, String> {

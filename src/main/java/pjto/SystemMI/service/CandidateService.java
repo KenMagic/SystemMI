@@ -13,4 +13,5 @@ public interface CandidateService {
     public void updateCandidate(Candidate candidate);
     public void saveCandidate(Candidate candidate);
     public void deleteCandidate(long id);
+    public boolean existEmail(String email);
 }

@@ -37,7 +37,6 @@ public class Candidate {
     @Column(nullable = false, unique = true)
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
-    @UniqueEmail(message = "Email are in used")
     private String email;
 
     @Column(nullable = false)

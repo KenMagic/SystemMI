@@ -18,6 +18,11 @@
     <h2>Create Candidate</h2>
     <a th:href="@{/admin/candidate-list}" class="btn btn-outline-secondary">← Candidate List</a>
   </div>
+  <!-- Error Message Box -->
+  <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <span th:text="${errorMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
 
   <form th:action="@{/admin/candidate-list/new}" th:object="${candidate}" method="post" enctype="multipart/form-data" class="mt-4 needs-validation" novalidate>
 
@@ -125,6 +130,8 @@
     </div>
 
     <!-- Section: Skills -->
+    <div id="skillError" class="text-danger d-none">Please select at least one skill.</div>
+
     <div class="mb-4 p-3 border rounded">
       <h5 class="border-bottom pb-2">III. Skills</h5>
       <div class="row g-3">
@@ -154,6 +161,8 @@
       <a th:href="@{/admin/candidate-list}" class="btn btn-secondary">Cancel</a>
     </div>
   </form>
+
+
 </div>
 
 <script>
