@@ -12,4 +12,5 @@ public interface CandidateRepository {
     public void updateCandidate(Candidate c);
     public void saveCandidate(Candidate c);
     public void deleteCandidate(long id);
+    boolean existsByEmail(String email);
 }

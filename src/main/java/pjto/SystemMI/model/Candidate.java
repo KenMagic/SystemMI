@@ -4,6 +4,7 @@ package pjto.SystemMI.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
+import pjto.SystemMI.validation.UniqueEmail;
 
 import java.util.Date;
 import java.util.List;
@@ -33,9 +34,10 @@ public class Candidate {
     @Column()
     private String note;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
+    @UniqueEmail(message = "Email are in used")
     private String email;
 
     @Column(nullable = false)

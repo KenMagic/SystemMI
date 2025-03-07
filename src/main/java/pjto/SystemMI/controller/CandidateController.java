@@ -6,15 +6,19 @@ import jakarta.annotation.PostConstruct;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pjto.SystemMI.model.Candidate;
+import pjto.SystemMI.model.Role;
 import pjto.SystemMI.model.Skill;
+import pjto.SystemMI.model.User;
 import pjto.SystemMI.service.CandidateService;
 import pjto.SystemMI.service.CandidateSkillService;
 import pjto.SystemMI.service.SkillService;
@@ -27,6 +31,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin")
@@ -46,6 +51,12 @@ public class CandidateController {
         this.skillService = skillService;
         this.userService = userService;
         this.candidateSkillService = candidateSkillService;
+    }
+    @InitBinder
+    public void initBinder(WebDataBinder webDataBinder)
+    {
+        StringTrimmerEditor stringTrimmerEditor = new StringTrimmerEditor(true);
+        webDataBinder.registerCustomEditor(String.class, stringTrimmerEditor);
     }
     @PostConstruct
     public void initData()
@@ -120,6 +131,11 @@ public class CandidateController {
     public String addNewCandidate(Model model) {
         Candidate candidate = new Candidate();
         candidate.setStatus("Open");
+        List<User> users= userService.findAll();
+        List<User> recruiters = users.stream()
+                .filter(user -> user.getRole() == Role.RECRUITER)
+                .collect(Collectors.toList());
+        model.addAttribute("recruiters", recruiters);
         model.addAttribute("candidate", candidate);
         model.addAttribute("skills", skillService.findAll());
         return "candidate-add";
@@ -134,6 +150,13 @@ public class CandidateController {
             ) {
         if (result.hasErrors()) {
             result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
+            List<User> users = userService.findAll();
+            List<User> recruiters = users.stream()
+                    .filter(user -> user.getRole() == Role.RECRUITER)
+                    .collect(Collectors.toList());
+
+            model.addAttribute("recruiters", recruiters);
+            model.addAttribute("skills", skillService.findAll());
             return "candidate-add"; // Return form with validation errors
         }
 
