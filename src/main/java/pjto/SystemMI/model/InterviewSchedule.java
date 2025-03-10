@@ -1,38 +1,34 @@
 package pjto.SystemMI.model;
-import jakarta.persistence.*;
-import lombok.*;
 
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.time.LocalTime;
 
 @Entity
 @Table(name = "interview_schedule")
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
+
 public class InterviewSchedule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     private String title;
-    @Column(name="candidate_name", columnDefinition = "NVARCHAR(255)")
     private String candidateName;
-
     private String interviewer;
-    private LocalDateTime schedule;
+    private LocalDate scheduleDate;  // Lưu ngày
+    private LocalTime startTime;  // Giờ bắt đầu
+    private LocalTime endTime;  // Giờ kết thúc
     private String result;
-    private String status;
+    private String status = "New"; // Giá trị mặc định
     private String job;
-
-    public InterviewSchedule(String title, String candidateName, String interviewer, LocalDateTime schedule, String result, String status, String job) {
-        this.title = title;
-        this.candidateName = candidateName;
-        this.interviewer = interviewer;
-        this.schedule = schedule;
-        this.result = result;
-        this.status = status;
-        this.job = job;
-    }
+    private String note;
+    private String location;
+    private String meetingID;
+    private String recruiterOwner;
 }
+
