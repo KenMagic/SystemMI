@@ -20,7 +20,7 @@
     </div>
 
     <!-- Search & Filter -->
-    <form th:action="@{/admin/candidate-list}" method="get" class="row g-2 mb-3">
+    <form th:action="@{/candidate/candidate-list}" method="get" class="row g-2 mb-3">
         <div class="col-md-4">
             <input type="text" name="search" class="form-control" placeholder="Search..."
                    th:value="${search}">
@@ -38,7 +38,7 @@
             <button type="submit" class="btn btn-primary">Search</button>
         </div>
         <div class="col-md-2 text-end">
-            <a href="/admin/candidate-list/new" class="btn btn-success">Add New</a>
+            <a href="/candidate/candidate-list/new" class="btn btn-success">Add New</a>
         </div>
     </form>
 
@@ -68,12 +68,12 @@
                 <td th:text="${candidate.status}"></td>
                 <td>
                     <!-- View button (always visible) -->
-                    <a th:href="@{/admin/candidates/{id}(id=${candidate.candidatesID})}"
+                    <a th:href="@{/candidate/candidates/{id}(id=${candidate.candidatesID})}"
                        class="btn btn-sm btn-info">👁️ View</a>
 
                     <!-- Edit button (only visible for roles other than Interviewer) -->
                     <a sec:authorize="!hasRole('INTERVIEWER')"
-                       th:href="@{/admin/candidates/edit/{id}(id=${candidate.candidatesID})}"
+                       th:href="@{/candidate/candidates/edit/{id}(id=${candidate.candidatesID})}"
                        class="btn btn-sm btn-warning">✏️ Edit</a>
 
                     <!-- Delete button (only visible for roles other than Interviewer and when status is Open) -->
@@ -98,12 +98,12 @@
         <ul class="pagination justify-content-center">
             <!-- First Page -->
             <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                <a class="page-link" th:href="@{/admin/candidate-list(page=1, search=${search}, status=${selectedStatus})}">First</a>
+                <a class="page-link" th:href="@{/candidate/candidate-list(page=1, search=${search}, status=${selectedStatus})}">First</a>
             </li>
 
             <!-- Previous Page -->
             <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                <a class="page-link" th:href="@{/admin/candidate-list(page=${currentPage - 1}, search=${search}, status=${selectedStatus})}">«</a>
+                <a class="page-link" th:href="@{/candidate/candidate-list(page=${currentPage - 1}, search=${search}, status=${selectedStatus})}">«</a>
             </li>
 
             <!-- Dynamic Page Numbers (Max 3 pages) -->
@@ -111,17 +111,17 @@
                         currentPage > 2 ? currentPage - 1 : 1,
                         currentPage < totalPages - 1 ? currentPage + 1 : totalPages)}"
                 class="page-item" th:classappend="${currentPage == i} ? 'active'">
-                <a class="page-link" th:href="@{/admin/candidate-list(page=${i}, search=${search}, status=${selectedStatus})}" th:text="${i}"></a>
+                <a class="page-link" th:href="@{/candidate/candidate-list(page=${i}, search=${search}, status=${selectedStatus})}" th:text="${i}"></a>
             </li>
 
             <!-- Next Page -->
             <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
-                <a class="page-link" th:href="@{/admin/candidate-list(page=${currentPage + 1}, search=${search}, status=${selectedStatus})}">»</a>
+                <a class="page-link" th:href="@{/candidate/candidate-list(page=${currentPage + 1}, search=${search}, status=${selectedStatus})}">»</a>
             </li>
 
             <!-- Last Page -->
             <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
-                <a class="page-link" th:href="@{/admin/candidate-list(page=${totalPages}, search=${search}, status=${selectedStatus})}">Last</a>
+                <a class="page-link" th:href="@{/candidate/candidate-list(page=${totalPages}, search=${search}, status=${selectedStatus})}">Last</a>
             </li>
         </ul>
     </nav>
@@ -149,7 +149,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    Are you sure you want to ban this candidate?
+                    Are you sure you want to delete this candidate?
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -199,13 +199,13 @@
         if (errorMessage && errorMessage !== "null") {
             showToast(errorMessage, "error");
         }
-        const confirmBanModal = document.getElementById("confirmDelModal");
-        const confirmBanBtn = document.getElementById("confirmDelBtn");
+        const confirmDelModal = document.getElementById("confirmDelModal");
+        const confirmDelBtn = document.getElementById("confirmDelBtn");
 
-        confirmBanModal.addEventListener("show.bs.modal", function (event) {
+        confirmDelModal.addEventListener("show.bs.modal", function (event) {
             const button = event.relatedTarget;
             const candidateId = button.getAttribute("data-id");
-            confirmBanBtn.setAttribute("href", `/admin/delete/${candidateId}`);
+            confirmDelBtn.setAttribute("href", `/candidate/delete/${candidateId}`);
         });
     });
 </script>

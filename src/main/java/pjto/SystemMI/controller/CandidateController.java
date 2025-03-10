@@ -32,9 +32,14 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+/*
+* TODO
+*  Change request mapping
+*  Limit candidate list of intervewer
 
+ */
 @Controller
-@RequestMapping("/admin")
+@RequestMapping("/candidate")
 @MultipartConfig
 public class CandidateController {
     private CandidateService candidateService;
@@ -124,7 +129,7 @@ public class CandidateController {
             redirectAttributes.addFlashAttribute("errorMessage", "Candidate has already been banned.");
         }
         candidateService.updateCandidate(candidate);
-        return "redirect:/admin/candidate-list";
+        return "redirect:/candidate/candidate-list";
     }
 
     @GetMapping("/candidate-list/new")
@@ -196,7 +201,7 @@ public class CandidateController {
             System.out.println(e.getMessage());
             redirectAttribute.addFlashAttribute("errorMessage", "Failed to add candidate. Error: " + e.getMessage());
         }
-        return "redirect:/admin/candidate-list";
+        return "redirect:/candidate/candidate-list";
     }
 
     //edit
@@ -259,7 +264,7 @@ public class CandidateController {
 
         if (existingCandidate == null) {
             redirectAttribute.addFlashAttribute("errorMessage", "Candidate not found");
-            return "redirect:/admin/candidate-list";
+            return "redirect:/candidate/candidate-list";
         }
 
         // Update fields except for fixed status
@@ -293,7 +298,7 @@ public class CandidateController {
             redirectAttribute.addFlashAttribute("errorMessage", "Failed to update candidate. Error: " + e.getMessage());
         }
 
-        return "redirect:/admin/candidate-list";
+        return "redirect:/candidate/candidate-list";
     }
 
     @GetMapping("/delete/{id}")
@@ -304,17 +309,17 @@ public class CandidateController {
         if(c==null)
         {
             redirectAttributes.addFlashAttribute("errorMessage", "An error occur");
-            return "redirect:/admin/candidate-list";
+            return "redirect:/candidate/candidate-list";
         }
         if (!c.getStatus().equals("Open"))
         {
             redirectAttributes.addFlashAttribute("errorMessage", "Invalid action ඞ");
-            return "redirect:/admin/candidate-list";
+            return "redirect:/candidate/candidate-list";
         }
         candidateService.deleteCandidate(id);
         redirectAttributes.addFlashAttribute("successMessage", "Deleted Successful");
 
-        return "redirect:/admin/candidate-list";
+        return "redirect:/candidate/candidate-list";
     }
 
 
