@@ -2,28 +2,33 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/>
-    <title>New Account Created</title>
+    <title>New Account Created On IMS</title>
 </head>
 
 <body>
 <div>
-    <!-- TODO: Confirm this shit work  -->
-    <p>This email is from IMS system,</p>
+    <p>Dear new user,</p>
 
-    <p>Your account has been created. Please use the following credentials to log in:</p>
+    <p>Your account has been successfully created. To log in, please use following credential:</p>
     <ul>
-        <li>Username: <span style="font-weight: bold" th:text="${recipientEmail}"></span></li>
-        <li>Password: <span style="font-weight: bold" th:text="${recipientPass}"></span></li>
+        <li>Username: <span style="font-weight: bold" th:text="${username}"></span></li>
+        <li>Password: <span style="font-weight: bold" th:text="${password}"></span></li>
     </ul>
 
+    <p>For security reasons, we recommend changing your password upon first login.</p>
+
+    <p>If you have any questions or need assistance, feel free to reach out to our support team.</p>
+
+    <!--
     <p>
-        If anything is incorrect, please reach out to the recruiter <span style="font-weight: bold" th:text="${userPass}"></span>.
+        If anything is incorrect, please reach out to the recruiter <span style="font-weight: bold" th:text="${}"></span>.
         We apologize for any inconvenience.
     </p>
+    -->
 
     <p>
-        Thanks & Regards,
-        <br>IMS Team.
+        <span style="font-style: italic">Best Regards,</span>
+        <br>IMS Team
     </p>
 </div>
 </body>
