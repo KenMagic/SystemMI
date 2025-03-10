@@ -1,25 +1,12 @@
-
-
-<div th:fragment="sidebar">
-
-
-<nav class="sidebar" id="sidebar">
-    <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+<nav class="sidebar" id="sidebar" th:fragment="sidebar">
     <ul>
+        <li>
+            <div class="sidebar-logo">
+                <span class="logo-box">DEV</span> <span class="logo-text">IMS</span>
+            </div>
+        </li>
         <li><a href="#">page 1</a></li>
         <li><a href="#">page 2</a></li>
         <li><a href="#">page 3</a></li>
-
     </ul>
 </nav>
-
-
-
-<script>
-    function toggleSidebar() {
-        var sidebar = document.getElementById("sidebar");
-        sidebar.classList.toggle("collapsed");
-    }
-</script>
-</div>
-
