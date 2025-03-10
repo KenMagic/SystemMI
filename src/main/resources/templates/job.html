@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job List</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #eef0e5;
+            padding: 20px;
+            height: 100vh;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar ul li {
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar ul li.active {
+            background: #d3d8c7;
+            border-radius: 5px;
+        }
+
+        .sidebar ul li i {
+            margin-right: 10px;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filters input, .filters select, .filters button {
+            padding: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #f4f4f4;
+        }
+
+        .user-info {
+            font-size: 14px;
+        }
+
+        .user-info a {
+            text-decoration: none;
+            color: #007bff;
+        }
+
+        td i {
+            margin-right: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <aside class="sidebar">
+        <h2>DEV IMS</h2>
+        <ul>
+            <li><i class="fas fa-home"></i> Home</li>
+            <li><i class="fas fa-users"></i> Candidate</li>
+            <li class="active"><i class="fas fa-briefcase"></i> Job</li>
+            <li><i class="fas fa-comments"></i> Interview</li>
+            <li><i class="fas fa-file-alt"></i> Offer</li>
+            <li><i class="fas fa-user"></i> User</li>
+        </ul>
+    </aside>
+    <main class="content">
+        <header>
+            <span>Offer List</span>
+            <div class="user-info">hoannk | HR Department | <a href="#">Logout</a></div>
+        </header>
+        <section class="filters">
+            <input type="text" placeholder="Search">
+            <select>
+                <option>Status</option>
+            </select>
+            <button>Search</button>
+            <a th:href="@{/job/add-job}">
+                <button type="button">Add new</button>
+            </a>
+            <button>Export</button>
+        </section>
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Required Skills</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Level</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="job : ${jobs}">
+                    <td th:text="${job.title} ?: 'N/A'"></td>
+                    <td th:text="${job.description} ?: 'N/A'"></td>
+                    <td th:text="${#temporals.format(job.startDate, 'dd/MM/yyyy')} ?: 'N/A'"></td>
+                    <td th:text="${#temporals.format(job.endDate, 'dd/MM/yyyy')} ?: 'N/A'"></td>
+                    <td th:text="${job.level} ?: 'N/A'"></td>
+                    <td>status</td>
+                    <td>
+                        <!-- View Button -->
+                        <a th:href="@{/job/job-detail/{id}(id=${job.id})}" class="btn btn-info btn-sm">
+                            <button>
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </a>
+
+                        <!-- Edit Button -->
+                        <a th:href="@{/job/job-edit/{id}(id=${job.id})}" class="btn btn-warning btn-sm">
+                            <button>
+                            <i class="fas fa-edit"></i>
+                            </button>
+                        </a>
+
+                        <!-- Delete Button -->
+                        <form th:action="@{/admin/job-delete/{id}(id=${job.id})}" method="post" class="d-inline">
+                            <input type="hidden" name="_method" value="DELETE"/>
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

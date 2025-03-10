@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Details</title>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* Global Styles */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 80px;
+            background: #f7f7f7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            min-height: 100vh;
+        }
+
+        .sidebar h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar ul li {
+            padding: 15px;
+            font-size: 24px;
+            color: #888;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .sidebar ul .active {
+            color: black;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .breadcrumb a {
+            text-decoration: none;
+            color: #007bff;
+        }
+
+        .breadcrumb span {
+            color: gray;
+        }
+
+        .user-info {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Job Details */
+        .job-details {
+            background: #eef2f7;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            font-size: 16px;
+        }
+
+        .details-grid strong {
+            display: block;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .details-grid span {
+            color: #555;
+        }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            background: #ddd;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+            margin-right: 5px;
+            margin-top: 5px;
+        }
+
+        /* Buttons */
+        .buttons {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .edit-btn, .cancel-btn {
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+        }
+
+        .edit-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #ccc;
+            color: black;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>DEV</h2>
+        <ul>
+            <li><i class="fas fa-home"></i></li>
+            <li class="active"><i class="fas fa-users"></i></li>
+            <li><i class="fas fa-briefcase"></i></li>
+            <li><i class="fas fa-comments"></i></li>
+            <li><i class="fas fa-file-alt"></i></li>
+            <li><i class="fas fa-user"></i></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+        <header>
+            <h1>Job</h1>
+            <div class="breadcrumb">
+                <a href="#">Job List</a> > <span>Job details</span>
+            </div>
+            <div class="user-info">hoannk | HR Department | <a href="#">Logout</a></div>
+        </header>
+
+        <form th:action="@{/job/update}" th:object="${job}" method="post">
+            <input type="hidden" th:field="*{id}" />
+
+            <label><strong>Job Title:</strong></label>
+            <input type="text" th:field="*{jobName}" required /><br>
+
+            <label><strong>Start Date:</strong></label>
+            <input type="date" th:field="*{startDate}" required /><br>
+
+            <label><strong>End Date:</strong></label>
+            <input type="date" th:field="*{endDate}" required /><br>
+
+            <label><strong>Salary Range:</strong></label>
+            <input type="text" th:field="*{salaryRange}" required /><br>
+
+            <label><strong>Working Address:</strong></label>
+            <input type="text" th:field="*{workingAddress}" required /><br>
+
+            <!--            <label><strong>Status:</strong></label>-->
+            <!--            <select th:field="*{status}">-->
+            <!--                <option value="Draft">Draft</option>-->
+            <!--                <option value="Open">Open</option>-->
+            <!--                <option value="Closed">Closed</option>-->
+            <!--            </select>-->
+
+            <!--            <label><strong>Skills:</strong></label>-->
+            <!--            <input type="text" th:field="*{skills}" placeholder="Comma-separated (e.g., Java, Node.js)" />-->
+
+            <label><strong>Benefits:</strong></label>
+            <input type="text" th:field="*{benefits}" placeholder="Comma-separated (e.g., Travel, Lunch)" /><br>
+
+            <label><strong>Level:</strong></label>
+            <select th:field="*{level}">
+                <option value="Junior">Junior</option>
+                <option value="Fresher">Fresher</option>
+                <option value="Mid">Mid</option>
+                <option value="Senior">Senior</option>
+            </select><br>
+
+            <label><strong>Description:</strong></label>
+            <textarea th:field="*{description}"></textarea><br>
+
+            <button type="submit">Save</button>
+            <a href="/job" class="cancel-button">Cancel</a>
+        </form>
+
+    </main>
+</div>
+</body>
+</html>
