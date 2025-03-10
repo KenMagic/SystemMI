@@ -6,11 +6,11 @@
 
  }
 form ,input, select, textarea {
-    border: 2px solid #333 !important; /* Màu viền đậm */
+    border: 2px solid #333 !important;
     border-radius: 5px;
     padding: 8px;
 }
 input:focus, select:focus, textarea:focus {
-    border-color: #007bff !important; /* Màu xanh khi focus */
+    border-color: #007bff !important;
     box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
 }

@@ -28,7 +28,7 @@ public class User {
 
     private String fullName;
 
-    private String email;
+
 
     private LocalDateTime created;
 
@@ -46,9 +46,8 @@ public class User {
    private String gender;
 
    private String note;
-    public User(String username, String email, String fullName, Role role, String password) {
+    public User(String username, String fullName, Role role, String password) {
         this.username = username;
-        this.email = email;
         this.fullName = fullName;
         this.role = role;
         this.password = password;
