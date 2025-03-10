@@ -45,7 +45,7 @@ public class ResetPasswordController {
 
     @GetMapping("/reset-password")
     public String showResetPasswordPage(@RequestParam String token, Model model) {
-        model.addAttribute("isValidToken", resetTokenService.isValidToken(token) ? true : false);
+        model.addAttribute("isValidToken", resetTokenService.isValidToken(token));
 
         return "reset-password";
     }
