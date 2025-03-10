@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import pjto.SystemMI.model.Status;
 import pjto.SystemMI.model.Role;
 import pjto.SystemMI.model.User;
 import pjto.SystemMI.repository.UserRepository;
@@ -14,21 +15,17 @@ import java.util.Optional;
 
 @Service
 public class UserServiceIplm implements UserService {
-
-
-    private UserRepository userRepository;
-    private PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public UserServiceIplm(UserRepository userRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
-
     @Override
     public void save(User user) {
         userRepository.save(user);
-
     }
 
     @Override
@@ -49,6 +46,26 @@ public class UserServiceIplm implements UserService {
     }
 
     @Override
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email).orElse(null);
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
+    }
+
+    @Override
+    public Status getStatusById(long id) {
+        return userRepository.getStatusById(id);
+    }
+
+    @Override
+    public long getIdByEmail(String email) {
+        return userRepository.getIdByEmail(email);
+    }
+
+    @Override
     public Page<User> findUsers(String search, Role role, Pageable pageable) {
         return userRepository.findUsers(search, role, pageable);
     }
@@ -58,4 +75,8 @@ public class UserServiceIplm implements UserService {
         return userRepository.findById(id);
     }
 
+    @Override
+    public int updatePasswordById(String password, Long id) {
+        return userRepository.updatePasswordById(passwordEncoder.encode(password), id);
+    }
 }
