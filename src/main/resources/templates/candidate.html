@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <title>Candidate Information</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    .container {
+      max-width: 900px;
+      margin-top: 20px;
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      background: #6c6969;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 5px;
+      margin-right: 5px;
+    }
+
+    .section-title {
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h2>Candidate Information</h2>
+    <a th:href="@{/admin/candidate-list}" class="btn btn-secondary">🔙 Back</a>
+  </div>
+
+  <hr>
+
+  <h5 class="section-title">I. Personal Information</h5>
+  <table class="table table-bordered">
+    <tr>
+      <th>Full Name</th>
+      <td th:text="${candidate.fullName}"></td>
+      <th>Email</th>
+      <td th:text="${candidate.email}"></td>
+    </tr>
+    <tr>
+      <th>D.O.B</th>
+      <td th:text="${#dates.format(candidate.dateOfBirth, 'dd/MM/yyyy')}"></td>
+      <th>Address</th>
+      <td th:text="${candidate.address}"></td>
+    </tr>
+    <tr>
+      <th>Phone Number</th>
+      <td th:text="${candidate.phoneNumber}"></td>
+      <th>Gender</th>
+      <td th:text="${candidate.gender}"></td>
+    </tr>
+  </table>
+
+  <h5 class="section-title">II. Professional Information</h5>
+  <table class="table table-bordered">
+    <tr>
+      <th>CV Attachment</th>
+      <td><a th:href="@{/uploads/{filename}(filename=${candidate.resume})}" th:text="${candidate.resume}"></a></td>
+      <th>Status</th>
+      <td th:text="${candidate.status}"></td>
+    </tr>
+    <tr>
+      <th>Current Position</th>
+      <td th:text="${candidate.position}"></td>
+      <th>Year of Experience</th>
+      <td th:text="${candidate.yearOfExperience}"></td>
+    </tr>
+    <tr>
+      <th>Skills</th>
+      <td colspan="3">
+        <span th:each="s : ${skill}" class="badge" th:text="${s.name}"></span>
+      </td>
+    </tr>
+    <tr>
+      <th>Recruiter</th>
+      <td th:text="${candidate.ownerHr}"></td>
+      <th>Highest Level</th>
+      <td th:text="${candidate.highestLevel}"></td>
+    </tr>
+    <tr>
+      <th>Note</th>
+      <td colspan="3" th:text="${candidate.note}"></td>
+    </tr>
+  </table>
+
+  <!-- Confirmation Modal -->
+  <div class="modal fade" id="confirmBanModal" tabindex="-1" aria-labelledby="confirmBanLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="confirmBanLabel">Confirm Ban</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to ban this candidate?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <a id="confirmBanBtn" href="#" class="btn btn-danger">🚫 Confirm Ban</a>
+        </div>
+      </div>
+    </div>
+  </div>
+<!--  Button-->
+  <div class="text-center">
+    <a th:href="@{/admin/candidate-list}" class="btn btn-secondary">Cancel</a>
+
+    <div sec:authorize="!hasRole('INTERVIEWER')">
+      <a th:href="@{/candidates/edit/{id}(id=${candidate.candidatesID})}"
+         class="btn btn-warning">✏️ Edit</a>
+
+      <a href="#" class="btn btn-danger" data-bs-toggle="modal"
+         data-bs-target="#confirmBanModal"
+         th:attr="data-id=${candidate.candidatesID}">🚫 Ban Candidate</a>
+    </div>
+
+  </div>
+</div>
+
+</body>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const confirmBanModal = document.getElementById("confirmBanModal");
+    const confirmBanBtn = document.getElementById("confirmBanBtn");
+
+    confirmBanModal.addEventListener("show.bs.modal", function (event) {
+      const button = event.relatedTarget;
+      const candidateId = button.getAttribute("data-id");
+      confirmBanBtn.setAttribute("href", `/admin/ban/${candidateId}`);
+    });
+  });
+</script>
+
+</html>
