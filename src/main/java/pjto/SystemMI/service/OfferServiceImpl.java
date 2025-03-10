@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pjto.SystemMI.model.Offer;
 import pjto.SystemMI.repository.OfferRepository;
-import pjto.SystemMI.service.OfferService;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,18 +31,15 @@ public class OfferServiceImpl implements OfferService {
 
     @Override
     public Offer updateOffer(Long id, Offer offer) {
-        Optional<Offer> existingOffer = offerRepository.findById(id);
-        if (existingOffer.isPresent()) {
-            Offer updatedOffer = existingOffer.get();
-            updatedOffer.setCandidateName(offer.getCandidateName());
-            updatedOffer.setEmail(offer.getEmail());
-            updatedOffer.setApprover(offer.getApprover());
-            updatedOffer.setDepartment(offer.getDepartment());
-            updatedOffer.setNotes(offer.getNotes());
-            updatedOffer.setStatus(offer.getStatus());
-            return offerRepository.save(updatedOffer);
-        }
-        return null;
+        return offerRepository.findById(id).map(existingOffer -> {
+            existingOffer.setCandidateName(offer.getCandidateName());
+            existingOffer.setEmail(offer.getEmail());
+            existingOffer.setApprover(offer.getApprover());
+            existingOffer.setDepartment(offer.getDepartment());
+            existingOffer.setNotes(offer.getNotes());
+            existingOffer.setStatus(offer.getStatus());
+            return offerRepository.save(existingOffer);
+        }).orElse(null);
     }
 
     @Override
