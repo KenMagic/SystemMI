@@ -9,36 +9,27 @@ import pjto.SystemMI.model.Status;
 import pjto.SystemMI.model.Role;
 import pjto.SystemMI.model.User;
 import pjto.SystemMI.repository.UserRepository;
-import pjto.SystemMI.service.PasswordGeneratorRandom;
+
 import java.util.List;
 import java.util.Optional;
 
 @Service
-public class UserServiceImpl implements UserService {
+public class UserServiceIplm implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Override
-    public Optional<User> findByUsername(String username) {
-        return userRepository.findByUsername(username);
-    }
-
-    public UserServiceImpl(UserRepository userRepository) {
+    public UserServiceIplm(UserRepository userRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
-
     @Override
     public void save(User user) {
         userRepository.save(user);
-
     }
 
     @Override
     public void registerUser(User user) {
-
-
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
 
@@ -52,6 +43,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public User findById(long id) {
         return userRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email).orElse(null);
     }
 
     @Override
@@ -83,9 +79,4 @@ public class UserServiceImpl implements UserService {
     public int updatePasswordById(String password, Long id) {
         return userRepository.updatePasswordById(passwordEncoder.encode(password), id);
     }
-    @Override
-    public Optional<User> findByEmail(String email) {
-        return userRepository.findUserByEmail(email);
-    }
-
 }
