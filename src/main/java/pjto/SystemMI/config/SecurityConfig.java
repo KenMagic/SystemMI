@@ -23,11 +23,11 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-
-
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/user/**").hasRole("USER")
+                        .requestMatchers("/forgot-password").permitAll()
+                        .requestMatchers("/reset-password").permitAll()
                         .requestMatchers("/user/**").hasRole("RECRUITER")
-
                         .requestMatchers("/candidate/**").permitAll()
                         .anyRequest().authenticated()
                 )
@@ -43,10 +43,9 @@ public class SecurityConfig {
                         .deleteCookies("JSESSIONID") // Xóa cookie trên trình duyệt
                         .permitAll()
                 ).exceptionHandling(ex -> ex.accessDeniedHandler((request, response, accessDeniedException) -> {
-            System.out.println("🚨 Access Denied: " + accessDeniedException.getMessage());
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền truy cập!");
-        }));
-        ;
+                    System.out.println("🚨 Access Denied: " + accessDeniedException.getMessage());
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền truy cập!");
+                }));
         System.out.println("SecurityConfig đã load!");
 
         return http.build();
