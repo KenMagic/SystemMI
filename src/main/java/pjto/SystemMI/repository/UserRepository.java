@@ -1,12 +1,21 @@
 package pjto.SystemMI.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import pjto.SystemMI.model.Role;
 import pjto.SystemMI.model.User;
 
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUsername(String username);
+    @Query("SELECT u FROM User u WHERE " +
+            "(:search IS NULL OR u.username LIKE CONCAT('%', :search, '%')) AND " +
+            "(:role IS NULL OR u.role = :role)")
+    Page<User> findUsers(@Param("search") String search, @Param("role") Role role, Pageable pageable);
 
     Optional<User> findById(Long id);
 }

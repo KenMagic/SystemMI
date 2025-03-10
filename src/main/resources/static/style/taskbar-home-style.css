@@ -1,14 +1,11 @@
 
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    display: flex;
-}
+
 .sidebar {
-    width: 240px;
-    background-color: #1976d2;
-    color: white;
-    height: 100vh;
+
+    background-color: #F6F9F0;
+
+    color: black;
+
     padding-top: 20px;
     transition: width 0.3s;
 }
@@ -23,20 +20,11 @@ body {
     padding: 15px;
 }
 .sidebar ul li a {
-    color: white;
+    color: black;
     text-decoration: none;
     display: block;
 }
-.toggle-btn {
-    background: none;
-    border: none;
-    color: white;
-    font-size: 24px;
-    cursor: pointer;
-    width: 100%;
-    text-align: left;
-    padding: 10px 20px;
-}
+
 .content {
     flex-grow: 1;
     padding: 20px;
@@ -47,17 +35,25 @@ label {
     margin-top: 10px;
     font-weight: bold;
 }
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 5px; /* Khoảng cách giữa DEV và IMS */
+    font-size: 24px; /* Điều chỉnh kích thước chữ */
+    font-weight: bold;
+    margin-bottom: 20px;
+}
 
-button {
-    background-color: #1976d2;
+.logo-box {
+    background-color: black;
     color: white;
-    border: none;
-    padding: 10px;
-    width: 100%;
-    margin-top: 15px;
-    cursor: pointer;
-    border-radius: 4px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
 }
-button:hover {
-    background-color: #115293;
+
+.logo-text {
+    color: black;
+    font-weight: bold;
 }
+

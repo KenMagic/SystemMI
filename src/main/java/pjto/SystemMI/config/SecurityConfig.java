@@ -1,6 +1,7 @@
 package pjto.SystemMI.config;
 
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -22,13 +23,17 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
+
+
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/user/**").hasRole("USER")
+                        .requestMatchers("/user/**").hasRole("RECRUITER")
+
+                        .requestMatchers("/candidate/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(login -> login
                         .loginPage("/login")
-                        .loginProcessingUrl("/login") //  Xử lý login
+                        .loginProcessingUrl("/login")
                         .defaultSuccessUrl("/home", true)
                         .permitAll()
                 )
@@ -37,7 +42,10 @@ public class SecurityConfig {
                         .invalidateHttpSession(true) // Xóa session trên server
                         .deleteCookies("JSESSIONID") // Xóa cookie trên trình duyệt
                         .permitAll()
-                )
+                ).exceptionHandling(ex -> ex.accessDeniedHandler((request, response, accessDeniedException) -> {
+            System.out.println("🚨 Access Denied: " + accessDeniedException.getMessage());
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền truy cập!");
+        }));
         ;
         System.out.println("SecurityConfig đã load!");
 
