@@ -7,6 +7,9 @@ import pjto.SystemMI.model.User;
 import pjto.SystemMI.service.SkillServiceIplm;
 import pjto.SystemMI.service.UserServiceIplm;
 
+import java.time.LocalDate;
+
+import static pjto.SystemMI.model.Role.INTERVIEWER;
 import static pjto.SystemMI.model.Role.RECRUITER;
 
 @SpringBootTest
@@ -16,10 +19,13 @@ class SystemMiApplicationTests {
     private SkillServiceIplm skillServiceIplm;
  @Autowired
  private UserServiceIplm userServiceIplm;
- User u = new User("hoanUser"," NGUYEN HAI HOAN ",RECRUITER,"hoan123" );
+
+ User u = new User("aqnq"," pham nguyen quoc anh  ",RECRUITER,"123" );
+
 	@Test
 	void contextLoads() {
-
+u.setDateOfBirth(LocalDate.now());
+u.setEmail("manhtt123@gmail.com");
        userServiceIplm.registerUser(u);
 		System.out.println(" insert succesfully"+u);
 

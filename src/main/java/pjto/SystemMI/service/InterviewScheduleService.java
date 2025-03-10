@@ -13,36 +13,71 @@ public class InterviewScheduleService {
     @Autowired
     private InterviewScheduleRepository repository;
 
-    public List<InterviewSchedule> getAllSchedules() {
-        return repository.findAll();
+    public List<InterviewSchedule> searchSchedules(String keyword) {
+        if (keyword == null || keyword.isEmpty()) {
+            return repository.findAll();
+        }
+        return repository.findByKeyword(keyword);
     }
 
-    public InterviewSchedule getScheduleById(Long id) {
-        return repository.findById(id).orElseThrow(() -> new RuntimeException("Schedule not found"));
+
+    public InterviewSchedule getById(Long id) {
+        return repository.findById(id).orElseThrow(() -> new RuntimeException("Lịch phỏng vấn không tồn tại"));
     }
 
-    public void saveSchedule(InterviewSchedule schedule) {
+    public void save(InterviewSchedule schedule) {
+        if (schedule.getStatus() == null || schedule.getStatus().isEmpty()) {
+            schedule.setStatus("Open");
+        }
         repository.save(schedule);
     }
+        // Cập nhật lịch trình
+        public InterviewSchedule updateSchedule(Long id, InterviewSchedule updatedSchedule) {
+            Optional<InterviewSchedule> existingScheduleOpt = repository.findById(id);
 
-    public void updateSchedule(Long id, InterviewSchedule updatedSchedule) {
-        InterviewSchedule existingSchedule = getScheduleById(id);
-        existingSchedule.setTitle(updatedSchedule.getTitle());
-        existingSchedule.setCandidateName(updatedSchedule.getCandidateName());
-        existingSchedule.setInterviewer(updatedSchedule.getInterviewer());
-        existingSchedule.setSchedule(updatedSchedule.getSchedule());
-        existingSchedule.setResult(updatedSchedule.getResult());
-        existingSchedule.setStatus(updatedSchedule.getStatus());
-        existingSchedule.setJob(updatedSchedule.getJob());
-        repository.save(existingSchedule);
-    }
+            if (existingScheduleOpt.isPresent()) {
+                InterviewSchedule existingSchedule = existingScheduleOpt.get();
 
-    public void deleteSchedule(Long id) {
+                // Cập nhật thông tin lịch trình
+                existingSchedule.setTitle(updatedSchedule.getTitle());
+                existingSchedule.setCandidateName(updatedSchedule.getCandidateName());
+                existingSchedule.setScheduleDate(updatedSchedule.getScheduleDate());
+                existingSchedule.setStartTime(updatedSchedule.getStartTime());
+                existingSchedule.setEndTime(updatedSchedule.getEndTime());
+                existingSchedule.setJob(updatedSchedule.getJob());
+                existingSchedule.setInterviewer(updatedSchedule.getInterviewer());
+                existingSchedule.setLocation(updatedSchedule.getLocation());
+                existingSchedule.setRecruiterOwner(updatedSchedule.getRecruiterOwner());
+                existingSchedule.setMeetingID(updatedSchedule.getMeetingID());
+                existingSchedule.setResult(updatedSchedule.getResult());
+
+                // Lưu lại lịch trình đã cập nhật
+                return repository.save(existingSchedule);
+            } else {
+                throw new RuntimeException("Schedule not found with ID: " + id);
+            }
+        }
+
+    public void delete(Long id) {
         repository.deleteById(id);
     }
-    public List<InterviewSchedule> searchSchedules(String keyword) {
-        return repository.findByTitleContainingIgnoreCaseOrCandidateNameContainingIgnoreCaseOrInterviewerContainingIgnoreCaseOrJobContainingIgnoreCase(
-                keyword, keyword, keyword, keyword);
-    }
 
+    public void submitResult(Long id, String note, String result) {
+        Optional<InterviewSchedule> existingScheduleOpt = repository.findById(id);
+
+        if (existingScheduleOpt.isPresent()) {
+            InterviewSchedule schedule = existingScheduleOpt.get();
+            schedule.setNote(note);
+            schedule.setResult(result);
+
+            // ✅ Nếu có result, đổi trạng thái thành "Interviewed"
+            if (result != null && !result.isEmpty()) {
+                schedule.setStatus("Interviewed");
+            }
+
+            repository.save(schedule);
+        } else {
+            throw new RuntimeException("Schedule not found with ID: " + id);
+        }
+    }
 }

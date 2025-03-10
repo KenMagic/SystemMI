@@ -1,32 +1,144 @@
-.row {
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+.container-fluid {
+    min-height: 100vh;
+}
+
+.root {
+    display: flex;
+    min-height: 100vh;
+    margin-left: 0px;
+}
+
+#sidebar {
+    min-height: 100vh;
+    border: 1px solid black;
+    padding: 1px;
+}
+
+#feat {
+    display: flex;
+    border: 1px solid black;
+    margin: 0;
+    margin-bottom: 5px;
+    height: 155px;
+}
+
+#featleft {
+    border: 1px solid black;
+    margin: 0;
+    margin-top: 24px;
+
+}
+
+#featright {
+    border: 1px solid black;
+
+}
+
+#infor {
     background-color: #F1F6FA;
-    height: 600px;
+    border: 1px solid black;
+    margin: 0;
+    padding-left: 5px;
+    height: 575px;
+    display: block;
+}
+
+
+h1 {
+    margin: 0;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* Điều chỉnh khoảng cách */
+}
+
+.breadcrumb-item {
+    font-weight: 400;
+    text-decoration: underline;
+}
+
+.breadcrumb-separator {
+    font-size: 18px;
+}
+
+.user-info {
+    display: flex;
+    margin-top: 15px;
+    width: auto;
+    float: right;
+}
+
+
+
+
+#detail {
+    border: 1px solid black;
+    padding: 0;
+    padding-left: 5px;
+
+}
+
+
+table {
+    border: 1px solid black;
+}
+
+
+
+
+
+
+
+.form-display {
+    border: 1px solid black;
+    height: 350px;
+
+}
+
+table {
+    height: 270px;
+    width: auto;
+    margin-left: 50px;
+}
+
+td {
+    padding-left: 50px;
 }
 
 .btn-success {
-    margin-bottom: 10px;
+    border: 1px solid black;
+
+
     margin-left: auto;
     display: block;
     height: 50px;
 }
 
-.p {
-
-
-    margin-top: 30px;
-    margin-bottom: 1rem;
-}
-table{
-    height: 300px;
-    width: auto;
-    margin-left: 50px;
+#c-button {
+    padding: 0;
+    border: 1px solid black;
+    margin: 0;
+    height: 70px;
+    padding-top: 5px;
 }
 
-
-
-.form-display {
+#button-Sub-Can {
+    margin: 0;
+    height: 100px;
+    border: 1px solid black;
     align-items: center;
+    text-align: center;
+    justify-content: center;
 }
-.td {
-    padding-left: 20px;
-}
+
+
+
+

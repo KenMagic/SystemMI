@@ -44,6 +44,7 @@ public class EmailService {
     }
 
     //TODO: Change method params
+    // User name, pass , email
     public void sendNewUserCreatedEmail(String recipientEmail) throws MessagingException {
         final Context ctx = new Context();
         //TODO: Add required context variable
