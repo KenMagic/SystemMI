@@ -122,7 +122,7 @@
     <a th:href="@{/candidate/candidate-list}" class="btn btn-secondary">Cancel</a>
 
     <div sec:authorize="!hasRole('INTERVIEWER')">
-      <a th:href="@{/candidate/candidates/edit/{id}(id=${candidate.candidatesID})}"
+      <a th:href="@{/candidate/edit/{id}(id=${candidate.candidatesID})}"
          class="btn btn-warning">✏️ Edit</a>
 
       <a href="#" class="btn btn-danger" data-bs-toggle="modal"

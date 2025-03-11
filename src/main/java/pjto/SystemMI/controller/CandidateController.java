@@ -105,7 +105,7 @@ public class CandidateController {
     }
 
 
-    @GetMapping("/candidates/{id}")
+    @GetMapping("/{id}")
     public String viewCandidate(@PathVariable("id") long id, Model model) {
         Candidate candidate = candidateService.getCandidate(id);
         model.addAttribute("candidate", candidate);
@@ -132,7 +132,7 @@ public class CandidateController {
         return "redirect:/candidate/candidate-list";
     }
 
-    @GetMapping("/candidate-list/new")
+    @GetMapping("/new")
     public String addNewCandidate(Model model) {
         Candidate candidate = new Candidate();
         candidate.setStatus("Open");
@@ -145,7 +145,7 @@ public class CandidateController {
         model.addAttribute("skills", skillService.findAll());
         return "candidate-add";
     }
-    @PostMapping("/candidate-list/new")
+    @PostMapping("/new")
     public String addNewCandidate(@Valid @ModelAttribute("candidate") Candidate candidate,
                                   BindingResult result,
                                   @RequestParam("resumeFile") MultipartFile resume,
@@ -205,7 +205,7 @@ public class CandidateController {
     }
 
     //edit
-    @GetMapping("/candidates/edit/{id}")
+    @GetMapping("/edit/{id}")
     public String editCandidate(@PathVariable("id") long id, Model model) {
         List<User> users = userService.findAll();
         List<User> recruiters = users.stream()
@@ -220,7 +220,7 @@ public class CandidateController {
         return "candidate-edit";
     }
 
-    @PostMapping("/candidates/edit")
+    @PostMapping("/edit")
     public String updateCandidate(@Valid @ModelAttribute("candidate") Candidate candidate,
                                   BindingResult result,
                                   @RequestParam(value = "resumeFile", required = false) MultipartFile resume,

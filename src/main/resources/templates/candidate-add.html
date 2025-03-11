@@ -24,7 +24,7 @@
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 
-  <form th:action="@{/candidate/candidate-list/new}" th:object="${candidate}" method="post" enctype="multipart/form-data" class="mt-4 needs-validation" novalidate>
+  <form th:action="@{/candidate/new}" th:object="${candidate}" method="post" enctype="multipart/form-data" class="mt-4 needs-validation" novalidate>
 
     <!-- Section: Personal Information -->
     <div class="mb-4 p-3 border rounded">
@@ -71,7 +71,7 @@
             <option value="Female">Female</option>
             <option value="Other">Other</option>
           </select>
-          <div class="text-danger" th:if="${#fields.hasErrors('gender')}" th:errors="*{address}"></div>
+          <div class="text-danger" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>
 
         </div>
         <div class="col-md-6">

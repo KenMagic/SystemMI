@@ -68,12 +68,12 @@
                 <td th:text="${candidate.status}"></td>
                 <td>
                     <!-- View button (always visible) -->
-                    <a th:href="@{/candidate/candidates/{id}(id=${candidate.candidatesID})}"
+                    <a th:href="@{/candidate/{id}(id=${candidate.candidatesID})}"
                        class="btn btn-sm btn-info">👁️ View</a>
 
                     <!-- Edit button (only visible for roles other than Interviewer) -->
                     <a sec:authorize="!hasRole('INTERVIEWER')"
-                       th:href="@{/candidate/candidates/edit/{id}(id=${candidate.candidatesID})}"
+                       th:href="@{/candidate/edit/{id}(id=${candidate.candidatesID})}"
                        class="btn btn-sm btn-warning">✏️ Edit</a>
 
                     <!-- Delete button (only visible for roles other than Interviewer and when status is Open) -->
