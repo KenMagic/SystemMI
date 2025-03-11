@@ -6,8 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import pjto.SystemMI.model.User;
 import pjto.SystemMI.service.EmailService;
-import pjto.SystemMI.service.SkillServiceIplm;
-import pjto.SystemMI.service.UserServiceIplm;
+import pjto.SystemMI.service.SkillServiceImpl;
+import pjto.SystemMI.service.UserServiceImpl;
 
 import java.time.LocalDate;
 

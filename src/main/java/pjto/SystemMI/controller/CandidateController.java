@@ -37,10 +37,10 @@ import java.util.stream.Collectors;
 @RequestMapping("/admin")
 @MultipartConfig
 public class CandidateController {
-    private CandidateService candidateService;
-    private SkillService skillService;
-    private UserService userService;
-    private CandidateSkillService candidateSkillService;
+    private final CandidateService candidateService;
+    private final SkillService skillService;
+    private final UserService userService;
+    private final CandidateSkillService candidateSkillService;
     List<String> status;
     @Autowired
     public CandidateController(CandidateService candidateService,

@@ -22,7 +22,12 @@ public class ResetTokenServiceImpl implements ResetTokenService {
             return false;
         }
 
-        return !token.getExpirationDateTime().isBefore(LocalDateTime.now());
+        if(token.getExpirationDateTime().isBefore(LocalDateTime.now())) {
+            deleteByToken(tokenString);
+            return false;
+        }
+
+        return true;
     }
 
     @Override

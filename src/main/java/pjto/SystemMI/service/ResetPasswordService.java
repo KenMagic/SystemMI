@@ -37,7 +37,9 @@ public class ResetPasswordService {
 
     public boolean processPasswordReset(String token, String newPassword) {
         if (resetTokenService.isValidToken(token)) {
-            return userService.updatePasswordById(newPassword,  resetTokenService.findByToken(token).getUserId()) == 1;
+            int result = userService.updatePasswordById(newPassword, resetTokenService.findByToken(token).getUserId());
+            resetTokenService.deleteByToken(token);
+            return result == 1;
         }
 
         return false;

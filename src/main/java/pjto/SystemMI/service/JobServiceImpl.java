@@ -16,10 +16,12 @@ import java.util.stream.Collectors;
 @Service
 public class JobServiceImpl implements JobService {
     private final JobRepository jobRepository;
+    private final JobSkillRepository jobSkillRepository;
 
     @Autowired
-    public JobServiceImpl(JobRepository jobRepository) {
+    public JobServiceImpl(JobRepository jobRepository, JobSkillRepository jobSkillRepository) {
         this.jobRepository = jobRepository;
+        this.jobSkillRepository = jobSkillRepository;
     }
 
     @Override
@@ -73,9 +75,6 @@ public class JobServiceImpl implements JobService {
     public void deleteJob(Long id) {
         jobRepository.deleteById(id);
     }
-
-    @Autowired
-    private JobSkillRepository jobSkillRepository;
 
     @Override
     public List<Job> listAllJobsWithSkills() {

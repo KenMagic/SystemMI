@@ -1,6 +1,5 @@
 package pjto.SystemMI.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pjto.SystemMI.model.InterviewSchedule;
 import pjto.SystemMI.repository.InterviewScheduleRepository;
@@ -10,8 +9,11 @@ import java.util.Optional;
 
 @Service
 public class InterviewScheduleService {
-    @Autowired
-    private InterviewScheduleRepository repository;
+    private final InterviewScheduleRepository repository;
+
+    public InterviewScheduleService(InterviewScheduleRepository repository) {
+        this.repository = repository;
+    }
 
     public List<InterviewSchedule> searchSchedules(String keyword) {
         if (keyword == null || keyword.isEmpty()) {

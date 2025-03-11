@@ -5,7 +5,6 @@ import org.springframework.stereotype.Repository;
 import pjto.SystemMI.model.Job;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface JobRepository extends JpaRepository<Job, Long> {
