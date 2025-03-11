@@ -6,9 +6,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import pjto.SystemMI.model.User;
 import pjto.SystemMI.service.SkillServiceIplm;
 import pjto.SystemMI.service.UserServiceIplm;
-
+import java.util.HashSet;
+import java.util.Set;
 import java.time.LocalDate;
-
+import pjto.SystemMI.service.PasswordGeneratorRandom;
 import static pjto.SystemMI.model.Role.INTERVIEWER;
 import static pjto.SystemMI.model.Role.RECRUITER;
 
@@ -20,14 +21,16 @@ class SystemMiApplicationTests {
  @Autowired
  private UserServiceIplm userServiceIplm;
 
- User u = new User("aqnq"," pham nguyen quoc anh  ",RECRUITER,"123" );
+
+private PasswordGeneratorRandom passwordGeneratorRandom;
+
 
 	@Test
 	void contextLoads() {
-u.setDateOfBirth(LocalDate.now());
-u.setEmail("manhtt123@gmail.com");
-       userServiceIplm.registerUser(u);
-		System.out.println(" insert succesfully"+u);
+        System.out.println("mat khau la "+passwordGeneratorRandom.generatePassword());
+
+
+    }}
 
 //				BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 //				String rawPassword = "123456";
@@ -36,6 +39,6 @@ u.setEmail("manhtt123@gmail.com");
 //		String encodedPassword1 = encoder.encode(rawPassword);
 //		System.out.println("Mật khẩu đã mã hóa 2: " + encodedPassword1);
 //			}}
-	}}
+
 
 
