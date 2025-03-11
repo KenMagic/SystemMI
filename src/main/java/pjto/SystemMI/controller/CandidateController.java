@@ -235,7 +235,8 @@ public class CandidateController {
             List<User> recruiters = users.stream()
                     .filter(user -> user.getRole() == Role.RECRUITER)
                     .collect(Collectors.toList());
-
+            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
+            model.addAttribute("existSkill", existSkill);
             model.addAttribute("recruiters", recruiters);
             model.addAttribute("skills", skillService.findAll());
             return "candidate-edit"; // Return form with validation errors
@@ -247,6 +248,8 @@ public class CandidateController {
             List<User> recruiters = users.stream()
                     .filter(user -> user.getRole() == Role.RECRUITER)
                     .collect(Collectors.toList());
+            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
+            model.addAttribute("existSkill", existSkill);
             model.addAttribute("errorMessage", "Email already in use.");
             model.addAttribute("recruiters", recruiters);
             model.addAttribute("skills", skillService.findAll());
@@ -258,6 +261,8 @@ public class CandidateController {
             List<User> recruiters = users.stream()
                     .filter(user -> user.getRole() == Role.RECRUITER)
                     .collect(Collectors.toList());
+            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
+            model.addAttribute("existSkill", existSkill);
             model.addAttribute("errorMessage", "Select at least 1 skill.");
             model.addAttribute("recruiters", recruiters);
             model.addAttribute("skills", skillService.findAll());

@@ -93,7 +93,7 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Recruiter</label>
-                    <select th:field="*{ownerHr}" class="form-select" required>
+                    <select id="ownerHrSelect" th:field="*{ownerHr}" class="form-select" required>
                         <option value="">Select a recruiter</option>
                         <option th:each="recruiter : ${recruiters}" th:value="${recruiter.username}" th:text="${recruiter.username}"></option>
                     </select>
@@ -163,12 +163,17 @@
 </div>
 
 <script>
-
-
     document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("assignMeLink").addEventListener("click", function () {
-            const loggedInUserId = "[[${#authentication.name}]]"; // Get the logged-in username
-            document.querySelector("select[th\\:field='*{ownerHr}']").value = loggedInUserId;
+            const loggedInUserId = "[[${#authentication.name}]]";
+            let selectElement = document.getElementById("ownerHrSelect");
+
+            if (!selectElement) {
+                console.error("⚠️ Select element not found!");
+                return;
+            }
+
+            selectElement.value = loggedInUserId;
         });
     });
 </script>
