@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Candidate List</title>
+    <title>Offer List</title>
     <link rel="stylesheet" href="styles.css">
     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
     <style>
@@ -87,64 +87,104 @@
             margin-right: 5px;
             cursor: pointer;
         }
+        form {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        form input, form select, form button {
+            padding: 8px;
+            flex: 1;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <aside class="sidebar">
-            <h2>DEV IMS</h2>
-            <ul>
-                <li><i class="fas fa-home"></i> Home</li>
-                <li class="active"><i class="fas fa-users"></i> Candidate</li>
-                <li><i class="fas fa-briefcase"></i> Job</li>
-                <li><i class="fas fa-comments"></i> Interview</li>
-                <li><i class="fas fa-file-alt"></i> Offer</li>
-                <li><i class="fas fa-user"></i> User</li>
-            </ul>
-        </aside>
-        <main class="content">
-            <header>
-                <span>Offer List</span>
-                <div class="user-info">hoannk | HR Department | <a href="#">Logout</a></div>
-            </header>
-            <section class="filters">
-                <input type="text" placeholder="Search">
-                <select>
-                    <option>Department</option>
-                </select>
-                <select>
-                    <option>Status</option>
-                </select>
-                <button>Search</button>
-                <button>Add new</button>
-                <button>Export</button>
-            </section>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Candidate Name</th>
-                        <th>Email</th>
-                        <th>Approver</th>
-                        <th>Department</th>
-                        <th>Notes</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Nguyễn Anh Đức</td>
-                        <td>anhnd@gmail.com</td>
-                        <td>Nguyễn Quang</td>
-                        <td>HR</td>
-                        <td>N/A</td>
-                        <td>Rejected</td>
-                        <td><i class="fas fa-eye"></i> <i class="fas fa-edit"></i></td>
-                    </tr>
-                    <!-- Thêm các dòng khác tương tự -->
-                </tbody>
-            </table>
-        </main>
-    </div>
+<div class="container">
+    <aside class="sidebar">
+        <h2>DEV IMS</h2>
+        <ul>
+            <li><i class="fas fa-home"></i> Home</li>
+            <li><i class="fas fa-users"></i> Candidate</li>
+            <li><i class="fas fa-briefcase"></i> Job</li>
+            <li><i class="fas fa-comments"></i> Interview</li>
+            <li class="active"><i class="fas fa-file-alt"></i> Offer</li>
+            <li><i class="fas fa-user"></i> User</li>
+        </ul>
+    </aside>
+
+    <main class="content">
+        <header>
+            <span>Offer List</span>
+            <div class="user-info">hoannk | HR Department | <a href="#">Logout</a></div>
+        </header>
+
+        <section class="filters">
+            <input type="text" placeholder="Search">
+            <select>
+                <option>Department</option>
+            </select>
+            <select>
+                <option>Status</option>
+            </select>
+            <button>Search</button>
+            <button>Add new</button>
+            <button>Export</button>
+        </section>
+
+        <form th:action="@{/offers}" th:object="${offer}" method="post">
+            <input type="text" th:field="*{candidateName}" placeholder="Candidate Name" required />
+            <input type="email" th:field="*{email}" placeholder="Email" required />
+            <input type="text" th:field="*{approver}" placeholder="Approver" />
+            <input type="text" th:field="*{department}" placeholder="Department" />
+            <input type="text" th:field="*{notes}" placeholder="Notes" />
+            <select th:field="*{status}">
+                <option value="Pending">Pending</option>
+                <option value="Accepted">Accepted</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+            <button type="submit">Add Offer</button>
+        </form>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Candidate Name</th>
+                <th>Email</th>
+                <th>Approver</th>
+                <th>Department</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="offer : ${offers}">
+                <td th:text="${offer.candidateName}"></td>
+                <td th:text="${offer.email}"></td>
+                <td th:text="${offer.approver}"></td>
+                <td th:text="${offer.department}"></td>
+                <td th:text="${offer.notes}"></td>
+                <td th:text="${offer.status}"></td>
+                <td>
+                    <i class="fas fa-eye" th:onclick="'viewOffer(' + ${offer.id} + ')'"></i>
+                    <i class="fas fa-edit" th:onclick="'editOffer(' + ${offer.id} + ')'"></i>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+
+<script>
+    function viewOffer(id) {
+        window.location.href = '/offers/' + id;
+    }
+
+    function editOffer(id) {
+        window.location.href = '/offers/edit/' + id;
+    }
+</script>
+
 </body>
 </html>

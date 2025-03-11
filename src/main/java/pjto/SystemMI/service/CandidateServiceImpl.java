@@ -9,7 +9,7 @@ import java.util.List;
 
 @Service
 public class CandidateServiceImpl implements CandidateService {
-    private CandidateRepository candidateRepository;
+    private final CandidateRepository candidateRepository;
 
     @Autowired
     public CandidateServiceImpl(CandidateRepository candidateRepository) {

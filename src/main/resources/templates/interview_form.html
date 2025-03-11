@@ -2,57 +2,94 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Thêm/Cập nhật lịch phỏng vấn</title>
+    <title th:text="${schedule.id == null ? 'Add Schedule' : 'Edit Schedule'}"></title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 </head>
 <body class="container mt-4">
+<h2 class="text-center mb-4" th:text="${schedule.id == null ? 'Add Schedule' : 'Edit Schedule'}"></h2>
 
-<h2 class="text-center mb-4">Thêm/Cập nhật lịch phỏng vấn</h2>
+<!-- ✅ Nút Cancel Interview (Hiển thị khi đang sửa) -->
+<div class="text-end mb-3" th:if="${schedule.id != null and schedule.result == null}">
+    <form th:action="@{/interviews/cancel}" method="post" class="d-inline">
+        <input type="hidden" name="id" th:value="${schedule.id}" />
+        <button type="submit" class="btn btn-warning px-4"
+                onclick="return confirm('Bạn có chắc chắn muốn hủy buổi phỏng vấn này không?');">
+            Cancel Interview
+        </button>
+    </form>
+</div>
 
-<form th:action="@{${schedule.id} ? '/interviews/update/' + ${schedule.id} : '/interviews/add'}"
-      th:object="${schedule}" method="post" class="needs-validation">
+<div class="card shadow-lg p-4">
+    <form th:action="${schedule.id == null ? '/interviews/save' : '/interviews/update'}" method="post" th:object="${schedule}">
+        <input type="hidden" th:field="*{id}" />
 
-    <input type="hidden" th:field="*{id}">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">Schedule Title *</label>
+                    <input type="text" class="form-control" th:field="*{title}" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Candidate Name *</label>
+                    <input type="text" class="form-control" th:field="*{candidateName}" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Schedule Date *</label>
+                    <input type="date" class="form-control" th:field="*{scheduleDate}" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Start Time *</label>
+                    <input type="time" class="form-control" th:field="*{startTime}" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">End Time *</label>
+                    <input type="time" class="form-control" th:field="*{endTime}" required />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">Job *</label>
+                    <input type="text" class="form-control" th:field="*{job}" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Interviewer *</label>
+                    <input type="text" class="form-control" th:field="*{interviewer}" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-control" th:field="*{location}" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Recruiter Owner *</label>
+                    <input type="text" class="form-control" th:field="*{recruiterOwner}" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Meeting ID</label>
+                    <input type="text" class="form-control" th:field="*{meetingID}" />
+                </div>
+                <div class="mb-3" th:if="${schedule.id != null}">
+                    <label class="form-label">Result</label>
+                    <select class="form-control" th:field="*{result}">
+                        <option value="Passed">Passed</option>
+                        <option value="Failed">Failed</option>
+                    </select>
+                </div>
+            </div>
+        </div>
 
-    <div class="mb-3">
-        <label class="form-label">Title</label>
-        <input type="text" class="form-control" th:field="*{title}" required>
-    </div>
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-primary px-4">Save</button>
+            <a th:href="@{/interviews}" class="btn btn-secondary px-4">Cancel</a>
 
-    <div class="mb-3">
-        <label class="form-label">Candidate Name</label>
-        <input type="text" class="form-control" th:field="*{candidateName}" required>
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Interviewer</label>
-        <input type="text" class="form-control" th:field="*{interviewer}" required>
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Schedule</label>
-        <input type="datetime-local" class="form-control" th:field="*{schedule}" required>
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Result</label>
-        <input type="text" class="form-control" th:field="*{result}">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Status</label>
-        <input type="text" class="form-control" th:field="*{status}">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Job</label>
-        <input type="text" class="form-control" th:field="*{job}" required>
-    </div>
-
-    <button type="submit" class="btn btn-success">Save</button>
-    <a href="/interviews" class="btn btn-secondary">Cancel</a>
-
-</form>
-
+            <!-- ✅ Nút Delete (Chỉ hiển thị khi edit) -->
+            <a th:if="${schedule.id != null}"
+               th:href="@{/interviews/delete/{id}(id=${schedule.id})}"
+               class="btn btn-danger px-4"
+               onclick="return confirm('Bạn có chắc chắn muốn xóa?');">
+                Delete
+            </a>
+        </div>
+    </form>
+</div>
 </body>
 </html>

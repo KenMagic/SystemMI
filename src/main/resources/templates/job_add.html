@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Job</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      max-width: 500px;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    button:hover {
+      background: #218838;
+    }
+    .skills-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .skill-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Add Job</h2>
+  <form action="/job/add-job" method="post">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+    <label for="title">Job Title</label>
+    <input type="text" id="title" name="title" required>
+
+    <label for="description">Job Description</label>
+    <textarea id="description" name="description" required></textarea>
+
+    <label for="startDate">Start Date</label>
+    <input type="date" id="startDate" name="startDate" required>
+
+    <label for="endDate">End Date</label>
+    <input type="date" id="endDate" name="endDate">
+
+    <label for="level">Level</label>
+    <select id="level" name="level">
+      <option value="Junior">Junior</option>
+      <option value="Mid">Mid</option>
+      <option value="Senior">Senior</option>
+    </select>
+
+    <label for="salary">Salary Range</label>
+    <input type="text" id="salary" name="salaryRange" required>
+
+    <label for="benefits">Benefits</label>
+    <input type="text" id="benefits" name="benefits" required>
+
+    <label for="workingAddress">Working Address</label>
+    <input type="text" id="workingAddress" name="workingAddress" required>
+
+    <label for="skills">Required Skills</label>
+    <select id="skills" name="skillIds" multiple>
+      <option th:each="skill : ${listSkills}" th:value="${skill.id}" th:text="${skill.name}"></option>
+    </select>
+    <small>Hold Ctrl to select multiple skills</small>
+
+    <button type="submit">Add Job</button>
+  </form>
+
+
+
+</div>
+
+</body>
+</html>

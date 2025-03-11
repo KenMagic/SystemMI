@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
 @ToString
 @Entity
 @Getter
@@ -28,24 +29,25 @@ public class User {
 
     private String fullName;
 
-
+    private String email;
 
     private LocalDateTime created;
 
-   @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     private Status status;
 
-   private LocalDate dateOfBirth;
+    private LocalDate dateOfBirth;
 
-   private String phone;
+    private String phone;
 
-   private String address;
+    private String address;
 
-   private String department;
+    private String department;
 
-   private String gender;
+    private String gender;
 
-   private String note;
+    private String note;
+
     public User(String username, String fullName, Role role, String password) {
         this.username = username;
         this.fullName = fullName;

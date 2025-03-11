@@ -9,6 +9,8 @@ import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 import pjto.SystemMI.util.RequestUtil;
 
+import java.time.LocalTime;
+
 @Service
 public class EmailService {
     private static final String EMAIL_ENCODING = "UTF-8";
@@ -35,31 +37,37 @@ public class EmailService {
         sendHtmlEmail(recipientEmail, "Password Reset Requested", ctx, RESET_PASSWORD_TEMPLATE);
     }
 
-    //TODO: Change method params
+    //TODO: Change method params and implementation
+
     public void sendOfferActionReminderEmail(String recipientEmail) throws MessagingException {
         final Context ctx = new Context();
-        //TODO: Add required context variable
 
         sendHtmlEmail(recipientEmail, "Take action on Job offer", ctx, OFFER_ACTION_REMINDER_TEMPLATE);
     }
 
-    //TODO: Change method params
-    public void sendNewUserCreatedEmail(String recipientEmail) throws MessagingException {
+    public void sendNewUserCreatedEmail(String recipientEmail,
+                                        String username,
+                                        String password) throws MessagingException {
         final Context ctx = new Context();
-        //TODO: Add required context variable
+        ctx.setVariable("username", username);
+        ctx.setVariable("password", password);
 
-        sendHtmlEmail(recipientEmail, "Account created", ctx, NEW_ACCOUNT_CREATED_TEMPLATE);
+        sendHtmlEmail(recipientEmail, "New Account Created On IMS", ctx, NEW_ACCOUNT_CREATED_TEMPLATE);
     }
 
-    //TODO: Change method params
-    public void sendScheduleReminderEmail(String recipientEmail) throws MessagingException {
+    //TODO: Change method params and implementation
+    //Param should be receiver, start - end time, day (if same day then change -> today) and cv as attachment
+    public void sendScheduleReminderEmail(String recipientEmail, LocalTime startTime) throws MessagingException {
         final Context ctx = new Context();
-        //TODO: Add required context variable
+        //LocalTime now = LocalTime.from();
 
         sendHtmlEmailWithAttachment(recipientEmail, "Account created", ctx, SCHEDULE_REMINDER_TEMPLATE);
     }
 
-    private void sendHtmlEmail(String to, String subject, Context context, String template) throws MessagingException {
+    private void sendHtmlEmail(String to,
+                               String subject,
+                               Context context,
+                               String template) throws MessagingException {
         final MimeMessage mimeMessage = this.mailSender.createMimeMessage();
         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, EMAIL_ENCODING);
         message.setSubject(subject);
@@ -72,15 +80,19 @@ public class EmailService {
     }
 
     //TODO: add attachment to mail
-    private void sendHtmlEmailWithAttachment(String to, String subject, Context context, String template) throws MessagingException {
-        final MimeMessage mimeMessage = this.mailSender.createMimeMessage();
-        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, EMAIL_ENCODING);
-        message.setSubject(subject);
-        message.setTo(to);
+    private void sendHtmlEmailWithAttachment(String to,
+                                             String subject,
+                                             Context context,
+                                             String template) throws MessagingException {
+        final MimeMessage message = this.mailSender.createMimeMessage();
+        final MimeMessageHelper messageHelper = new MimeMessageHelper(message, EMAIL_ENCODING);
+        messageHelper.setSubject(subject);
+        messageHelper.setTo(to);
 
         final String htmlContent = this.emailTemplateEngine.process(template, context);
-        message.setText(htmlContent, true);
+        messageHelper.setText(htmlContent, true);
+        //messageHelper.addAttachment();
 
-        this.mailSender.send(mimeMessage);
+        this.mailSender.send(message);
     }
 }

@@ -1,0 +1,92 @@
+package pjto.SystemMI.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import pjto.SystemMI.service.ResetPasswordService;
+import pjto.SystemMI.service.ResetTokenService;
+import pjto.SystemMI.service.UserService;
+
+import java.util.regex.Pattern;
+
+@Controller
+public class ResetPasswordController {
+    private static final String REGEX_EXP = "^(?=.*[A-Za-z])(?=.*[0-9])(?=\\S+$).{7,}$";
+    private final ResetPasswordService resetPasswordService;
+    private final UserService userService;
+    private final ResetTokenService resetTokenService;
+
+    public ResetPasswordController(ResetPasswordService resetPasswordService,
+                                   UserService userService,
+                                   ResetTokenService resetTokenService) {
+        this.resetPasswordService = resetPasswordService;
+        this.userService = userService;
+        this.resetTokenService = resetTokenService;
+    }
+
+    @GetMapping("/forgot-password")
+    public String showForgotPasswordPage() {
+        return "forgot-password";
+    }
+
+    @PostMapping("/forgot-password")
+    public String processForgotPasswordSubmit(@RequestParam String email, Model model) {
+
+        if (userService.existsByEmail(email)) {
+            resetPasswordService.processPasswordResetRequest(email);
+            model.addAttribute("message", "We've sent an email with the link to reset your password.");
+            model.addAttribute("isValid", true);
+        } else {
+            model.addAttribute("message", "The email address doesn’t exist. Please try again.");
+            model.addAttribute("isValid", false);
+        }
+
+        return "forgot-password";
+    }
+
+    @GetMapping("/reset-password")
+    public String showResetPasswordPage(@RequestParam String token, Model model) {
+        model.addAttribute("isValidToken", resetTokenService.isValidToken(token));
+        model.addAttribute("token", token);
+        model.addAttribute("isSuccess", false);
+
+        return "reset-password";
+    }
+
+    @PostMapping("/reset-password")
+    public String processResetPasswordSubmit(@RequestParam String token,
+                                             @RequestParam String password,
+                                             @RequestParam String confirmPassword,
+                                             Model model) {
+        model.addAttribute("token", token);
+        model.addAttribute("isValidToken", true);
+        model.addAttribute("isSuccess", false);
+
+        if (!resetTokenService.isValidToken(token)) {
+            model.addAttribute("isValidToken", false);
+            return "reset-password";
+        }
+
+        if (!Pattern.matches(REGEX_EXP, password)) {
+            model.addAttribute("errorMessage",
+                    "Password must contain at least one letter, one number, and at least seven characters long");
+            return "reset-password";
+        }
+
+        if (!password.equals(confirmPassword)) {
+            model.addAttribute("errorMessage",
+                    "Password and Confirm password don’t match. Please try again.");
+            return "reset-password";
+        }
+
+        if (!resetPasswordService.processPasswordReset(token, password)) {
+            model.addAttribute("isValidToken", false);
+        }
+
+        model.addAttribute("isSuccess", true);
+
+        return "reset-password";
+    }
+}

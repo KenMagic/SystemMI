@@ -10,11 +10,10 @@
 <p th:text="${message}"></p>
 
 <!-- Chỉ hiện nếu user có role USER -->
-<div sec:authorize="hasRole('USER')">
+<div sec:authorize="hasRole('')">
     <a href="/user">Trang cá nhân</a>
 </div>
 
-<!-- Đăng xuất -->
 <form th:action="@{/logout}" method="post">
     <button type="submit">Logout</button>
 </form>
