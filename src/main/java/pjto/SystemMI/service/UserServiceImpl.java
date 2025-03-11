@@ -28,9 +28,11 @@ public class UserServiceImpl implements UserService {
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
+
     @Override
     public void save(User user) {
         userRepository.save(user);
+
     }
 
     @Override
@@ -39,8 +41,8 @@ public class UserServiceImpl implements UserService {
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
-    }
 
+    }
 
     @Override
     public List<User> findAll() {
