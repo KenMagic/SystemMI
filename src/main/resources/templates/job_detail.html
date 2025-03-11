@@ -189,8 +189,8 @@
             </div>
             <div><strong>Description</strong> <span th:text="${job.description}"></span></div>
             <div class="buttons">
-                <a th:href="@{/job/edit/{id}(id=${job.id})}" class="edit-btn">Edit</a>
-                <a href="#" class="cancel-btn">Cancel</a>
+                <a th:href="@{/job/job-edit/{id}(id=${job.id})}" class="edit-btn">Edit</a>
+                <a href="@{/job/view-jobs" class="cancel-btn">Cancel</a>
             </div>
         </section>
     </main>

@@ -5,10 +5,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.List;
 
 @Setter
 @NoArgsConstructor
@@ -21,12 +23,12 @@ public class Job {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String jobName;
-
     private String description;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate startDate;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
 
     private Integer postedBy;
@@ -40,4 +42,21 @@ public class Job {
     private String workingAddress;
 
     private String benefits;
+    @ManyToMany
+    @JoinTable(
+            name = "job_skill",
+            joinColumns = @JoinColumn(name = "job_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id")
+    )
+    private List<Skill> skills;
+    @Transient
+    private List<Skill> transientSkills; // Temporary list for response
+
+    public List<Skill> getTransientSkills() {
+        return transientSkills;
+    }
+
+    public void setTransientSkills(List<Skill> transientSkills) {
+        this.transientSkills = transientSkills;
+    }
 }

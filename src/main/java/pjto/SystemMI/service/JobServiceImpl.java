@@ -3,11 +3,15 @@ package pjto.SystemMI.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pjto.SystemMI.model.Job;
+import pjto.SystemMI.model.Skill;
+import pjto.SystemMI.model.JobSkill;
 import pjto.SystemMI.repository.JobRepository;
+import pjto.SystemMI.repository.JobSkillRepository;
 import pjto.SystemMI.service.JobService;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class JobServiceImpl implements JobService {
@@ -23,10 +27,6 @@ public class JobServiceImpl implements JobService {
         return jobRepository.findAll();
     }
 
-    @Override
-    public Optional<Job> searchJobByName(String jobName) {
-        return jobRepository.findByJobName(jobName);
-    }
 
     @Override
     public List<Job> searchJobByLevel(String level) {
@@ -56,7 +56,6 @@ public class JobServiceImpl implements JobService {
     @Override
     public Job editJob(Long id, Job jobDetails) {
         return jobRepository.findById(id).map(job -> {
-            job.setJobName(jobDetails.getJobName());
             job.setDescription(jobDetails.getDescription());
             job.setStartDate(jobDetails.getStartDate());
             job.setEndDate(jobDetails.getEndDate());
@@ -73,5 +72,23 @@ public class JobServiceImpl implements JobService {
     @Override
     public void deleteJob(Long id) {
         jobRepository.deleteById(id);
+    }
+
+    @Autowired
+    private JobSkillRepository jobSkillRepository;
+
+    @Override
+    public List<Job> listAllJobsWithSkills() {
+        List<Job> jobs = jobRepository.findAll();
+
+        for (Job job : jobs) {
+            List<Skill> skills = jobSkillRepository.findByJobId(job.getId())
+                    .stream()
+                    .map(JobSkill::getSkill) // Extract Skill from JobSkill
+                    .collect(Collectors.toList());
+            job.setSkills(skills); // Assuming Job has a `setSkills(List<Skill>)` method
+        }
+
+        return jobs;
     }
 }

@@ -6,7 +6,6 @@ import java.util.Optional;
 
 public interface JobService {
     List<Job> listAllJobs();
-    Optional<Job> searchJobByName(String jobName);
     List<Job> searchJobByLevel(String level);
     List<Job> searchJobBySalary(String salaryRange);
     Optional<Job> viewJob(Long id);
@@ -14,4 +13,5 @@ public interface JobService {
     List<Job> importJobs(List<Job> jobs);
     Job editJob(Long id, Job jobDetails);
     void deleteJob(Long id);
+    List<Job> listAllJobsWithSkills();
 }
