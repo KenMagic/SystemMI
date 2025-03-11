@@ -9,7 +9,7 @@ import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 import pjto.SystemMI.util.RequestUtil;
 
-import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Service
 public class EmailService {
@@ -37,10 +37,10 @@ public class EmailService {
         sendHtmlEmail(recipientEmail, "Password Reset Requested", ctx, RESET_PASSWORD_TEMPLATE);
     }
 
-    //TODO: Change method params
+    //TODO: Change method params and implementation
+
     public void sendOfferActionReminderEmail(String recipientEmail) throws MessagingException {
         final Context ctx = new Context();
-        //TODO: Add required context variable
 
         sendHtmlEmail(recipientEmail, "Take action on Job offer", ctx, OFFER_ACTION_REMINDER_TEMPLATE);
     }
@@ -55,10 +55,11 @@ public class EmailService {
         sendHtmlEmail(recipientEmail, "New Account Created On IMS", ctx, NEW_ACCOUNT_CREATED_TEMPLATE);
     }
 
-    //TODO: Change method params
-    public void sendScheduleReminderEmail(String recipientEmail, LocalDateTime startDate) throws MessagingException {
+    //TODO: Change method params and implementation
+    //Param should be receiver, start - end time, day (if same day then change -> today) and cv as attachment
+    public void sendScheduleReminderEmail(String recipientEmail, LocalTime startTime) throws MessagingException {
         final Context ctx = new Context();
-        //TODO: Add required context variable
+        //LocalTime now = LocalTime.from();
 
         sendHtmlEmailWithAttachment(recipientEmail, "Account created", ctx, SCHEDULE_REMINDER_TEMPLATE);
     }
@@ -83,14 +84,15 @@ public class EmailService {
                                              String subject,
                                              Context context,
                                              String template) throws MessagingException {
-        final MimeMessage mimeMessage = this.mailSender.createMimeMessage();
-        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, EMAIL_ENCODING);
-        message.setSubject(subject);
-        message.setTo(to);
+        final MimeMessage message = this.mailSender.createMimeMessage();
+        final MimeMessageHelper messageHelper = new MimeMessageHelper(message, EMAIL_ENCODING);
+        messageHelper.setSubject(subject);
+        messageHelper.setTo(to);
 
         final String htmlContent = this.emailTemplateEngine.process(template, context);
-        message.setText(htmlContent, true);
+        messageHelper.setText(htmlContent, true);
+        //messageHelper.addAttachment();
 
-        this.mailSender.send(mimeMessage);
+        this.mailSender.send(message);
     }
 }
