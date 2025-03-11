@@ -22,7 +22,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
             "(:role IS NULL OR u.role = :role)")
     Page<User> findUsers(@Param("search") String search, @Param("role") Role role, Pageable pageable);
 
-    Optional<User> findById(@NonNull long id);
+    Optional<User>findUserByEmail(String email);
+
+    Optional<User> findById(Long id);
 
     Optional<User> findByEmail(@NonNull String email);
 
