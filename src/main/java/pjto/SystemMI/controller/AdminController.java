@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Role;
 import pjto.SystemMI.model.User;
+import pjto.SystemMI.service.PasswordGeneratorRandom;
 import pjto.SystemMI.service.UserService;
 
 import java.util.Optional;
@@ -20,7 +21,8 @@ import java.util.Optional;
 public class AdminController {
     @Autowired
     UserService userService;
-
+    @Autowired
+    PasswordGeneratorRandom passwordGeneratorRandom;
     @GetMapping("/home")
     public String adminPage(Model model) {
         model.addAttribute("message", "Welcome Admin!");
@@ -108,5 +110,20 @@ public class AdminController {
 
         return "create-user-account";
     }
+    @PostMapping("/user/save-account")
+    @ResponseBody
+    public ResponseEntity<String> reigister(@RequestBody User user) {
+        Optional<User> existingUserOpt = userService.findByEmail(user.getEmail());
+        if (!existingUserOpt.isPresent()) {
+
+            user.setPassword(PasswordGeneratorRandom.generatePassword());
+            System.out.println("mat khau la"+user.getPassword());
+          userService.registerUser(user);
+            System.out.println("user saved"+user);
+            return ResponseEntity.ok("Cập nhật thành công!");
+        }
+        return ResponseEntity.badRequest().body("Người dùng đã tồn tại!");
+    }
+
 
 }

@@ -16,7 +16,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
             "(:search IS NULL OR u.username LIKE CONCAT('%', :search, '%')) AND " +
             "(:role IS NULL OR u.role = :role)")
     Page<User> findUsers(@Param("search") String search, @Param("role") Role role, Pageable pageable);
-
+    Optional<User>findUserByEmail(String email);
     Optional<User> findById(Long id);
 }
 

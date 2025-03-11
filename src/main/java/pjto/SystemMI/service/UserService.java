@@ -15,4 +15,5 @@ public interface UserService  {
     public User findById(long id);
     Page<User> findUsers(String search, Role role, Pageable pageable);
    public Optional<User> findByIdop(long id);
+   Optional<User> findByEmail(String email);
 }
