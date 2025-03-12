@@ -7,6 +7,7 @@ import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
@@ -114,7 +115,7 @@ public class CandidateController {
         System.out.println(candidate.getFullName());
         return "candidate"; // This refers to "candidate.html" Thymeleaf template
     }
-
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     @GetMapping("/ban/{id}")
     public String ban(@PathVariable("id") long id, RedirectAttributes redirectAttributes) {
         Candidate candidate = candidateService.getCandidate(id);
@@ -205,6 +206,7 @@ public class CandidateController {
     }
 
     //edit
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     @GetMapping("/edit/{id}")
     public String editCandidate(@PathVariable("id") long id, Model model) {
         List<User> users = userService.findAll();
@@ -219,7 +221,7 @@ public class CandidateController {
         model.addAttribute("skills", skillService.findAll());
         return "candidate-edit";
     }
-
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     @PostMapping("/edit")
     public String updateCandidate(@Valid @ModelAttribute("candidate") Candidate candidate,
                                   BindingResult result,
@@ -233,7 +235,8 @@ public class CandidateController {
             List<User> recruiters = users.stream()
                     .filter(user -> user.getRole() == Role.RECRUITER)
                     .collect(Collectors.toList());
-
+            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
+            model.addAttribute("existSkill", existSkill);
             model.addAttribute("recruiters", recruiters);
             model.addAttribute("skills", skillService.findAll());
             return "candidate-edit"; // Return form with validation errors
@@ -245,6 +248,8 @@ public class CandidateController {
             List<User> recruiters = users.stream()
                     .filter(user -> user.getRole() == Role.RECRUITER)
                     .collect(Collectors.toList());
+            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
+            model.addAttribute("existSkill", existSkill);
             model.addAttribute("errorMessage", "Email already in use.");
             model.addAttribute("recruiters", recruiters);
             model.addAttribute("skills", skillService.findAll());
@@ -256,6 +261,8 @@ public class CandidateController {
             List<User> recruiters = users.stream()
                     .filter(user -> user.getRole() == Role.RECRUITER)
                     .collect(Collectors.toList());
+            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
+            model.addAttribute("existSkill", existSkill);
             model.addAttribute("errorMessage", "Select at least 1 skill.");
             model.addAttribute("recruiters", recruiters);
             model.addAttribute("skills", skillService.findAll());
@@ -300,7 +307,7 @@ public class CandidateController {
 
         return "redirect:/candidate/candidate-list";
     }
-
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     @GetMapping("/delete/{id}")
     public String deleteCandidate(@PathVariable("id") long id,
                                   RedirectAttributes redirectAttributes)
