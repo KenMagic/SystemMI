@@ -18,6 +18,11 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Override
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
+
     public UserServiceImpl(UserRepository userRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
@@ -30,17 +35,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void registerUser(User user) {
-        int num = 1;
-        PasswordGeneratorRandom passwordGeneratorRandom = new PasswordGeneratorRandom();
-        String baseUsername = passwordGeneratorRandom.generateUsername(user.getFullName());
-        String username = baseUsername;
 
-        while (userRepository.findByUsername(username).isPresent()) {
-            username = baseUsername + num;
-            num++;
-        }
 
-        user.setUsername(username);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
     }

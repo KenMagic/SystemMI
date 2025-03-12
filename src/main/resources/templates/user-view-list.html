@@ -312,6 +312,8 @@
 
 
                 </div>
+                <span id="total-pages" th:text="${totalPages}" style="display: none;"></span>
+
                 <div id="user-table-form-out-side">
                     <!-- Bảng hiển thị danh sách user -->
                     <table id="user-table-form">
@@ -346,10 +348,11 @@
 
 
                 <div class="change-page" >
-                    <div style="width: 30px">
 
-                    </div>
-                    <a style="width: 40% " id="page-info">1</a>
+
+                    <a style="width: 40% " id="page-info">
+                        Page <span th:text="${currentPage + 1}"></span> of <span  th:text="${totalPages}"></span> |
+                    </a>
                     <button class="btn-Previous" onclick="changePage(-1)"> < </button>
                     <button class="btn-Next" onclick="changePage(1)"> > </button>
                 </div>
@@ -357,52 +360,61 @@
                 <script>
 
                     function addUser (){
-
                         window.location.href =`/admin/create/user-account`;
                     }
 
-
                     function viewUser(button) {
-
                         const userId = button.getAttribute("data-id");
-
                         window.location.href = `/admin/view/user-detail/${userId}`;
-
                     }
+
                     function editUser (button){
                         const userId = button.getAttribute("data-id");
-
                         window.location.href = `/admin/edit/user/${userId}`;
-
                     }
 
 
 
 
                     let currentPage = 0;
+                    let newTotalPages = document.getElementById("total-pages")?.textContent || "1";
 
                     function loadUsers(page = 0) {
                         let search = document.getElementById("filter-list-user").value;
                         let role = document.getElementById("filter-list-role").value;
+                        localStorage.setItem("userFilter", JSON.stringify({ search, role, page }));
 
                         fetch(`/admin/view/list-users/table?search=${search}&role=${role}&page=${page}`)
                             .then(response => response.text())
                             .then(data => {
                                 document.getElementById("user-table").innerHTML = data;
                                 currentPage = page;
+                                newTotalPages = document.getElementById("total-pages")?.textContent || "1";
+
                                 updatePagination();
                             });
                     }
 
+
+
+                    window.onload = function() {
+                        let savedFilter = localStorage.getItem("userFilter");
+                        if (savedFilter) {
+                            let { search, role, page } = JSON.parse(savedFilter);
+                            document.getElementById("filter-list-user").value = search;
+                            document.getElementById("filter-list-role").value = role;
+                            loadUsers(page);
+                        }
+                    };
                     function changePage(offset) {
                         let newPage = currentPage + offset;
-                        if (newPage >= 0) {
+                        if (newPage >= 0&& newPage<newTotalPages) {
                             loadUsers(newPage);
                         }
                     }
 
                     function updatePagination() {
-                        document.getElementById("page-info").textContent = ` ${(currentPage + 1)*6}/${(currentPage + 1)*6} rows`;
+                        document.getElementById("page-info").innerHTML = `Page ${currentPage + 1} of ${newTotalPages}`;
                     }
                 </script>
 

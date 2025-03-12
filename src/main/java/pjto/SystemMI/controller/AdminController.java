@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Role;
 import pjto.SystemMI.model.User;
+import pjto.SystemMI.service.EmailService;
 import pjto.SystemMI.service.PasswordGeneratorRandom;
 import pjto.SystemMI.service.UserService;
 
@@ -18,11 +19,13 @@ import java.util.Optional;
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
+    private EmailService emailService;
     private final UserService userService;
     private final PasswordGeneratorRandom passwordGeneratorRandom;
 
-    public AdminController(UserService userService,
+    public AdminController(EmailService emailService, UserService userService,
                            PasswordGeneratorRandom passwordGeneratorRandom) {
+        this.emailService = emailService;
         this.userService = userService;
         this.passwordGeneratorRandom = passwordGeneratorRandom;
     }
@@ -49,6 +52,8 @@ public class AdminController {
                 roleEnum = null; // Hoặc xử lý khác tùy vào yêu cầu của bạn
             }
         }
+        System.out.println("đây là page :");
+        System.out.println(page);
         Pageable pageable = PageRequest.of(page, 6);
         Page<User> users = userService.findUsers(search, roleEnum, pageable);
 
@@ -64,7 +69,8 @@ public class AdminController {
     public String viewUsersPage(Model model) {
         Pageable pageable = PageRequest.of(0, 6);
         Page<User> users = userService.findUsers("%", null, pageable);
-
+        System.out.println(users.getTotalPages());
+        System.out.println("quay lại tran này rồi cu ");
         model.addAttribute("users", users.getContent());
         model.addAttribute("currentPage", 0);
         model.addAttribute("totalPages", users.getTotalPages());
@@ -120,14 +126,38 @@ public class AdminController {
     public ResponseEntity<String> reigister(@RequestBody User user) {
         Optional<User> existingUserOpt = userService.findByEmail(user.getEmail());
         if (!existingUserOpt.isPresent()) {
+            int num = 1;
+            PasswordGeneratorRandom passwordGeneratorRandom = new PasswordGeneratorRandom();
+            String baseUsername = passwordGeneratorRandom.generateUsername(user.getFullName());
+            String username = baseUsername;
+
+            while (userService.findByUsername(username).isPresent()) {
+                username = baseUsername + num;
+                num++;
+            }
+            user.setUsername(username);
+
+
 
             user.setPassword(PasswordGeneratorRandom.generatePassword());
             System.out.println("mat khau la"+user.getPassword());
-          userService.registerUser(user);
+            System.out.println("username  la"+username);
+
+            System.out.println();
+            System.out.println(user);
+            try{
+                emailService.sendNewUserCreatedEmail(user.getEmail(),user.getUsername(),user.getPassword());
+                userService.registerUser(user);
+
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+
+
             System.out.println("user saved"+user);
             return ResponseEntity.ok("Cập nhật thành công!");
         }
-        return ResponseEntity.badRequest().body("Người dùng đã tồn tại!");
+        return ResponseEntity.badRequest().body("Email người dùng đã tồn tại!");
     }
 
 
