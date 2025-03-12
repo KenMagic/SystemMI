@@ -28,6 +28,7 @@ public class OfferServiceImpl implements OfferService {
 
     @Override
     public Offer createOffer(Offer offer) {
+        offer.setStatus("Waiting for approval");
         return offerRepository.save(offer);
     }
 
@@ -47,5 +48,10 @@ public class OfferServiceImpl implements OfferService {
     @Override
     public void deleteOffer(Long id) {
         offerRepository.deleteById(id);
+    }
+
+    @Override
+    public Optional<Offer> viewOffer(Long id) {
+        return offerRepository.findById(id);
     }
 }

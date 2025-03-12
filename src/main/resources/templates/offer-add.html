@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Offer</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+        .container {
+            display: flex;
+            width: 100%;
+        }
+        .sidebar {
+            width: 250px;
+            background: #eef0e5;
+            padding: 20px;
+            height: 100vh;
+        }
+        .sidebar h2 {
+            text-align: center;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar ul li {
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .sidebar ul li.active {
+            background: #d3d8c7;
+            border-radius: 5px;
+        }
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        form {
+            display: grid;
+            //grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .full-width {
+            grid-column: span 2;
+        }
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            grid-column: span 2;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .submit-btn {
+            background: #28a745;
+            color: white;
+        }
+        .cancel-btn {
+            background: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <aside class="sidebar">
+        <h2>DEV IMS</h2>
+        <ul>
+            <li><i class="fas fa-home"></i> Home</li>
+            <li><i class="fas fa-users"></i> Candidate</li>
+            <li><i class="fas fa-briefcase"></i> Job</li>
+            <li><i class="fas fa-comments"></i> Interview</li>
+            <li class="active"><i class="fas fa-file-alt"></i> Offer</li>
+            <li><i class="fas fa-user"></i> User</li>
+        </ul>
+    </aside>
+
+    <main class="content">
+        <header>
+            <span><a href="/offers">Offer List</a> | <b>Create Offer</b></span>
+            <div class="user-info">hoannk | HR Department | <a href="#">Logout</a></div>
+        </header>
+
+        <div class="form-container">
+            <form th:action="@{/offers}" th:object="${offer}" method="post">
+                <label>Candidate *</label>
+                <select th:field="*{candidateName}" required>
+                    <option value="">Select Candidate Name</option>
+                    <option th:each="candidate : ${candidates}" th:value="${candidate}" th:text="${candidate}"></option>
+                </select>
+
+                <label>Position *</label>
+                <select th:field="*{position}" required>
+                    <option value="">Select a Position</option>
+                    <option th:each="pos : ${positions}" th:value="${pos}" th:text="${pos}"></option>
+                </select>
+
+                <label>Approver *</label>
+                <select th:field="*{approver}" required>
+                    <option value="">Select an Approver</option>
+                    <option th:each="approver : ${approvers}" th:value="${approver}" th:text="${approver}"></option>
+                </select>
+
+                <label>Interview Info</label>
+                <input type="text" th:field="*{interviewInfo}">
+
+                <label>Contract Period *</label>
+                <input type="date" th:field="*{contractStart}" required>
+                <input type="date" th:field="*{contractEnd}" required>
+
+                <label>Contract Type *</label>
+                <select th:field="*{contractType}" required>
+                    <option value="">Select a Type of Contract</option>
+                    <option th:each="type : ${contractTypes}" th:value="${type}" th:text="${type}"></option>
+                </select>
+
+                <label>Level *</label>
+                <select th:field="*{level}" required>
+                    <option value="">Select a Level</option>
+                    <option th:each="level : ${levels}" th:value="${level}" th:text="${level}"></option>
+                </select>
+
+                <label>Department *</label>
+                <select th:field="*{department}" required>
+                    <option value="">Select a Department</option>
+                    <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}"></option>
+                </select>
+
+                <label>Recruiter Owner</label>
+                <select th:field="*{recruiterOwner}">
+                    <option th:each="recruiter : ${recruiters}" th:value="${recruiter}" th:text="${recruiter}"></option>
+                </select>
+
+                <label>Due Date *</label>
+                <input type="date" th:field="*{dueDate}" required>
+
+                <label>Basic Salary *</label>
+                <input type="number" th:field="*{basicSalary}" required>
+
+                <label>Notes</label>
+                <textarea th:field="*{notes}"></textarea>
+
+                <button type="submit" class="submit-btn">Submit</button>
+                <a href="/offers" class="cancel-btn">Cancel</a>
+            </form>
+
+        </div>
+    </main>
+</div>
+
+</body>
+</html>
