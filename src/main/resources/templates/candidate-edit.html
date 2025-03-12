@@ -105,10 +105,8 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Status</label>
-                    <select th:field="*{status}" class="form-select" required>
-                        <option value="Open">Open</option>
-                        <option value="Banned">Banned</option>
-                    </select>
+                    <div class="form-control" th:text="*{status}"></div> <!-- Show status as text -->
+                    <input type="hidden" th:field="*{status}"> <!-- Hidden input to keep value in the form -->
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Year of Experience</label>

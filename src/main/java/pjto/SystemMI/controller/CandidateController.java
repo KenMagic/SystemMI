@@ -156,35 +156,17 @@ public class CandidateController {
             ) {
         if (result.hasErrors()) {
             result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
+            loadCandidateData(model, candidate, null);
             return "candidate-add"; // Return form with validation errors
         }
         if(candidateService.existEmail(candidate.getEmail()))
         {
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-            model.addAttribute("errorMessage", "Email already in use.");
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
+            loadCandidateData(model, candidate, "Email already in used.");
             return "candidate-add";
         }
         if(selectedSkill == null || selectedSkill.isEmpty())
         {
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-            model.addAttribute("errorMessage", "Select at least 1 skill.");
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
+            loadCandidateData(model, candidate, "Select at least 1 skill.");
             return "candidate-add";
         }
 
@@ -209,16 +191,9 @@ public class CandidateController {
     @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     @GetMapping("/edit/{id}")
     public String editCandidate(@PathVariable("id") long id, Model model) {
-        List<User> users = userService.findAll();
-        List<User> recruiters = users.stream()
-                .filter(user -> user.getRole() == Role.RECRUITER)
-                .collect(Collectors.toList());
         Candidate candidate = candidateService.getCandidate(id);
-        List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(id);
-        model.addAttribute("recruiters",recruiters);
-        model.addAttribute("existSkill", existSkill);
         model.addAttribute("candidate", candidate);
-        model.addAttribute("skills", skillService.findAll());
+        loadCandidateData(model, candidate, null);
         return "candidate-edit";
     }
     @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
@@ -231,41 +206,18 @@ public class CandidateController {
                                   Model model) {
         if (result.hasErrors()) {
             result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
-            model.addAttribute("existSkill", existSkill);
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
+            loadCandidateData(model, candidate, null);
             return "candidate-edit"; // Return form with validation errors
         }
         Candidate existingCandidate = candidateService.getCandidate(candidate.getCandidatesID());
         if(!existingCandidate.getEmail().equals(candidate.getEmail()) && candidateService.existEmail(candidate.getEmail()))
         {
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
-            model.addAttribute("existSkill", existSkill);
-            model.addAttribute("errorMessage", "Email already in use.");
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
+            loadCandidateData(model, candidate, "Email already in use.");
             return "candidate-edit";
         }
         if(selectedSkill == null || selectedSkill.isEmpty())
         {
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
-            model.addAttribute("existSkill", existSkill);
-            model.addAttribute("errorMessage", "Select at least 1 skill.");
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
+            loadCandidateData(model, candidate, "Select at least 1 skill.");
             return "candidate-edit";
         }
 
@@ -355,6 +307,21 @@ public class CandidateController {
         } catch (IOException e) {
             e.printStackTrace();
             return null; // Return null if saving fails
+        }
+    }
+    private void loadCandidateData(Model model, Candidate candidate, String errorMessage) {
+        List<User> users = userService.findAll();
+        List<User> recruiters = users.stream()
+                .filter(user -> user.getRole() == Role.RECRUITER)
+                .collect(Collectors.toList());
+        List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
+
+        model.addAttribute("existSkill", existSkill);
+        model.addAttribute("recruiters", recruiters);
+        model.addAttribute("skills", skillService.findAll());
+
+        if (errorMessage != null) {
+            model.addAttribute("errorMessage", errorMessage);
         }
     }
 }
