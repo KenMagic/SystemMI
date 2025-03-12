@@ -3,6 +3,7 @@ package pjto.SystemMI.service;
 import pjto.SystemMI.model.Offer;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface OfferService {
     List<Offer> getAllOffers();
@@ -10,4 +11,5 @@ public interface OfferService {
     Offer createOffer(Offer offer);
     Offer updateOffer(Long id, Offer offer);
     void deleteOffer(Long id);
+    Optional<Offer> viewOffer(Long id);
 }

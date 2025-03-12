@@ -11,8 +11,11 @@ import java.util.Optional;
 @Service
 public class OfferServiceImpl implements OfferService {
 
-    @Autowired
-    private OfferRepository offerRepository;
+    private final OfferRepository offerRepository;
+
+    public OfferServiceImpl(OfferRepository offerRepository) {
+        this.offerRepository = offerRepository;
+    }
 
     @Override
     public List<Offer> getAllOffers() {
@@ -26,6 +29,7 @@ public class OfferServiceImpl implements OfferService {
 
     @Override
     public Offer createOffer(Offer offer) {
+        offer.setStatus("Waiting for approval");
         return offerRepository.save(offer);
     }
 
@@ -45,5 +49,10 @@ public class OfferServiceImpl implements OfferService {
     @Override
     public void deleteOffer(Long id) {
         offerRepository.deleteById(id);
+    }
+
+    @Override
+    public Optional<Offer> viewOffer(Long id) {
+        return offerRepository.findById(id);
     }
 }
