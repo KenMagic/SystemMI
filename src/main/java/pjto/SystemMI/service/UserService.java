@@ -31,4 +31,6 @@ public interface UserService {
     Optional<User> findByIdop(long id);
 
     int updatePasswordById(String password, Long id);
+
+    Optional<User> findByUsername(String username);
 }
