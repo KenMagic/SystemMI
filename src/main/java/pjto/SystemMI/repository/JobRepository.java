@@ -10,4 +10,5 @@ import java.util.List;
 public interface JobRepository extends JpaRepository<Job, Long> {
     List<Job> findByLevel(String level);
     List<Job> findBySalaryRange(String salaryRange);
+    List<Job> findByTitleContainingIgnoreCase(String title);
 }
