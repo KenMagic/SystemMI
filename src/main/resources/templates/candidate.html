@@ -71,7 +71,7 @@
   <table class="table table-bordered">
     <tr>
       <th>CV Attachment</th>
-      <td><a th:href="@{/uploads/{filename}(filename=${candidate.resume})}" th:text="${candidate.resume}"></a></td>
+      <td><a th:href="@{/uploads/resumes/{filename}(filename=${candidate.resume})}" th:text="${candidate.resume}"></a></td>
       <th>Status</th>
       <td th:text="${candidate.status}"></td>
     </tr>
@@ -121,10 +121,7 @@
   <div class="text-center">
     <a th:href="@{/candidate/candidate-list}" class="btn btn-secondary">Cancel</a>
 
-    <div sec:authorize="!hasRole('INTERVIEWER')">
-      <a th:href="@{/candidate/edit/{id}(id=${candidate.candidatesID})}"
-         class="btn btn-warning">✏️ Edit</a>
-
+    <div class="mt-3" sec:authorize="!hasRole('INTERVIEWER')">
       <a href="#" class="btn btn-danger" data-bs-toggle="modal"
          data-bs-target="#confirmBanModal"
          th:attr="data-id=${candidate.candidatesID}">🚫 Ban Candidate</a>
