@@ -1,6 +1,9 @@
 package pjto.SystemMI.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -35,16 +38,21 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     private Status status;
+    @Column(nullable = false)
+    @Past(message = "Date of Birth must be in the past")
+   private LocalDate dateOfBirth;
 
-    private LocalDate dateOfBirth;
-
-    private String phone;
+    @Column(nullable = false)
+    @NotBlank(message = "Phone number is required")
+    @Pattern(regexp = "^[0-9]{10,15}$", message = "Phone number must be 10-15 digits")
+   private String phone;
 
     private String address;
 
     private String department;
 
-    private String gender;
+    @Column(nullable = false)
+   private String gender;
 
     private String note;
 

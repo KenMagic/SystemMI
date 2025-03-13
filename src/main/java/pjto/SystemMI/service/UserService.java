@@ -18,7 +18,7 @@ public interface UserService {
 
     User findById(long id);
 
-    User findByEmail(String email);
+    Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);
 
@@ -31,4 +31,6 @@ public interface UserService {
     Optional<User> findByIdop(long id);
 
     int updatePasswordById(String password, Long id);
+
+    Optional<User> findByUsername(String username);
 }

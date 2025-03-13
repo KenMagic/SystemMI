@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Offer List</title>
     <link rel="stylesheet" href="styles.css">
-    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -18,7 +19,7 @@
             width: 100%;
         }
         .sidebar {
-            width: 250px;
+            width: 200px;
             background: #eef0e5;
             padding: 20px;
             height: 100vh;
@@ -116,7 +117,14 @@
     <main class="content">
         <header>
             <span>Offer List</span>
-            <div class="user-info">hoannk | HR Department | <a href="#">Logout</a></div>
+            <div class="user-info">hoannk | HR Department |
+                <span class="user-icon">👤</span>
+                <a href="javascript:void(0);"
+                   onclick="document.getElementById('logoutForm').submit();">Logout</a>
+                <form id="logoutForm" th:action="@{/logout}" method="post" style="display: none;">
+                    <input type="hidden">
+                </form>
+            </div>
         </header>
 
         <section class="filters">
@@ -128,23 +136,9 @@
                 <option>Status</option>
             </select>
             <button>Search</button>
-            <button>Add new</button>
+            <a href="/offers/add" class="btn btn-primary">Add new</a>
             <button>Export</button>
         </section>
-
-        <form th:action="@{/offers}" th:object="${offer}" method="post">
-            <input type="text" th:field="*{candidateName}" placeholder="Candidate Name" required />
-            <input type="email" th:field="*{email}" placeholder="Email" required />
-            <input type="text" th:field="*{approver}" placeholder="Approver" />
-            <input type="text" th:field="*{department}" placeholder="Department" />
-            <input type="text" th:field="*{notes}" placeholder="Notes" />
-            <select th:field="*{status}">
-                <option value="Pending">Pending</option>
-                <option value="Accepted">Accepted</option>
-                <option value="Rejected">Rejected</option>
-            </select>
-            <button type="submit">Add Offer</button>
-        </form>
 
         <table>
             <thead>
@@ -167,8 +161,13 @@
                 <td th:text="${offer.notes}"></td>
                 <td th:text="${offer.status}"></td>
                 <td>
-                    <i class="fas fa-eye" th:onclick="'viewOffer(' + ${offer.id} + ')'"></i>
-                    <i class="fas fa-edit" th:onclick="'editOffer(' + ${offer.id} + ')'"></i>
+                    <a th:href="@{/offers/{id}(id=${offer.id})}" title="View Offer">
+                        <i class="fas fa-eye"></i>
+                    </a>
+
+                    <a th:href="@{/offers/edit/{id}(id=${offer.id})}" title="Edit Offer">
+                        <i class="fas fa-edit"></i>
+                    </a>
                 </td>
             </tr>
             </tbody>

@@ -136,8 +136,12 @@
     </aside>
     <main class="content">
         <header>
-            <span>Edit Job</span>
-            <div class="user-info">hoannk | HR Department | <a href="#">Logout</a></div>
+            <span>Job List</span>
+            <div class="user-info">
+                <span th:text="${session.username}"></span> |
+                <span th:text="${session.roles}"></span> |
+                <a th:href="@{/logout}">Logout</a>
+            </div>
         </header>
         <div class="table-container">
             <form th:action="@{/job/update}" th:object="${job}" method="post">
@@ -173,7 +177,9 @@
                 <textarea th:field="*{description}"></textarea><br><br>
 
                 <button type="submit">Save</button>
-                <button href="/job">Cancel</button>
+                <a href="/job/view-jobs">
+                    <button type="button">Cancel</button>
+                </a>
             </form>
         </div>
 

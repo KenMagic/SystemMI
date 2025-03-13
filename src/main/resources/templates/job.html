@@ -138,14 +138,25 @@
     <main class="content">
         <header>
             <span>Job List</span>
-            <div class="user-info">hoannk | HR Department | <a href="#">Logout</a></div>
+            <div class="user-info">
+                <span th:text="${session.username}"></span> |
+                <span th:text="${session.roles}"></span> |
+                <a th:href="@{/logout}">Logout</a>
+            </div>
         </header>
         <section class="filters">
-            <input type="text" placeholder="Search">
-            <select>
-                <option>Status</option>
-            </select>
-            <button>Search</button>
+            <form th:action="@{/job/search}" method="get">
+                <input type="text" name="search" placeholder="Search by title" th:value="${param.search}">
+
+                <select name="status">
+                    <option value="">All Statuses</option>
+                    <option value="Draft" th:selected="${param.status != null && param.status[0] == 'Draft'}">Draft</option>
+                    <option value="Open" th:selected="${param.status != null && param.status[0] == 'Open'}">Open</option>
+                    <option value="Closed" th:selected="${param.status != null && param.status[0] == 'Closed'}">Closed</option>
+                </select>
+
+                <button type="submit">Search</button>
+            </form>
             <a th:href="@{/job/add-job}">
                 <button type="button">Add new</button>
             </a>
@@ -175,7 +186,9 @@
                     <td th:text="${job.level} ?: 'N/A'"></td>
                     <td>
                         <span th:if="${job.startDate.isAfter(T(java.time.LocalDate).now())}" class="badge bg-secondary">Draft</span>
+                        <span th:if="${job.startDate.isEqual(T(java.time.LocalDate).now())}" class="badge bg-success">Open</span>
                         <span th:if="${job.startDate.isBefore(T(java.time.LocalDate).now()) and job.endDate.isAfter(T(java.time.LocalDate).now())}" class="badge bg-success">Open</span>
+                        <span th:if="${job.endDate.isEqual(T(java.time.LocalDate).now())}" class="badge bg-success">Open</span>
                         <span th:if="${job.endDate.isBefore(T(java.time.LocalDate).now())}" class="badge bg-danger">Closed</span>
                     </td>
                     <td>
