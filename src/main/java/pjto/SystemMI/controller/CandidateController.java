@@ -159,11 +159,6 @@ public class CandidateController {
             loadCandidateData(model, candidate, null);
             return "candidate-add"; // Return form with validation errors
         }
-        if(candidateService.existEmail(candidate.getEmail()))
-        {
-            loadCandidateData(model, candidate, "Email already in used.");
-            return "candidate-add";
-        }
         if(selectedSkill == null || selectedSkill.isEmpty())
         {
             loadCandidateData(model, candidate, "Select at least 1 skill.");
@@ -210,11 +205,6 @@ public class CandidateController {
             return "candidate-edit"; // Return form with validation errors
         }
         Candidate existingCandidate = candidateService.getCandidate(candidate.getCandidatesID());
-        if(!existingCandidate.getEmail().equals(candidate.getEmail()) && candidateService.existEmail(candidate.getEmail()))
-        {
-            loadCandidateData(model, candidate, "Email already in use.");
-            return "candidate-edit";
-        }
         if(selectedSkill == null || selectedSkill.isEmpty())
         {
             loadCandidateData(model, candidate, "Select at least 1 skill.");
