@@ -248,4 +248,7 @@ public class Candidate {
                 ", skills=" + skills +
                 '}';
     }
+
+    @OneToMany(mappedBy = "candidate", cascade = CascadeType.ALL)  // mappedBy phải trùng với tên thuộc tính trong InterviewSchedule
+    private List<InterviewSchedule> interviewSchedules;
 }

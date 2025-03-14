@@ -1,5 +1,7 @@
 package pjto.SystemMI.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,10 +12,6 @@ import java.util.List;
 
 @Repository
 public interface InterviewScheduleRepository extends JpaRepository<InterviewSchedule, Long> {
-    @Query("SELECT s FROM InterviewSchedule s WHERE " +
-            "LOWER(s.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-            "LOWER(s.candidateName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-            "LOWER(s.interviewer) LIKE LOWER(CONCAT('%', :keyword, '%'))")
-    List<InterviewSchedule> findByKeyword(@Param("keyword") String keyword);
-
+    @Query("SELECT is FROM InterviewSchedule is LEFT JOIN is.candidate c WHERE is.title LIKE %:title% OR c.fullName LIKE %:candidateName%")
+    Page<InterviewSchedule> searchSchedules(String title, String candidateName, Pageable pageable);
 }
