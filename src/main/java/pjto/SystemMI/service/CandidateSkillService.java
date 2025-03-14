@@ -8,5 +8,5 @@ import java.util.List;
 
 public interface CandidateSkillService {
     List<Skill> findSkillsByCandidateId(Long candidateId);
-    public void updateSkill(Candidate candidate, List<Integer> skill);
+    void updateSkill(Candidate candidate, List<Integer> skill);
 }

@@ -1,27 +1,25 @@
 package pjto.SystemMI.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.InterviewSchedule;
 import pjto.SystemMI.repository.InterviewScheduleRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
 public class InterviewScheduleService {
+    private final InterviewScheduleRepository repository;
 
-    @Autowired
-    private InterviewScheduleRepository repository;
+    public InterviewScheduleService(InterviewScheduleRepository repository) {
+        this.repository = repository;
+    }
 
-    // Find schedule
-    public Page<InterviewSchedule> searchSchedules(String keyword, Pageable pageable) {
-        if (keyword != null && !keyword.isEmpty()) {
-            return repository.searchSchedules(keyword, keyword, pageable);
+    public List<InterviewSchedule> searchSchedules(String keyword) {
+        if (keyword == null || keyword.isEmpty()) {
+            return repository.findAll();
         }
-        return repository.findAll(pageable);
+        return repository.findByKeyword(keyword);
     }
 
 
@@ -29,43 +27,42 @@ public class InterviewScheduleService {
         return repository.findById(id).orElseThrow(() -> new RuntimeException("Lịch phỏng vấn không tồn tại"));
     }
 
-
     public void save(InterviewSchedule schedule) {
         if (schedule.getStatus() == null || schedule.getStatus().isEmpty()) {
             schedule.setStatus("Open");
         }
         repository.save(schedule);
     }
+        // Cập nhật lịch trình
+        public InterviewSchedule updateSchedule(Long id, InterviewSchedule updatedSchedule) {
+            Optional<InterviewSchedule> existingScheduleOpt = repository.findById(id);
 
-    public InterviewSchedule updateSchedule(Long id, InterviewSchedule updatedSchedule) {
-        Optional<InterviewSchedule> existingScheduleOpt = repository.findById(id);
+            if (existingScheduleOpt.isPresent()) {
+                InterviewSchedule existingSchedule = existingScheduleOpt.get();
 
-        if (existingScheduleOpt.isPresent()) {
-            InterviewSchedule existingSchedule = existingScheduleOpt.get();
+                // Cập nhật thông tin lịch trình
+                existingSchedule.setTitle(updatedSchedule.getTitle());
+                existingSchedule.setCandidateName(updatedSchedule.getCandidateName());
+                existingSchedule.setScheduleDate(updatedSchedule.getScheduleDate());
+                existingSchedule.setStartTime(updatedSchedule.getStartTime());
+                existingSchedule.setEndTime(updatedSchedule.getEndTime());
+                existingSchedule.setJob(updatedSchedule.getJob());
+                existingSchedule.setInterviewer(updatedSchedule.getInterviewer());
+                existingSchedule.setLocation(updatedSchedule.getLocation());
+                existingSchedule.setRecruiterOwner(updatedSchedule.getRecruiterOwner());
+                existingSchedule.setMeetingID(updatedSchedule.getMeetingID());
+                existingSchedule.setResult(updatedSchedule.getResult());
 
-            // Cập nhật thông tin lịch trình, không còn sử dụng candidateName nữa
-            existingSchedule.setTitle(updatedSchedule.getTitle());
-            existingSchedule.setCandidate(updatedSchedule.getCandidate()); // Liên kết với ứng viên
-            existingSchedule.setScheduleDate(updatedSchedule.getScheduleDate());
-            existingSchedule.setStartTime(updatedSchedule.getStartTime());
-            existingSchedule.setEndTime(updatedSchedule.getEndTime());
-            existingSchedule.setJob(updatedSchedule.getJob());
-            existingSchedule.setInterviewer(updatedSchedule.getInterviewer());
-            existingSchedule.setLocation(updatedSchedule.getLocation());
-            existingSchedule.setRecruiterOwner(updatedSchedule.getRecruiterOwner());
-            existingSchedule.setMeetingID(updatedSchedule.getMeetingID());
-            existingSchedule.setResult(updatedSchedule.getResult());
-
-            return repository.save(existingSchedule);
-        } else {
-            throw new RuntimeException("Lịch phỏng vấn không tồn tại với ID: " + id);
+                // Lưu lại lịch trình đã cập nhật
+                return repository.save(existingSchedule);
+            } else {
+                throw new RuntimeException("Schedule not found with ID: " + id);
+            }
         }
-    }
 
     public void delete(Long id) {
         repository.deleteById(id);
     }
-
 
     public void submitResult(Long id, String note, String result) {
         Optional<InterviewSchedule> existingScheduleOpt = repository.findById(id);
@@ -75,14 +72,14 @@ public class InterviewScheduleService {
             schedule.setNote(note);
             schedule.setResult(result);
 
-            // Nếu có result, đổi trạng thái thành "Interviewed"
+            // ✅ Nếu có result, đổi trạng thái thành "Interviewed"
             if (result != null && !result.isEmpty()) {
                 schedule.setStatus("Interviewed");
             }
 
             repository.save(schedule);
         } else {
-            throw new RuntimeException("Lịch phỏng vấn không tồn tại với ID: " + id);
+            throw new RuntimeException("Schedule not found with ID: " + id);
         }
     }
 }

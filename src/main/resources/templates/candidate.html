@@ -40,7 +40,7 @@
 <div class="container">
   <div class="header">
     <h2>Candidate Information</h2>
-    <a th:href="@{/admin/candidate-list}" class="btn btn-secondary">🔙 Back</a>
+    <a th:href="@{/candidate/candidate-list}" class="btn btn-secondary">🔙 Back</a>
   </div>
 
   <hr>
@@ -119,10 +119,10 @@
   </div>
 <!--  Button-->
   <div class="text-center">
-    <a th:href="@{/admin/candidate-list}" class="btn btn-secondary">Cancel</a>
+    <a th:href="@{/candidate/candidate-list}" class="btn btn-secondary">Cancel</a>
 
     <div sec:authorize="!hasRole('INTERVIEWER')">
-      <a th:href="@{/candidates/edit/{id}(id=${candidate.candidatesID})}"
+      <a th:href="@{/candidate/edit/{id}(id=${candidate.candidatesID})}"
          class="btn btn-warning">✏️ Edit</a>
 
       <a href="#" class="btn btn-danger" data-bs-toggle="modal"
@@ -142,7 +142,7 @@
     confirmBanModal.addEventListener("show.bs.modal", function (event) {
       const button = event.relatedTarget;
       const candidateId = button.getAttribute("data-id");
-      confirmBanBtn.setAttribute("href", `/admin/ban/${candidateId}`);
+      confirmBanBtn.setAttribute("href", `/candidate/ban/${candidateId}`);
     });
   });
 </script>

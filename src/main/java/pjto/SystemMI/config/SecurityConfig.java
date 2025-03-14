@@ -4,6 +4,7 @@ package pjto.SystemMI.config;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -12,6 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -23,12 +25,13 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-
-
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/user/**").hasRole("USER")
+                        .requestMatchers("/forgot-password").permitAll()
+                        .requestMatchers("/reset-password").permitAll()
                         .requestMatchers("/user/**").hasRole("RECRUITER")
-
                         .requestMatchers("/candidate/**").permitAll()
+                        .requestMatchers("/download").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(login -> login
@@ -43,10 +46,9 @@ public class SecurityConfig {
                         .deleteCookies("JSESSIONID") // Xóa cookie trên trình duyệt
                         .permitAll()
                 ).exceptionHandling(ex -> ex.accessDeniedHandler((request, response, accessDeniedException) -> {
-            System.out.println("🚨 Access Denied: " + accessDeniedException.getMessage());
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền truy cập!");
-        }));
-        ;
+                    System.out.println("🚨 Access Denied: " + accessDeniedException.getMessage());
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền truy cập!");
+                }));
         System.out.println("SecurityConfig đã load!");
 
         return http.build();

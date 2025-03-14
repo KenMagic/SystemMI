@@ -16,7 +16,7 @@
 <div class="container mt-4">
   <div class="d-flex justify-content-between align-items-center">
     <h2>Create Candidate</h2>
-    <a th:href="@{/admin/candidate-list}" class="btn btn-outline-secondary">← Candidate List</a>
+    <a th:href="@{/candidate/candidate-list}" class="btn btn-outline-secondary">← Candidate List</a>
   </div>
   <!-- Error Message Box -->
   <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -24,7 +24,7 @@
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 
-  <form th:action="@{/admin/candidate-list/new}" th:object="${candidate}" method="post" enctype="multipart/form-data" class="mt-4 needs-validation" novalidate>
+  <form th:action="@{/candidate/new}" th:object="${candidate}" method="post" enctype="multipart/form-data" class="mt-4 needs-validation" novalidate>
 
     <!-- Section: Personal Information -->
     <div class="mb-4 p-3 border rounded">
@@ -71,7 +71,7 @@
             <option value="Female">Female</option>
             <option value="Other">Other</option>
           </select>
-          <div class="text-danger" th:if="${#fields.hasErrors('gender')}" th:errors="*{address}"></div>
+          <div class="text-danger" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>
 
         </div>
         <div class="col-md-6">
@@ -94,14 +94,15 @@
         </div>
         <div class="col-md-6">
           <label class="form-label">Recruiter</label>
-          <select th:field="*{ownerHr}" class="form-select" required>
+          <select id="ownerHrSelect" th:field="*{ownerHr}" class="form-select" required>
             <option value="">Select a recruiter</option>
             <option th:each="recruiter : ${recruiters}" th:value="${recruiter.username}" th:text="${recruiter.username}"></option>
           </select>
           <a href="#" id="assignMeLink" class="ms-2 text-primary text-decoration-none"
              sec:authorize=" hasRole('RECRUITER')">
             Assign Me
-          </a>          <div class="text-danger" th:if="${#fields.hasErrors('ownerHr')}" th:errors="*{ownerHr}"></div>
+          </a>
+          <div class="text-danger" th:if="${#fields.hasErrors('ownerHr')}" th:errors="*{ownerHr}"></div>
         </div>
         <div class="col-md-4">
           <label class="form-label">Status  </label>
@@ -158,7 +159,7 @@
     <!-- Submit & Cancel -->
     <div class="col-12 text-center mt-4">
       <button type="submit" class="btn btn-primary">Submit</button>
-      <a th:href="@{/admin/candidate-list}" class="btn btn-secondary">Cancel</a>
+      <a th:href="@{/candidate/candidate-list}" class="btn btn-secondary">Cancel</a>
     </div>
   </form>
 
@@ -181,10 +182,18 @@
   })();
   document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("assignMeLink").addEventListener("click", function () {
-      const loggedInUserId = "[[${#authentication.name}]]"; // Get the logged-in username
-      document.querySelector("select[th\\:field='*{ownerHr}']").value = loggedInUserId;
+      const loggedInUserId = "[[${#authentication.name}]]";
+      let selectElement = document.getElementById("ownerHrSelect");
+
+      if (!selectElement) {
+        console.error("⚠️ Select element not found!");
+        return;
+      }
+
+      selectElement.value = loggedInUserId;
     });
   });
+
 </script>
 </body>
 </html>
