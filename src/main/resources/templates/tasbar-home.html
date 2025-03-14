@@ -1,12 +1,28 @@
 <nav class="sidebar" id="sidebar" th:fragment="sidebar">
     <ul>
         <li>
-            <div class="sidebar-logo">
+            <div onclick="navigateHome()" class="sidebar-logo">
                 <span class="logo-box">DEV</span> <span class="logo-text">IMS</span>
             </div>
         </li>
-        <li><a href="#">page 1</a></li>
-        <li><a href="#">page 2</a></li>
-        <li><a href="#">page 3</a></li>
+        <li><a onclick="navigateCandidate(this)">Candidate </a></li>
+        <li><a onclick="navigateJob(this)">Job</a></li>
+        <li><a onclick="navigateSchedule(this)"> Schedule</a></li>
+        <li><a onclick="navigateUser(this)"> User</a></li>
+        <li><a onclick="navigatorOffer(this)"> Offer</a></li>
+
     </ul>
+    <script>
+        function navigateUser(button) {
+
+            window.location.href = `/admin/view/list-users`;
+        }
+        function navigateHome(button) {
+
+            window.location.href = `/home`;
+        }
+
+
+
+    </script>
 </nav>
