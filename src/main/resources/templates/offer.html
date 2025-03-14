@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Candidate List</title>
+    <title>Offer List</title>
     <link rel="stylesheet" href="styles.css">
-    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -18,7 +19,7 @@
             width: 100%;
         }
         .sidebar {
-            width: 250px;
+            width: 200px;
             background: #eef0e5;
             padding: 20px;
             height: 100vh;
@@ -87,64 +88,102 @@
             margin-right: 5px;
             cursor: pointer;
         }
+        form {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        form input, form select, form button {
+            padding: 8px;
+            flex: 1;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <aside class="sidebar">
-            <h2>DEV IMS</h2>
-            <ul>
-                <li><i class="fas fa-home"></i> Home</li>
-                <li class="active"><i class="fas fa-users"></i> Candidate</li>
-                <li><i class="fas fa-briefcase"></i> Job</li>
-                <li><i class="fas fa-comments"></i> Interview</li>
-                <li><i class="fas fa-file-alt"></i> Offer</li>
-                <li><i class="fas fa-user"></i> User</li>
-            </ul>
-        </aside>
-        <main class="content">
-            <header>
-                <span>Offer List</span>
-                <div class="user-info">hoannk | HR Department | <a href="#">Logout</a></div>
-            </header>
-            <section class="filters">
-                <input type="text" placeholder="Search">
-                <select>
-                    <option>Department</option>
-                </select>
-                <select>
-                    <option>Status</option>
-                </select>
-                <button>Search</button>
-                <button>Add new</button>
-                <button>Export</button>
-            </section>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Candidate Name</th>
-                        <th>Email</th>
-                        <th>Approver</th>
-                        <th>Department</th>
-                        <th>Notes</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Nguyễn Anh Đức</td>
-                        <td>anhnd@gmail.com</td>
-                        <td>Nguyễn Quang</td>
-                        <td>HR</td>
-                        <td>N/A</td>
-                        <td>Rejected</td>
-                        <td><i class="fas fa-eye"></i> <i class="fas fa-edit"></i></td>
-                    </tr>
-                    <!-- Thêm các dòng khác tương tự -->
-                </tbody>
-            </table>
-        </main>
-    </div>
+<div class="container">
+    <aside class="sidebar">
+        <h2>DEV IMS</h2>
+        <ul>
+            <li><i class="fas fa-home"></i> Home</li>
+            <li><i class="fas fa-users"></i> Candidate</li>
+            <li><i class="fas fa-briefcase"></i> Job</li>
+            <li><i class="fas fa-comments"></i> Interview</li>
+            <li class="active"><i class="fas fa-file-alt"></i> Offer</li>
+            <li><i class="fas fa-user"></i> User</li>
+        </ul>
+    </aside>
+
+    <main class="content">
+        <header>
+            <span>Offer List</span>
+            <div class="user-info">hoannk | HR Department |
+                <span class="user-icon">👤</span>
+                <a href="javascript:void(0);"
+                   onclick="document.getElementById('logoutForm').submit();">Logout</a>
+                <form id="logoutForm" th:action="@{/logout}" method="post" style="display: none;">
+                    <input type="hidden">
+                </form>
+            </div>
+        </header>
+
+        <section class="filters">
+            <input type="text" placeholder="Search">
+            <select>
+                <option>Department</option>
+            </select>
+            <select>
+                <option>Status</option>
+            </select>
+            <button>Search</button>
+            <a href="/offers/add" class="btn btn-primary">Add new</a>
+            <button>Export</button>
+        </section>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Candidate Name</th>
+                <th>Email</th>
+                <th>Approver</th>
+                <th>Department</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="offer : ${offers}">
+                <td th:text="${offer.candidateName}"></td>
+                <td th:text="${offer.email}"></td>
+                <td th:text="${offer.approver}"></td>
+                <td th:text="${offer.department}"></td>
+                <td th:text="${offer.notes}"></td>
+                <td th:text="${offer.status}"></td>
+                <td>
+                    <a th:href="@{/offers/{id}(id=${offer.id})}" title="View Offer">
+                        <i class="fas fa-eye"></i>
+                    </a>
+
+                    <a th:href="@{/offers/edit/{id}(id=${offer.id})}" title="Edit Offer">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+
+<script>
+    function viewOffer(id) {
+        window.location.href = '/offers/' + id;
+    }
+
+    function editOffer(id) {
+        window.location.href = '/offers/edit/' + id;
+    }
+</script>
+
 </body>
 </html>

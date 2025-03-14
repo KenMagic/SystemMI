@@ -1,8 +1,5 @@
 package pjto.SystemMI.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.InterviewSchedule;
@@ -12,9 +9,11 @@ import java.util.Optional;
 
 @Service
 public class InterviewScheduleService {
+    private final InterviewScheduleRepository repository;
 
-    @Autowired
-    private InterviewScheduleRepository repository;
+    public InterviewScheduleService(InterviewScheduleRepository repository) {
+        this.repository = repository;
+    }
 
     // Find schedule
     public Page<InterviewSchedule> searchSchedules(String keyword, Pageable pageable) {
