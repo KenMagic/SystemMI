@@ -1,5 +1,9 @@
 package pjto.SystemMI.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -12,7 +16,10 @@ import java.util.List;
 @Controller
 @RequestMapping("/interviews")
 public class InterviewScheduleController {
-    private final InterviewScheduleService service;
+    @Autowired
+    private InterviewScheduleService service;
+    @Autowired
+    private CandidateService candidateService;
 
     public InterviewScheduleController(InterviewScheduleService service) {
         this.service = service;
@@ -34,15 +41,18 @@ public class InterviewScheduleController {
     @GetMapping("/new")
     public String showAddForm(Model model) {
         InterviewSchedule schedule = new InterviewSchedule();
-        // Get candidate list
+        schedule.setStatus("Open");
+
+        // Lấy danh sách ứng viên và truyền vào model
         List<Candidate> candidates = candidateService.getCandidates();
         model.addAttribute("schedule", schedule);
-        model.addAttribute("candidates", candidates);  // Add candidate list into model
+        model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
         return "interview_form";
     }
+
     @PostMapping("/save")
     public String saveInterviewSchedule(@ModelAttribute InterviewSchedule schedule) {
-        schedule.setStatus("New");
+        schedule.setStatus("New"); // ✅ Đặt mặc định là "New"
         service.save(schedule);
         return "redirect:/interviews";
     }
@@ -51,11 +61,16 @@ public class InterviewScheduleController {
     public String showEditForm(@PathVariable("id") Long id, Model model) {
         InterviewSchedule schedule = service.getById(id);
         if (schedule == null) {
-            return "redirect:/interviews"; // return to list if not found
+            return "redirect:/interviews"; // Nếu không tìm thấy, quay lại danh sách
         }
+
+        // Lấy danh sách ứng viên và truyền vào model
+        List<Candidate> candidates = candidateService.getCandidates();
         model.addAttribute("schedule", schedule);
+        model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
         return "interview_form";
     }
+
 
     @GetMapping("/view/{id}")
     public String viewSchedule(@PathVariable Long id, Model model) {
@@ -68,20 +83,24 @@ public class InterviewScheduleController {
         service.delete(id);
         return "redirect:/interviews";
     }
-
     @GetMapping("/search")
     public String searchSchedules(@RequestParam("keyword") String keyword,
                                   @RequestParam(value = "page", defaultValue = "0") int page,
                                   @RequestParam(value = "size", defaultValue = "10") int size,
                                   Model model) {
-        Pageable pageable = PageRequest.of(page, size);
-        Page<InterviewSchedule> schedules = service.searchSchedules(keyword, pageable);
+        Pageable pageable = PageRequest.of(page, size); // Tạo Pageable với số trang và kích thước trang
+        Page<InterviewSchedule> schedules = service.searchSchedules(keyword, pageable); // Tìm kiếm phân trang
 
-        model.addAttribute("schedules", schedules);
-        model.addAttribute("keyword", keyword);
-        return "interview_list";
+        model.addAttribute("schedules", schedules); // Truyền đối tượng Page vào model
+        model.addAttribute("keyword", keyword); // Truyền từ khóa tìm kiếm vào model
+        return "interview_list"; // Trả về view với dữ liệu phân trang
     }
-
+    @PostMapping("/add")
+    public String addInterviewSchedule(@ModelAttribute InterviewSchedule schedule) {
+        schedule.setStatus("New"); // Đặt mặc định là "New"
+        service.save(schedule);
+        return "redirect:/interviews";
+    }
     @PostMapping("/update")
     public String updateSchedule(@ModelAttribute("schedule") InterviewSchedule schedule) {
         service.updateSchedule(schedule.getId(), schedule);
@@ -92,12 +111,11 @@ public class InterviewScheduleController {
     public String showSubmitForm(@PathVariable("id") Long id, Model model) {
         InterviewSchedule schedule = service.getById(id);
         if (schedule == null) {
-            return "redirect:/interviews"; // return to list if not found
+            return "redirect:/interviews"; // Nếu không tìm thấy, quay lại danh sách
         }
         model.addAttribute("schedule", schedule);
-        return "interview_submit"; // change note and result only
+        return "interview_submit"; // Chỉ chỉnh sửa Note & Result
     }
-
     @PostMapping("/submit")
     public String submitInterviewResult(@RequestParam Long id,
                                         @RequestParam String note,
@@ -107,7 +125,7 @@ public class InterviewScheduleController {
             existingSchedule.setNote(note);
             existingSchedule.setResult(result);
 
-            // If result is not null, status change into "Interviewed"
+            // ✅ Nếu có result, đổi trạng thái thành "Interviewed"
             if (result != null && !result.isEmpty()) {
                 existingSchedule.setStatus("Interviewed");
             }
@@ -121,9 +139,9 @@ public class InterviewScheduleController {
     public String cancelInterview(@RequestParam Long id) {
         InterviewSchedule existingSchedule = service.getById(id);
         if (existingSchedule != null) {
-            existingSchedule.setStatus("Cancelled"); // status change into "Cancelled"
-            service.save(existingSchedule); // save new status
+            existingSchedule.setStatus("Cancelled"); // ✅ Đổi trạng thái thành "Cancelled"
+            service.save(existingSchedule);
         }
-        return "redirect:/interviews"; // return to list
+        return "redirect:/interviews";
     }
 }
