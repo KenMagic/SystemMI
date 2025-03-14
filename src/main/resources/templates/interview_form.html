@@ -8,12 +8,11 @@
 <body class="container mt-4">
 <h2 class="text-center mb-4" th:text="${schedule.id == null ? 'Add Schedule' : 'Edit Schedule'}"></h2>
 
-<!-- ✅ Nút Cancel Interview (Hiển thị khi đang sửa) -->
-<div class="text-end mb-3" th:if="${schedule.id != null and schedule.result == null}">
+<div class="text-end mb-3" th:if="${schedule.id != null}">
     <form th:action="@{/interviews/cancel}" method="post" class="d-inline">
         <input type="hidden" name="id" th:value="${schedule.id}" />
         <button type="submit" class="btn btn-warning px-4"
-                onclick="return confirm('Bạn có chắc chắn muốn hủy buổi phỏng vấn này không?');">
+                onclick="return confirm('Are you sure you want to cancel this interview?');">
             Cancel Interview
         </button>
     </form>
@@ -29,10 +28,17 @@
                     <label class="form-label">Schedule Title *</label>
                     <input type="text" class="form-control" th:field="*{title}" required />
                 </div>
+
+                <!-- select candidate -->
                 <div class="mb-3">
-                    <label class="form-label">Candidate Name *</label>
-                    <input type="text" class="form-control" th:field="*{candidateName}" required />
+                    <label class="form-label">Candidate *</label>
+                    <select class="form-control" th:field="*{candidate}" required>
+                        <option value="" disabled selected>Select Candidate</option>
+                        <!-- Đảm bảo lặp qua danh sách ứng viên -->
+                        <option th:each="candidate : ${candidates}" th:value="${candidate.candidatesID}" th:text="${candidate.fullName}"></option>
+                    </select>
                 </div>
+
                 <div class="mb-3">
                     <label class="form-label">Schedule Date *</label>
                     <input type="date" class="form-control" th:field="*{scheduleDate}" required />
@@ -67,29 +73,21 @@
                     <label class="form-label">Meeting ID</label>
                     <input type="text" class="form-control" th:field="*{meetingID}" />
                 </div>
-                <div class="mb-3" th:if="${schedule.id != null}">
-                    <label class="form-label">Result</label>
-                    <select class="form-control" th:field="*{result}">
-                        <option value="Passed">Passed</option>
-                        <option value="Failed">Failed</option>
-                    </select>
-                </div>
             </div>
         </div>
 
         <div class="text-center mt-4">
             <button type="submit" class="btn btn-primary px-4">Save</button>
             <a th:href="@{/interviews}" class="btn btn-secondary px-4">Cancel</a>
-
-            <!-- ✅ Nút Delete (Chỉ hiển thị khi edit) -->
             <a th:if="${schedule.id != null}"
                th:href="@{/interviews/delete/{id}(id=${schedule.id})}"
                class="btn btn-danger px-4"
-               onclick="return confirm('Bạn có chắc chắn muốn xóa?');">
+               onclick="return confirm('Are you sure you want to delete this interview?');">
                 Delete
             </a>
         </div>
     </form>
 </div>
+
 </body>
 </html>
