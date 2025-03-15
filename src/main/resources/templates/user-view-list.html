@@ -1,11 +1,11 @@
 <div th:fragment="content">
-    <div id="list-user" class="container">
+    <div id="list-user" class="container" style="margin-left: 0 ;padding-left: 0">
         <div class="row mb-3 align-items-center">
             <div class="col-md-7">
                 <input type="text" id="filter-list-user" class="form-control" placeholder="Search Username" onkeyup="loadUsers(0)">
             </div>
             <div class="col-md-3">
-                <select id="filter-list-role" class="form-select" onchange="loadUsers(0)">
+                <select id="filter-list-role" class="form-select" >
                     <option value="">Role</option>
                     <option value="ADMIN">ADMIN</option>
                     <option value="RECRUITER">RECRUITER</option>
@@ -13,7 +13,7 @@
                 </select>
             </div>
             <div class="col-md-2 d-flex gap-2">
-                <button class="btn btn-primary" onclick="searchUser()">
+                <button class="btn btn-primary" onclick="searchUser(0)">
                     <i class="bi bi-search"></i>
                 </button>
                 <button class="btn btn-success" onclick="addUser()">
@@ -56,21 +56,72 @@
                 </tr>
                 </tbody>
             </table>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span id="page-info">Page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span></span>
+                <div>
+                    <button class="btn btn-secondary" onclick="changePage(-1)">&lt;</button>
+                    <button class="btn btn-secondary" onclick="changePage(1)">&gt;</button>
+                </div>
+            </div>
+
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mt-3">
-            <span id="page-info">Page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span></span>
-            <div>
-                <button class="btn btn-secondary" onclick="changePage(-1)">&lt;</button>
-                <button class="btn btn-secondary" onclick="changePage(1)">&gt;</button>
-            </div>
+        <div id="no-results" class="alert alert-warning text-center" style="display: none;">
+            No users found!
         </div>
+
     </div>
 
     <script>
-        function addUser() {
-            window.location.href = "/admin/create/user-account";
-        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            let savedSearch = localStorage.getItem("searchQuery") || "";
+            let savedRole = localStorage.getItem("searchRole") || "";
+
+            document.getElementById("filter-list-user").value = savedSearch;
+            document.getElementById("filter-list-role").value = savedRole;
+
+            let totalPages = parseInt(document.getElementById("total-pages")?.textContent) || 0;
+            let table = document.getElementById("user-table-form-out-side");
+            let noResults = document.getElementById("no-results");
+            if (!noResults) {
+                noResults = document.createElement("div");
+                noResults.id = "no-results";
+                noResults.textContent = "No users found.";
+                noResults.style.display = "none"; // Mặc định ẩn
+                noResults.style.textAlign = "center";
+                noResults.style.fontSize = "1.2rem";
+                noResults.style.fontWeight = "bold";
+                table.parentNode.insertBefore(noResults, table); // Thêm vào trước bảng
+            }
+            if (totalPages === 0) {
+                table.style.display = "none";
+                noResults.style.display = "block";
+            } else {
+                table.style.display = "block";
+                noResults.style.display = "none";
+            }
+        });
+
+
+
+
+
+
+        function searchUser(page){
+          let name = document.getElementById("filter-list-user").value.trim();
+          let role = document.getElementById("filter-list-role").value;
+            localStorage.setItem("searchQuery", name);
+            localStorage.setItem("searchRole", role);
+          let param = new URLSearchParams({
+            page:page,
+            search:name,
+            role:role
+        });
+            window.location.href='/admin/view/list-users/search?'+param.toString();
+
+            }
+
 
         function viewUser(button) {
             const userId = button.getAttribute("data-id");
@@ -81,14 +132,16 @@
             const userId = button.getAttribute("data-id");
             window.location.href = `/admin/edit/user/${userId}`;
         }
+        function addUser() {
+            window.location.href = "/admin/create/user-account";
+        }
+         function changePage(offset) {
+            let currentPage = parseInt(document.getElementById("page-info").querySelector("span").textContent) - 1;
+            let newTotalPages = parseInt(document.getElementById("total-pages")?.textContent || "1");
 
-        let currentPage = 0;
-        let newTotalPages = document.getElementById("total-pages")?.textContent || "1";
-
-        function changePage(offset) {
             let newPage = currentPage + offset;
             if (newPage >= 0 && newPage < newTotalPages) {
-                loadUsers(newPage);
+                searchUser(newPage);
             }
         }
     </script>

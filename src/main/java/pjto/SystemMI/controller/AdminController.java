@@ -38,7 +38,7 @@ public class AdminController {
     }
 
 
-    @GetMapping("/view/list-users/table")
+    @GetMapping("/view/list-users/search")
     public String listUsers(@RequestParam(required = false) String search,
                             @RequestParam(required = false) String role,
                             @RequestParam(defaultValue = "0") int page,
@@ -53,22 +53,22 @@ public class AdminController {
                 roleEnum = null; // Hoặc xử lý khác tùy vào yêu cầu của bạn
             }
         }
-        System.out.println("đây là page :");
-        System.out.println(page);
-        Pageable pageable = PageRequest.of(page, 6);
+        Pageable pageable = PageRequest.of(page, 8);
         Page<User> users = userService.findUsers(search, roleEnum, pageable);
 
+        model.addAttribute("tittle", "User List");
         model.addAttribute("users", users.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", users.getTotalPages());
-
-
-        return "user-view-list:: user-table";
+        model.addAttribute("content", "user-view-list");
+        model.addAttribute("search", search);
+        model.addAttribute("role", roleEnum);
+        return "home-layout";
     }
 
     @GetMapping("/view/list-users")
     public String viewUsersPage(Model model) {
-        Pageable pageable = PageRequest.of(0, 6);
+        Pageable pageable = PageRequest.of(0, 8);
         Page<User> users = userService.findUsers("%", null, pageable);
         System.out.println(users.getTotalPages());
         System.out.println("quay lại tran này rồi cu ");
@@ -81,7 +81,6 @@ public class AdminController {
     }
 
 
-
     @GetMapping("/view/user-detail/{id}")
     public String viewUserDetail(@PathVariable("id") Long id, Model model) {
 
@@ -89,11 +88,13 @@ public class AdminController {
 
         return "user-detail";
     }
-   @GetMapping("edit/user/{id}")
+
+    @GetMapping("edit/user/{id}")
     public String editUser(@PathVariable("id") Long id, Model model) {
         model.addAttribute("user", userService.findById(id));
         return "user-edit";
-   }
+    }
+
     @PostMapping("/user/edit-form")
     @ResponseBody
     public ResponseEntity<String> updateUser(@RequestBody User user) {
