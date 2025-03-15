@@ -21,7 +21,7 @@
     <style>
         body {
             display: grid;
-            grid-template-rows: 60px auto;
+            grid-template-rows: 60px auto 1px;
             grid-template-columns: 250px auto;
             grid-template-areas: 
                 "header header"
@@ -44,7 +44,7 @@
         .sidebar {
             grid-area: sidebar;
             background: #f8f9fa;
-            width: 250px;
+            width: 210px;
             transition: width 0.3s;
             padding: 10px;
         }
@@ -60,7 +60,7 @@
         }
 
         .expanded {
-            margin-left: -190px;
+            margin-left: -150px;
         }
 
         .nav-link span, .submenu-icon {
@@ -69,6 +69,11 @@
 
         .sidebar.collapsed .nav-link span, .sidebar.collapsed .submenu-icon {
             display: none;
+        }
+        .page-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
         }
     </style>
 </head>
@@ -139,6 +144,7 @@
 </nav>
 
 <div id="content" class="content">
+    <h2 class="page-title" th:text="${tittle}"></h2>
     <div th:replace="${content}"></div>
 </div>
 </body>
