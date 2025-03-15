@@ -1,6 +1,7 @@
 package pjto.SystemMI.controller;
 
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -74,8 +75,9 @@ public class AdminController {
         model.addAttribute("users", users.getContent());
         model.addAttribute("currentPage", 0);
         model.addAttribute("totalPages", users.getTotalPages());
+        model.addAttribute("content", "user-view-list");
 
-        return "user-view-list";
+        return "home-layout";
     }
 
 
@@ -121,44 +123,44 @@ public class AdminController {
         return "create-user-account";
     }
 
-    @PostMapping("/user/save-account")
-    @ResponseBody
-    public ResponseEntity<String> reigister(@RequestBody User user) {
-        Optional<User> existingUserOpt = userService.findByEmail(user.getEmail());
-        if (!existingUserOpt.isPresent()) {
-            int num = 1;
-            PasswordGeneratorRandom passwordGeneratorRandom = new PasswordGeneratorRandom();
-            String baseUsername = passwordGeneratorRandom.generateUsername(user.getFullName());
-            String username = baseUsername;
-
-            while (userService.findByUsername(username).isPresent()) {
-                username = baseUsername + num;
-                num++;
-            }
-            user.setUsername(username);
-
-
-
-            user.setPassword(PasswordGeneratorRandom.generatePassword());
-            System.out.println("mat khau la"+user.getPassword());
-            System.out.println("username  la"+username);
-
-            System.out.println();
-            System.out.println(user);
-            try{
-                emailService.sendNewUserCreatedEmail(user.getEmail(),user.getUsername(),user.getPassword());
-                userService.registerUser(user);
-
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-
-
-            System.out.println("user saved"+user);
-            return ResponseEntity.ok("Cập nhật thành công!");
-        }
-        return ResponseEntity.badRequest().body("Email người dùng đã tồn tại!");
-    }
-
+//    @PostMapping("/user/save-account")
+//    @ResponseBody
+//    public ResponseEntity<String> reigister(@RequestBody User user) {
+//        Optional<User> existingUserOpt = userService.findByEmail(user.getEmail());
+//        if (!existingUserOpt.isPresent()) {
+//            int num = 1;
+//            PasswordGeneratorRandom passwordGeneratorRandom = new PasswordGeneratorRandom();
+//            String baseUsername = passwordGeneratorRandom.generateUsername(user.getFullName());
+//            String username = baseUsername;
+//
+//            while (userService.findByUsername(username).isPresent()) {
+//                username = baseUsername + num;
+//                num++;
+//            }
+//            user.setUsername(username);
+//
+//
+//
+//            user.setPassword(PasswordGeneratorRandom.generatePassword());
+//            System.out.println("mat khau la"+user.getPassword());
+//            System.out.println("username  la"+username);
+//
+//            System.out.println();
+//            System.out.println(user);
+//            try{
+//                emailService.sendNewUserCreatedEmail(user.getEmail(),user.getUsername(),user.getPassword());
+//                userService.registerUser(user);
+//
+//            } catch (Exception e) {
+//                throw new RuntimeException(e);
+//            }
+//
+//
+//            System.out.println("user saved"+user);
+//            return ResponseEntity.ok("Cập nhật thành công!");
+//        }
+//        return ResponseEntity.badRequest().body("Email người dùng đã tồn tại!");
+//    }
+//
 
 }
