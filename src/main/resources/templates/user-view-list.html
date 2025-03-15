@@ -312,6 +312,7 @@
 
 
                 </div>
+                <span id="total-pages" th:text="${totalPages}" style="display: none;"></span>
 
                 <div id="user-table-form-out-side">
                     <!-- Bảng hiển thị danh sách user -->
@@ -327,8 +328,6 @@
                         </tr>
                         </thead>
                         <tbody id="user-table" th:fragment="user-table">
-                        <span id="total-pages" th:text="${totalPages}" style="display: none;"></span>
-
                         <tr th:each="user, iterStat : ${users}" th:class="${iterStat.odd}? 'odd-row' : 'even-row'">
                             <td class="td-odd" th:text="${user.username}"></td>
                             <td class="td-even"><a th:href="'mailto:' + ${user.email}" th:text="${user.email}"

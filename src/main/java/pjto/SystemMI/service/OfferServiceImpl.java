@@ -6,7 +6,6 @@ import pjto.SystemMI.model.Offer;
 import pjto.SystemMI.repository.OfferRepository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class OfferServiceImpl implements OfferService {

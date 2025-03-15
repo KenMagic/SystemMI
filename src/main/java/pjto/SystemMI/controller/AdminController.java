@@ -37,35 +37,32 @@ public class AdminController {
     }
 
 
-
-
     @GetMapping("/view/list-users/table")
     public String listUsers(@RequestParam(required = false) String search,
                             @RequestParam(required = false) String role,
                             @RequestParam(defaultValue = "0") int page,
                             Model model) {
-        System.out.println("nó đang chạy vào user table");
+
         Role roleEnum = null;
         if (role != null && !role.isEmpty()) {
             try {
                 roleEnum = Role.valueOf(role); // Chuyển String thành Enum
             } catch (IllegalArgumentException e) {
                 model.addAttribute("error", "Invalid role: " + role);
-                roleEnum = null;
+                roleEnum = null; // Hoặc xử lý khác tùy vào yêu cầu của bạn
             }
         }
         System.out.println("đây là page :");
         System.out.println(page);
         Pageable pageable = PageRequest.of(page, 6);
         Page<User> users = userService.findUsers(search, roleEnum, pageable);
-        System.out.println("pag da filter"+users.getTotalPages());
+
         model.addAttribute("users", users.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", users.getTotalPages());
-        model.addAttribute("content", "test");
 
 
-        return "test1";
+        return "user-view-list:: user-table";
     }
 
     @GetMapping("/view/list-users")
@@ -77,34 +74,10 @@ public class AdminController {
         model.addAttribute("users", users.getContent());
         model.addAttribute("currentPage", 0);
         model.addAttribute("totalPages", users.getTotalPages());
-        model.addAttribute("content", "test");
 
         return "user-view-list";
     }
 
-    @GetMapping("/test")
-    public String test(Model model) {
-
-        return "test";
-    }
-
-
-    @GetMapping("/employees")
-
-
-    public String showEmployeePage(Model model) {
-
-        Pageable pageable = PageRequest.of(0, 6);
-        Page<User> users = userService.findUsers("%", null, pageable);
-        System.out.println(users.getTotalPages());
-        System.out.println("đây là trang test table ");
-        model.addAttribute("users", users.getContent());
-        model.addAttribute("currentPage", 0);
-        model.addAttribute("totalPages", users.getTotalPages());
-
-        model.addAttribute("content", "test");
-        return "test1";
-    }
 
 
     @GetMapping("/view/user-detail/{id}")
@@ -114,13 +87,11 @@ public class AdminController {
 
         return "user-detail";
     }
-
-    @GetMapping("edit/user/{id}")
+   @GetMapping("edit/user/{id}")
     public String editUser(@PathVariable("id") Long id, Model model) {
         model.addAttribute("user", userService.findById(id));
         return "user-edit";
-    }
-
+   }
     @PostMapping("/user/edit-form")
     @ResponseBody
     public ResponseEntity<String> updateUser(@RequestBody User user) {
@@ -167,14 +138,15 @@ public class AdminController {
             user.setUsername(username);
 
 
+
             user.setPassword(PasswordGeneratorRandom.generatePassword());
-            System.out.println("mat khau la" + user.getPassword());
-            System.out.println("username  la" + username);
+            System.out.println("mat khau la"+user.getPassword());
+            System.out.println("username  la"+username);
 
             System.out.println();
             System.out.println(user);
-            try {
-                emailService.sendNewUserCreatedEmail(user.getEmail(), user.getUsername(), user.getPassword());
+            try{
+                emailService.sendNewUserCreatedEmail(user.getEmail(),user.getUsername(),user.getPassword());
                 userService.registerUser(user);
 
             } catch (Exception e) {
@@ -182,7 +154,7 @@ public class AdminController {
             }
 
 
-            System.out.println("user saved" + user);
+            System.out.println("user saved"+user);
             return ResponseEntity.ok("Cập nhật thành công!");
         }
         return ResponseEntity.badRequest().body("Email người dùng đã tồn tại!");
