@@ -23,11 +23,6 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
-    public Offer getOfferById(Long id) {
-        return offerRepository.findById(id).orElse(null);
-    }
-
-    @Override
     public Offer createOffer(Offer offer) {
         offer.setStatus("Waiting for approval");
         return offerRepository.save(offer);
