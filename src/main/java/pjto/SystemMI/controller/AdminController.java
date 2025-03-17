@@ -1,6 +1,7 @@
 package pjto.SystemMI.controller;
 
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -37,7 +38,7 @@ public class AdminController {
     }
 
 
-    @GetMapping("/view/list-users/table")
+    @GetMapping("/view/list-users/search")
     public String listUsers(@RequestParam(required = false) String search,
                             @RequestParam(required = false) String role,
                             @RequestParam(defaultValue = "0") int page,
@@ -52,32 +53,32 @@ public class AdminController {
                 roleEnum = null; // Hoặc xử lý khác tùy vào yêu cầu của bạn
             }
         }
-        System.out.println("đây là page :");
-        System.out.println(page);
-        Pageable pageable = PageRequest.of(page, 6);
+        Pageable pageable = PageRequest.of(page, 8);
         Page<User> users = userService.findUsers(search, roleEnum, pageable);
 
+        model.addAttribute("tittle", "User List");
         model.addAttribute("users", users.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", users.getTotalPages());
-
-
-        return "user-view-list:: user-table";
+        model.addAttribute("content", "user-view-list");
+        model.addAttribute("search", search);
+        model.addAttribute("role", roleEnum);
+        return "home-layout";
     }
 
     @GetMapping("/view/list-users")
     public String viewUsersPage(Model model) {
-        Pageable pageable = PageRequest.of(0, 6);
+        Pageable pageable = PageRequest.of(0, 8);
         Page<User> users = userService.findUsers("%", null, pageable);
         System.out.println(users.getTotalPages());
         System.out.println("quay lại tran này rồi cu ");
         model.addAttribute("users", users.getContent());
         model.addAttribute("currentPage", 0);
         model.addAttribute("totalPages", users.getTotalPages());
+        model.addAttribute("content", "user-view-list");
 
-        return "user-view-list";
+        return "home-layout";
     }
-
 
 
     @GetMapping("/view/user-detail/{id}")
@@ -87,11 +88,13 @@ public class AdminController {
 
         return "user-detail";
     }
-   @GetMapping("edit/user/{id}")
+
+    @GetMapping("edit/user/{id}")
     public String editUser(@PathVariable("id") Long id, Model model) {
         model.addAttribute("user", userService.findById(id));
         return "user-edit";
-   }
+    }
+
     @PostMapping("/user/edit-form")
     @ResponseBody
     public ResponseEntity<String> updateUser(@RequestBody User user) {
@@ -121,44 +124,44 @@ public class AdminController {
         return "create-user-account";
     }
 
-    @PostMapping("/user/save-account")
-    @ResponseBody
-    public ResponseEntity<String> reigister(@RequestBody User user) {
-        Optional<User> existingUserOpt = userService.findByEmail(user.getEmail());
-        if (!existingUserOpt.isPresent()) {
-            int num = 1;
-            PasswordGeneratorRandom passwordGeneratorRandom = new PasswordGeneratorRandom();
-            String baseUsername = passwordGeneratorRandom.generateUsername(user.getFullName());
-            String username = baseUsername;
-
-            while (userService.findByUsername(username).isPresent()) {
-                username = baseUsername + num;
-                num++;
-            }
-            user.setUsername(username);
-
-
-
-            user.setPassword(PasswordGeneratorRandom.generatePassword());
-            System.out.println("mat khau la"+user.getPassword());
-            System.out.println("username  la"+username);
-
-            System.out.println();
-            System.out.println(user);
-            try{
-                emailService.sendNewUserCreatedEmail(user.getEmail(),user.getUsername(),user.getPassword());
-                userService.registerUser(user);
-
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-
-
-            System.out.println("user saved"+user);
-            return ResponseEntity.ok("Cập nhật thành công!");
-        }
-        return ResponseEntity.badRequest().body("Email người dùng đã tồn tại!");
-    }
-
+//    @PostMapping("/user/save-account")
+//    @ResponseBody
+//    public ResponseEntity<String> reigister(@RequestBody User user) {
+//        Optional<User> existingUserOpt = userService.findByEmail(user.getEmail());
+//        if (!existingUserOpt.isPresent()) {
+//            int num = 1;
+//            PasswordGeneratorRandom passwordGeneratorRandom = new PasswordGeneratorRandom();
+//            String baseUsername = passwordGeneratorRandom.generateUsername(user.getFullName());
+//            String username = baseUsername;
+//
+//            while (userService.findByUsername(username).isPresent()) {
+//                username = baseUsername + num;
+//                num++;
+//            }
+//            user.setUsername(username);
+//
+//
+//
+//            user.setPassword(PasswordGeneratorRandom.generatePassword());
+//            System.out.println("mat khau la"+user.getPassword());
+//            System.out.println("username  la"+username);
+//
+//            System.out.println();
+//            System.out.println(user);
+//            try{
+//                emailService.sendNewUserCreatedEmail(user.getEmail(),user.getUsername(),user.getPassword());
+//                userService.registerUser(user);
+//
+//            } catch (Exception e) {
+//                throw new RuntimeException(e);
+//            }
+//
+//
+//            System.out.println("user saved"+user);
+//            return ResponseEntity.ok("Cập nhật thành công!");
+//        }
+//        return ResponseEntity.badRequest().body("Email người dùng đã tồn tại!");
+//    }
+//
 
 }

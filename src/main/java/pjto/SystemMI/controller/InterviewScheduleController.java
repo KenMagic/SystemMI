@@ -1,24 +1,38 @@
 package pjto.SystemMI.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.InterviewSchedule;
+import pjto.SystemMI.service.CandidateService;
 import pjto.SystemMI.service.InterviewScheduleService;
 import java.util.List;
 
 @Controller
 @RequestMapping("/interviews")
 public class InterviewScheduleController {
-    private final InterviewScheduleService service;
+    @Autowired
+    private InterviewScheduleService service;
+    @Autowired
+    private CandidateService candidateService;
 
     public InterviewScheduleController(InterviewScheduleService service) {
         this.service = service;
     }
 
     @GetMapping
-    public String getAllSchedules(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
-        List<InterviewSchedule> schedules = service.searchSchedules(keyword);
+    public String getAllSchedules(@RequestParam(value = "keyword", required = false) String keyword,
+                                  @RequestParam(value = "page", defaultValue = "0") int page,
+                                  @RequestParam(value = "size", defaultValue = "10") int size,
+                                  Model model) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<InterviewSchedule> schedules = service.searchSchedules(keyword, pageable);
+
         model.addAttribute("schedules", schedules);
         model.addAttribute("keyword", keyword);
         return "interview_list";
@@ -28,7 +42,11 @@ public class InterviewScheduleController {
     public String showAddForm(Model model) {
         InterviewSchedule schedule = new InterviewSchedule();
         schedule.setStatus("Open");
+
+        // Lấy danh sách ứng viên và truyền vào model
+        List<Candidate> candidates = candidateService.getCandidates();
         model.addAttribute("schedule", schedule);
+        model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
         return "interview_form";
     }
 
@@ -45,8 +63,12 @@ public class InterviewScheduleController {
         if (schedule == null) {
             return "redirect:/interviews"; // Nếu không tìm thấy, quay lại danh sách
         }
+
+        // Lấy danh sách ứng viên và truyền vào model
+        List<Candidate> candidates = candidateService.getCandidates();
         model.addAttribute("schedule", schedule);
-        return "interview_form"; // Hiển thị form với dữ liệu cũ
+        model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
+        return "interview_form";
     }
 
 
@@ -62,10 +84,16 @@ public class InterviewScheduleController {
         return "redirect:/interviews";
     }
     @GetMapping("/search")
-    public String searchSchedules(@RequestParam("keyword") String keyword, Model model) {
-        List<InterviewSchedule> schedules = service.searchSchedules(keyword);
-        model.addAttribute("schedules", schedules);
-        return "interview_list";
+    public String searchSchedules(@RequestParam("keyword") String keyword,
+                                  @RequestParam(value = "page", defaultValue = "0") int page,
+                                  @RequestParam(value = "size", defaultValue = "10") int size,
+                                  Model model) {
+        Pageable pageable = PageRequest.of(page, size); // Tạo Pageable với số trang và kích thước trang
+        Page<InterviewSchedule> schedules = service.searchSchedules(keyword, pageable); // Tìm kiếm phân trang
+
+        model.addAttribute("schedules", schedules); // Truyền đối tượng Page vào model
+        model.addAttribute("keyword", keyword); // Truyền từ khóa tìm kiếm vào model
+        return "interview_list"; // Trả về view với dữ liệu phân trang
     }
     @PostMapping("/add")
     public String addInterviewSchedule(@ModelAttribute InterviewSchedule schedule) {

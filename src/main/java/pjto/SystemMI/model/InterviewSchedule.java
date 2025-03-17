@@ -3,7 +3,6 @@ package pjto.SystemMI.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -11,23 +10,25 @@ import java.time.LocalTime;
 @Table(name = "interview_schedule")
 @Getter
 @Setter
-
 public class InterviewSchedule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String title;
-    private String candidateName;
     private String interviewer;
-    private LocalDate scheduleDate;  // Lưu ngày
-    private LocalTime startTime;  // Giờ bắt đầu
-    private LocalTime endTime;  // Giờ kết thúc
+    private LocalDate scheduleDate;  // Add day
+    private LocalTime startTime;  // Start time
+    private LocalTime endTime;  // End time
     private String result;
-    private String status = "New"; // Giá trị mặc định
+    private String status;
     private String job;
     private String note;
     private String location;
     private String meetingID;
     private String recruiterOwner;
-}
 
+    // Many-to-One Candidate
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "candidate_id")
+    private Candidate candidate;
+}

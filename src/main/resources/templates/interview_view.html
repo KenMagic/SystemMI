@@ -20,7 +20,7 @@
 <div class="card schedule-card">
   <div class="card-body">
     <p><strong>Schedule Title:</strong> <span th:text="${schedule.title}"></span></p>
-    <p><strong>Candidate Name:</strong> <span th:text="${schedule.candidateName}"></span></p>
+    <p><strong>Candidate Name:</strong> <span th:text="${schedule.candidate.fullName}"></span></p> <!-- Truy cập thông tin từ đối tượng Candidate -->
     <p><strong>Schedule Time:</strong>
       <span th:text="${schedule.scheduleDate}"></span> |
       From <span th:text="${schedule.startTime}"></span>
@@ -41,5 +41,6 @@
     </div>
   </div>
 </div>
+
 </body>
 </html>

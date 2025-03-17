@@ -2,66 +2,86 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>Interview Schedule</title>
+  <title>Interview Schedule List</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 </head>
 <body class="container mt-4">
 
-<h2 class="text-center mb-4">Interview Schedule</h2>
+<h2 class="text-center mb-4">Interview Schedule List</h2>
 
-<!-- Card chứa thanh tìm kiếm và bảng -->
-<div class="card shadow-lg">
-  <div class="card-body">
-
-    <!-- Thanh tìm kiếm và nút thêm mới -->
-    <div class="d-flex justify-content-between mb-3">
-      <form th:action="@{/interviews/search}" method="get" class="d-flex">
-        <input type="text" name="keyword" class="form-control me-2" placeholder="Tìm kiếm..." style="max-width: 250px;">
-        <button type="submit" class="btn btn-primary">Search</button>
-      </form>
-      <a th:href="@{/interviews/new}" class="btn btn-success">Add New</a>
-    </div>
-
-    <!-- Bảng danh sách -->
-    <table class="table table-bordered table-striped">
-      <thead class="table-dark">
-      <tr>
-        <th>Title</th>
-        <th>Candidate</th>
-        <th>Interviewer</th>
-        <th>Schedule</th>
-        <th>Result</th>
-        <th>Status</th>
-        <th>Job</th>
-        <th>Actions</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr th:each="schedule : ${schedules}">
-        <td th:text="${schedule.title}"></td>
-        <td th:text="${schedule.candidateName}"></td>
-        <td th:text="${schedule.interviewer}"></td>
-        <td>
-          <span th:text="${#temporals.format(schedule.scheduleDate, 'dd/MM/yyyy')}"></span><br>
-          <span th:text="${#temporals.format(schedule.startTime, 'HH:mm')}"></span> -
-          <span th:text="${#temporals.format(schedule.endTime, 'HH:mm')}"></span>
-        </td>
-        <td th:text="${schedule.result}"></td>
-        <td th:text="${schedule.status}"></td>
-        <td th:text="${schedule.job}"></td>
-        <td>
-          <a th:href="@{/interviews/view/{id}(id=${schedule.id})}" class="btn btn-info btn-sm">View</a>
-          <a th:href="@{/interviews/edit/{id}(id=${schedule.id})}" class="btn btn-warning btn-sm">Edit</a>
-          <!-- Nút Submit sẽ ẩn nếu schedule.result đã có giá trị -->
-          <a th:if="${schedule.result == null or schedule.result.isEmpty()}"
-             th:href="@{/interviews/submit/{id}(id=${schedule.id})}"
-             class="btn btn-primary btn-sm">Submit</a>
-        </td>
-      </tr>
-      </tbody>
-    </table>
-  </div>
+<!-- Thanh tìm kiếm -->
+<div class="d-flex justify-content-between mb-3">
+  <form th:action="@{/interviews/search}" method="get" class="d-flex">
+    <input type="text" name="keyword" class="form-control me-2" placeholder="Search..."
+           th:value="${keyword}" style="max-width: 250px;">
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+  <a th:href="@{/interviews/new}" class="btn btn-success">Add New</a>
 </div>
+
+<!-- Bảng danh sách lịch phỏng vấn -->
+<table class="table table-bordered table-striped">
+  <thead>
+  <tr>
+    <th>Title</th>
+    <th>Candidate</th>
+    <th>Interviewer</th>
+    <th>Schedule</th>
+    <th>Result</th>
+    <th>Status</th>
+    <th>Job</th>
+    <th>Actions</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="schedule : ${schedules}">
+    <td th:text="${schedule.title}"></td>
+    <td th:text="${schedule.candidate.fullName}"></td>
+    <td th:text="${schedule.interviewer}"></td>
+    <td>
+      <span th:text="${#temporals.format(schedule.scheduleDate, 'dd/MM/yyyy')}"></span><br>
+      <span th:text="${#temporals.format(schedule.startTime, 'HH:mm')}"></span> -
+      <span th:text="${#temporals.format(schedule.endTime, 'HH:mm')}"></span>
+    </td>
+    <td th:text="${schedule.result}"></td>
+    <td th:text="${schedule.status}"></td>
+    <td th:text="${schedule.job}"></td>
+    <td>
+      <!-- View -->
+      <a th:href="@{/interviews/view/{id}(id=${schedule.id})}" class="btn btn-info btn-sm">View</a>
+
+      <!-- Edit -->
+      <a th:if="${schedule.status != 'Cancelled'}"
+         th:href="@{/interviews/edit/{id}(id=${schedule.id})}"
+         class="btn btn-warning btn-sm">Edit</a>
+
+      <!-- Submit: Only if result is null or empty and status is not 'Cancelled' -->
+      <a th:if="${(schedule.result == null or schedule.result.isEmpty()) and schedule.status != 'Cancelled'}"
+         th:href="@{/interviews/submit/{id}(id=${schedule.id})}"
+         class="btn btn-primary btn-sm">Submit</a>
+    </td>
+  </tr>
+  </tbody>
+</table>
+
+<!-- Phân trang -->
+<nav aria-label="Page navigation">
+  <ul class="pagination justify-content-center">
+    <!-- Nút Previous -->
+    <li class="page-item" th:classappend="${schedules.hasPrevious() ? '' : 'disabled'}">
+      <a class="page-link" th:href="@{/interviews/search(keyword=${keyword}, page=${schedules.number - 1}, size=${schedules.size})}" aria-label="Previous">Previous</a>
+    </li>
+    <!-- Số trang -->
+    <li class="page-item" th:each="i : ${#numbers.sequence(0, schedules.totalPages - 1)}"
+        th:classappend="${i == schedules.number ? 'active' : ''}">
+      <a class="page-link" th:href="@{/interviews/search(keyword=${keyword}, page=${i}, size=${schedules.size})}" th:text="${i + 1}"></a>
+    </li>
+    <!-- Nút Next -->
+    <li class="page-item" th:classappend="${schedules.hasNext() ? '' : 'disabled'}">
+      <a class="page-link" th:href="@{/interviews/search(keyword=${keyword}, page=${schedules.number + 1}, size=${schedules.size})}" aria-label="Next">Next</a>
+    </li>
+  </ul>
+</nav>
 
 </body>
 </html>
