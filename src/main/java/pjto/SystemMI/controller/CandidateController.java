@@ -7,6 +7,11 @@ import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -269,6 +274,23 @@ public class CandidateController {
         redirectAttributes.addFlashAttribute("successMessage", "Deleted Successful");
 
         return "redirect:/candidate/candidate-list";
+    }
+
+    @GetMapping("/uploads/resumes/{filename}")
+    public ResponseEntity<Resource> downloadFile(@PathVariable String filename) throws IOException {
+        System.out.println("Filename received: " + filename);
+        Path filePath = Paths.get(System.getProperty("user.dir"), "uploads/resumes", filename).normalize();
+        System.out.println("Resolved file path: " + filePath.toAbsolutePath());
+        Resource resource = new UrlResource(filePath.toUri());
+
+        if (resource.exists() || resource.isReadable()) {
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                    .body(resource);
+        } else {
+            throw new RuntimeException("File not found: " + filename);
+        }
     }
 
 

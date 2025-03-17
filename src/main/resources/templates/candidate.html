@@ -71,7 +71,12 @@
   <table class="table table-bordered">
     <tr>
       <th>CV Attachment</th>
-      <td><a th:href="@{/uploads/resumes/{filename}(filename=${candidate.resume})}" th:text="${candidate.resume}"></a></td>
+        <td>
+            <a th:href="@{/candidate/uploads/resumes/{filename}(filename=${candidate.resume})}"
+               th:attr="download=${candidate.resume}"
+               th:text="${candidate.resume}">
+            </a>
+        </td>
       <th>Status</th>
       <td th:text="${candidate.status}"></td>
     </tr>
