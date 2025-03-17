@@ -2,6 +2,9 @@ package pjto.SystemMI.controller;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -13,7 +16,10 @@ import pjto.SystemMI.repository.JobRepository;
 import pjto.SystemMI.repository.SkillRepository;
 import pjto.SystemMI.service.JobService;
 import pjto.SystemMI.service.SkillService;
+import pjto.SystemMI.util.JobExcelUtil;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -127,5 +133,22 @@ public class JobController {
         }
         return filteredJobs;
     }
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportJobsToExcel() {
+        try {
+            List<Job> jobList = jobService.listAllJobs(); // Fetch all jobs
+            ByteArrayInputStream inStream = JobExcelUtil.exportJobList(jobList);
 
+            byte[] excelData = inStream.readAllBytes();
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Disposition", "attachment; filename=job_list.xlsx");
+            headers.add("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+            return new ResponseEntity<>(excelData, headers, HttpStatus.OK);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 }
