@@ -15,6 +15,6 @@ public class UniquePhoneValidator implements ConstraintValidator<UniquePhone, St
     }
     @Override
     public boolean isValid(String s, ConstraintValidatorContext constraintValidatorContext) {
-        return candidateRepository.findByPhone(s)!=null;
+        return candidateRepository.findByPhone(s) == null;
     }
 }
