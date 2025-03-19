@@ -7,7 +7,7 @@
     }
 </style>
 
-<div class="container mt-4">
+<div class="container mt-4 p-0">
     <div class="d-flex justify-content-end">
         <a th:href="@{/candidate/candidate-list}" class="btn btn-outline-secondary">← Candidate List</a>
     </div>
@@ -37,13 +37,26 @@
                 <div class="col-md-4">
                     <label class="form-label">Phone Number</label>
                     <input type="text" th:field="*{phoneNumber}" class="form-control" required>
-                    <div class="text-danger" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></div>
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('phoneNumber')
+                && (candidate.phoneNumber == null
+                    || candidate.phoneNumber != existCandidate.phoneNumber)}"
+                         th:errors="*{phoneNumber}">
+                    </div>
                 </div>
+
                 <div class="col-md-4">
                     <label class="form-label">Email</label>
                     <input type="email" th:field="*{email}" class="form-control" required>
-                    <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('email')
+                && (candidate.email == null
+                    || candidate.email != existCandidate.email)}"
+                         th:errors="*{email}">
+                    </div>
                 </div>
+
+
                 <div class="col-md-4">
                     <label class="form-label">Address</label>
                     <input type="text" th:field="*{address}" class="form-control" required>

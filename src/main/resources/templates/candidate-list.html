@@ -1,13 +1,6 @@
 <div th:fragment="content">
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center">
-        <h2>Candidate List</h2>
-        <div>
-            <span th:text="${loggedUser}"></span> |
-            <a href="/logout">Logout</a>
-        </div>
-    </div>
+<div class="container mt-4 p-0">
 
     <!-- Search & Filter -->
     <form th:action="@{/candidate/candidate-list}" method="get" class="row g-2 mb-3">
@@ -59,19 +52,19 @@
                 <td>
                     <!-- View button (always visible) -->
                     <a th:href="@{/candidate/{id}(id=${candidate.candidatesID})}"
-                       class="btn btn-sm btn-info">👁️ View</a>
+                       class="btn btn-sm btn-info">👁️</a>
 
                     <!-- Edit button (only visible for roles other than Interviewer) -->
                     <a sec:authorize="!hasRole('INTERVIEWER')"
                        th:href="@{/candidate/edit/{id}(id=${candidate.candidatesID})}"
-                       class="btn btn-sm btn-warning">✏️ Edit</a>
+                       class="btn btn-sm btn-warning">✏️</a>
 
                     <!-- Delete button (only visible for roles other than Interviewer and when status is Open) -->
                     <a sec:authorize="!hasRole('INTERVIEWER')"
                        th:if="${candidate.status == 'Open'}"
                        href="#" class="btn btn-sm btn-danger"
                        data-bs-toggle="modal" data-bs-target="#confirmDelModal"
-                       th:attr="data-id=${candidate.candidatesID}">🗑️ Delete</a>
+                       th:attr="data-id=${candidate.candidatesID}">🗑️</a>
                 </td>
 
 

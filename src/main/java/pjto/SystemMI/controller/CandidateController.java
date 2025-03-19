@@ -167,12 +167,12 @@ public class CandidateController {
             ) {
         if (result.hasErrors()) {
             result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
-            loadCandidateData(model, candidate, null, "candidate-add");
+            loadCandidateData(model, candidate, null, "candidate-add", "Candidate List > Add a candidate");
             return home; // Return form with validation errors
         }
         if(selectedSkill == null || selectedSkill.isEmpty())
         {
-            loadCandidateData(model, candidate, "Select at least 1 skill.", "candidate-add");
+            loadCandidateData(model, candidate, "Select at least 1 skill.", "candidate-add", "Candidate List > Add a candidate");
             return home;
         }
 
@@ -199,7 +199,7 @@ public class CandidateController {
     public String editCandidate(@PathVariable("id") long id, Model model) {
         Candidate candidate = candidateService.getCandidate(id);
         model.addAttribute("candidate", candidate);
-        loadCandidateData(model, candidate, null, "candidate-edit");
+        loadCandidateData(model, candidate, null, "candidate-edit", "Candidate List > Edit a candidate");
         return home;
     }
     @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
@@ -227,13 +227,15 @@ public class CandidateController {
                 result.addError(error);
             }
             if (!filteredErrors.isEmpty()) {
-                loadCandidateData(model, candidate, null, "candidate-edit");
+                model.addAttribute("existCandidate", existingCandidate);
+                loadCandidateData(model, candidate, null, "candidate-edit", "Candidate List > Edit a candidate");
                 return home;
             }// Return form with validation errors
         }
         if(selectedSkill == null || selectedSkill.isEmpty())
         {
-            loadCandidateData(model, candidate, "Select at least 1 skill.", "candidate-edit");
+            model.addAttribute("existCandidate", existingCandidate);
+            loadCandidateData(model, candidate, "Select at least 1 skill.", "candidate-edit", "Candidate List > Edit a candidate");
             return home;
         }
 
@@ -331,7 +333,7 @@ public class CandidateController {
             return null; // Return null if saving fails
         }
     }
-    private void loadCandidateData(Model model, Candidate candidate, String errorMessage, String tittle) {
+    private void loadCandidateData(Model model, Candidate candidate, String errorMessage, String content, String tittle) {
         List<User> users = userService.findAll();
         List<User> recruiters = users.stream()
                 .filter(user -> user.getRole() == Role.RECRUITER)
@@ -345,7 +347,7 @@ public class CandidateController {
         if (errorMessage != null) {
             model.addAttribute("errorMessage", errorMessage);
         }
-        loadLayout(model, "Candidate List > Edit a candidate", tittle);
+        loadLayout(model, tittle, content);
     }
     private void loadLayout(Model model, String tittle, String content)
     {
