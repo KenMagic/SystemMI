@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pjto.SystemMI.model.Offer;
 import pjto.SystemMI.repository.OfferRepository;
-import java.util.Optional;
 
 import java.util.List;
 import java.util.Optional;
@@ -55,5 +54,10 @@ public class OfferServiceImpl implements OfferService {
     @Override
     public Optional<Offer> viewOffer(Long id) {
         return offerRepository.findById(id);
+    }
+
+    @Override
+    public List<Offer> getPendingOffers() {
+        return offerRepository.findByStatus("Waiting for approval");
     }
 }

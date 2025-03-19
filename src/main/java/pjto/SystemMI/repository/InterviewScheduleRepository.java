@@ -8,10 +8,14 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import pjto.SystemMI.model.InterviewSchedule;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
 public interface InterviewScheduleRepository extends JpaRepository<InterviewSchedule, Long> {
     @Query("SELECT is FROM InterviewSchedule is LEFT JOIN is.candidate c WHERE is.title LIKE %:title% OR c.fullName LIKE %:candidateName%")
     Page<InterviewSchedule> searchSchedules(String title, String candidateName, Pageable pageable);
+
+    List<InterviewSchedule> findByScheduleDateAndStatus(LocalDate scheduleDate, String status);
+
 }

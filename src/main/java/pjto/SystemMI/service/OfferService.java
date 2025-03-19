@@ -12,4 +12,5 @@ public interface OfferService {
     Offer updateOffer(Long id, Offer offer);
     void deleteOffer(Long id);
     Optional<Offer> viewOffer(Long id);
+    List<Offer> getPendingOffers();
 }
