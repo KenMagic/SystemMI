@@ -7,6 +7,8 @@ import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.InterviewSchedule;
 import pjto.SystemMI.repository.InterviewScheduleRepository;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -85,5 +87,13 @@ public class InterviewScheduleService {
         } else {
             throw new RuntimeException("Lịch phỏng vấn không tồn tại với ID: " + id);
         }
+    }
+
+    public List<InterviewSchedule> findByScheduleDateAndStatus(LocalDate scheduleDate, String status) {
+        return repository.findByScheduleDateAndStatus(scheduleDate, status);
+    }
+
+    public List<InterviewSchedule> findTodayOpenInterviewSchedules() {
+        return repository.findByScheduleDateAndStatus(LocalDate.now(), "Open");
     }
 }
