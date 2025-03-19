@@ -7,8 +7,9 @@ import pjto.SystemMI.model.Skill;
 import pjto.SystemMI.model.JobSkill;
 import pjto.SystemMI.repository.JobRepository;
 import pjto.SystemMI.repository.JobSkillRepository;
-import pjto.SystemMI.service.JobService;
+import pjto.SystemMI.repository.SkillRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -24,21 +25,6 @@ public class JobServiceImpl implements JobService {
         this.jobSkillRepository = jobSkillRepository;
     }
 
-    @Override
-    public List<Job> listAllJobs() {
-        return jobRepository.findAll();
-    }
-
-
-    @Override
-    public List<Job> searchJobByLevel(String level) {
-        return jobRepository.findByLevel(level);
-    }
-
-    @Override
-    public List<Job> searchJobBySalary(String salaryRange) {
-        return jobRepository.findBySalaryRange(salaryRange);
-    }
 
     @Override
     public Optional<Job> viewJob(Long id) {
@@ -50,10 +36,6 @@ public class JobServiceImpl implements JobService {
         return jobRepository.save(job);
     }
 
-    @Override
-    public List<Job> importJobs(List<Job> jobs) {
-        return jobRepository.saveAll(jobs);
-    }
 
     @Override
     public Job editJob(Long id, Job jobDetails) {
@@ -77,17 +59,67 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
-    public List<Job> listAllJobsWithSkills() {
-        List<Job> jobs = jobRepository.findAll();
-
+    public List<Job> listAllJobsWithSkills(String search,String status, int page, int size) {
+        List<Job> jobs = jobRepository.findJobForDisplay(search, status, page, size);
         for (Job job : jobs) {
             List<Skill> skills = jobSkillRepository.findByJobId(job.getId())
                     .stream()
-                    .map(JobSkill::getSkill) // Extract Skill from JobSkill
+                    .map(JobSkill::getSkill)
                     .collect(Collectors.toList());
-            job.setSkills(skills); // Assuming Job has a `setSkills(List<Skill>)` method
+            job.setSkills(skills);
         }
 
         return jobs;
+    }
+
+    @Override
+    public void updateStatus() {
+        LocalDate now = LocalDate.now();
+        List<Job> jobs = jobRepository.findAll();
+        for (Job job : jobs) {
+            if (job.getStartDate().isAfter(now)) job.setStatus("Draft");
+            else if (job.getEndDate().isBefore(now)) job.setStatus("Closed");
+            else job.setStatus("Open");
+        }
+        jobRepository.saveAll(jobs);
+    }
+
+    /**
+     * @param jobId
+     * @param selectedSkillIds
+     */
+    @Autowired
+    private SkillRepository skillRepository;
+
+    @Override
+    public void updateJobSkills(Long jobId, List<Long> selectedSkillIds) {
+        // Remove all existing skills for the job
+        jobSkillRepository.deleteByJobId(jobId);
+
+        // Add the new selected skills
+        if (selectedSkillIds != null) {  // Prevent NullPointerException
+            for (Long skillId : selectedSkillIds) {
+                Skill skill = skillRepository.findById(skillId)
+                        .orElseThrow(() -> new RuntimeException("Skill not found"));
+
+                JobSkill jobSkill = new JobSkill();
+                jobSkill.setJob(this.findJobById(jobId));  // Associate with the job
+                jobSkill.setSkill(skill);
+
+                jobSkillRepository.save(jobSkill);
+            }
+        }
+    }
+
+    @Override
+    public Job findJobById(Long id) {
+        return jobRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Job not found with ID: " + id));
+    }
+
+
+    @Override
+    public int countTotalJobs() {
+        return jobRepository.findAll().size();
     }
 }

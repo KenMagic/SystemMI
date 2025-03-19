@@ -1,189 +1,92 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Job List</title>
-    <link rel="stylesheet" href="styles.css">
-    <!-- FontAwesome CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            display: flex;
-        }
-
-        .container {
-            display: flex;
-            width: 100%;
-        }
-
-        .sidebar {
-            width: 250px;
-            background: #eef0e5;
-            padding: 20px;
-            height: 100vh;
-        }
-
-        .sidebar h2 {
-            text-align: center;
-        }
-
-        .sidebar ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        .sidebar ul li {
-            padding: 15px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-        }
-
-        .sidebar ul li.active {
-            background: #d3d8c7;
-            border-radius: 5px;
-        }
-
-        .sidebar ul li i {
-            margin-right: 10px;
-        }
-
-        .content {
-            flex: 1;
-            padding: 20px;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .filters {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .filters input, .filters select, .filters button {
-            padding: 8px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }
-
-        table, th, td {
-            border: 1px solid #ddd;
-        }
-
-        th, td {
-            padding: 10px;
-            text-align: left;
-        }
-
-        th {
-            background: #f4f4f4;
-        }
-
-        .user-info {
-            font-size: 14px;
-        }
-
-        .user-info a {
-            text-decoration: none;
-            color: #007bff;
-        }
-
-        td i {
-            margin-right: 5px;
-            cursor: pointer;
-        }
-        .skill-badge {
-            display: inline-block;
-            background-color: #f0f0f0; /* Light gray background */
-            color: #333; /* Dark text */
-            padding: 5px 10px;
-            border-radius: 5px;
-            margin: 3px;
-            border: 1px solid #ccc; /* Light border */
-            font-size: 14px;
-        }
-
-    </style>
-</head>
-
-<body>
-<div class="container">
-    <aside class="sidebar">
-        <h2>DEV IMS</h2>
-        <ul>
-            <li><i class="fas fa-home"></i> Home</li>
-            <li><i class="fas fa-users"></i> Candidate</li>
-            <li class="active"><i class="fas fa-briefcase"></i> Job</li>
-            <li><i class="fas fa-comments"></i> Interview</li>
-            <li><i class="fas fa-file-alt"></i> Offer</li>
-            <li><i class="fas fa-user"></i> User</li>
-        </ul>
-    </aside>
-    <main class="content">
-        <header>
-            <span>Job List</span>
-            <div class="user-info">
-                <span th:text="${session.username}"></span> |
-                <span th:text="${session.roles}"></span> |
-                <a th:href="@{/logout}">Logout</a>
-            </div>
-        </header>
-        <div class="table-container">
-            <form th:action="@{/job/update}" th:object="${job}" method="post">
-                <input type="hidden" th:field="*{id}" />
-
-                <label><strong>Job Title:</strong></label>
-                <input type="text" th:field="*{title}" required /><br><br>
-
-                <label><strong>Start Date:</strong></label>
-                <input type="date" th:field="*{startDate}" required /><br><br>
-
-                <label><strong>End Date:</strong></label>
-                <input type="date" th:field="*{endDate}" required /><br><br>
-
-                <label><strong>Salary Range:</strong></label>
-                <input type="text" th:field="*{salaryRange}" required /><br><br>
-
-                <label><strong>Working Address:</strong></label>
-                <input type="text" th:field="*{workingAddress}" required /><br><br>
-
-                <label><strong>Benefits:</strong></label>
-                <input type="text" th:field="*{benefits}" placeholder="Comma-separated (e.g., Travel, Lunch)" /><br><br>
-
-                <label><strong>Level:</strong></label>
-                <select th:field="*{level}">
-                    <option value="Junior">Junior</option>
-                    <option value="Fresher">Fresher</option>
-                    <option value="Mid">Mid</option>
-                    <option value="Senior">Senior</option>
-                </select><br>
-                <br>
-                <label><strong>Description:</strong></label>
-                <textarea th:field="*{description}"></textarea><br><br>
-
-                <button type="submit">Save</button>
-                <a href="/job/view-jobs">
-                    <button type="button">Cancel</button>
-                </a>
-            </form>
+<div th:fragment="content">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Update Job</h2>
+            <a href="/job/view-jobs" class="btn btn-outline-secondary">← Job List</a>
         </div>
 
-    </main>
+        <!-- Error Message Box -->
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <form th:action="@{/job/update}" th:object="${job}" method="post" class="mt-4 needs-validation" novalidate>
+            <input type="hidden" th:field="*{id}"/>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="mb-4 p-3 border rounded">
+                <h5 class="border-bottom pb-2">I. Job Information</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Job Title</strong></label>
+                        <input type="text" th:field="*{title}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Description</strong></label>
+                        <textarea th:field="*{description}" class="form-control"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Start Date</strong></label>
+                        <input type="date" th:field="*{startDate}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>End Date</strong></label>
+                        <input type="date" th:field="*{endDate}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Salary Range</strong></label>
+                        <input type="text" th:field="*{salaryRange}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Working Address</strong></label>
+                        <input type="text" th:field="*{workingAddress}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Benefits</strong></label>
+                        <input type="text" th:field="*{benefits}" class="form-control"
+                               placeholder="Comma-separated (e.g., Travel, Lunch)">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Level</strong></label>
+                        <select th:field="*{level}" class="form-select">
+                            <option value="Junior">Junior</option>
+                            <option value="Fresher">Fresher</option>
+                            <option value="Mid">Mid</option>
+                            <option value="Senior">Senior</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Skills</strong></label>
+                        <div th:each="skill : ${skills}">
+                            <input type="checkbox" name="selectedSkills" th:value="${skill.id}"
+                                   th:checked="${#lists.contains(skillIdsOfJob, skill.id)}"/>
+                            <label th:text="${skill.name}"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a href="/job/view-jobs" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        (() => {
+            'use strict'
+            const forms = document.querySelectorAll('.needs-validation')
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })();
+    </script>
 </div>
-</body>
-</html>
