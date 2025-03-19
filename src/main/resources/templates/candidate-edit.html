@@ -1,10 +1,5 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <title>Edit Candidate</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</head>
+<div th:fragment="content">
+
 <style>
     .form-label::after {
         content: " *";
@@ -12,13 +7,10 @@
     }
 </style>
 
-<body>
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center">
-        <h2>Edit Candidate</h2>
+<div class="container mt-4 p-0">
+    <div class="d-flex justify-content-end">
         <a th:href="@{/candidate/candidate-list}" class="btn btn-outline-secondary">← Candidate List</a>
     </div>
-
     <!-- Error Message Box -->
     <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
         <span th:text="${errorMessage}"></span>
@@ -32,38 +24,44 @@
         <div class="mb-4 p-3 border rounded">
             <h5 class="border-bottom pb-2">I. Personal Information</h5>
             <div class="row g-3">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label class="form-label">Full Name</label>
                     <input type="text" th:field="*{fullName}" class="form-control" required>
                     <div class="text-danger" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label class="form-label">D.O.B</label>
                     <input type="date" th:field="*{dateOfBirth}" class="form-control" required>
                     <div class="text-danger" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label class="form-label">Phone Number</label>
                     <input type="text" th:field="*{phoneNumber}" class="form-control" required>
-                    <div class="text-danger" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></div>
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('phoneNumber')
+                && (candidate.phoneNumber == null
+                    || candidate.phoneNumber != existCandidate.phoneNumber)}"
+                         th:errors="*{phoneNumber}">
+                    </div>
                 </div>
-                <div class="col-md-6">
+
+                <div class="col-md-4">
                     <label class="form-label">Email</label>
                     <input type="email" th:field="*{email}" class="form-control" required>
-                    <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('email')
+                && (candidate.email == null
+                    || candidate.email != existCandidate.email)}"
+                         th:errors="*{email}">
+                    </div>
                 </div>
-                <div class="col-md-6">
+
+
+                <div class="col-md-4">
                     <label class="form-label">Address</label>
                     <input type="text" th:field="*{address}" class="form-control" required>
                     <div class="text-danger" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Section: Job Information -->
-        <div class="mb-4 p-3 border rounded">
-            <h5 class="border-bottom pb-2">II. Job Information</h5>
-            <div class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label">Gender</label>
                     <select th:field="*{gender}" class="form-select" required>
@@ -74,11 +72,19 @@
                     </select>
                     <div class="text-danger" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>
                 </div>
-                <div class="col-md-6">
+            </div>
+        </div>
+
+        <!-- Section: Job Information -->
+        <div class="mb-4 p-3 border rounded">
+            <h5 class="border-bottom pb-2">II. Job Information</h5>
+            <div class="row g-3">
+
+                <div class="col-md-4">
                     <label class="form-label">CV Attachment</label>
                     <input type="file" name="resumeFile" class="form-control" accept=".pdf,.doc,.docx">
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label class="form-label">Position</label>
                     <select th:field="*{position}" class="form-select" required>
                         <option value="">Select a position</option>
@@ -91,7 +97,7 @@
                     </select>
                     <div class="text-danger" th:if="${#fields.hasErrors('position')}" th:errors="*{position}"></div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label class="form-label">Recruiter</label>
                     <select id="ownerHrSelect" th:field="*{ownerHr}" class="form-select" required>
                         <option value="">Select a recruiter</option>
@@ -105,10 +111,8 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Status</label>
-                    <select th:field="*{status}" class="form-select" required>
-                        <option value="Open">Open</option>
-                        <option value="Banned">Banned</option>
-                    </select>
+                    <div class="form-control" th:text="*{status}"></div> <!-- Show status as text -->
+                    <input type="hidden" th:field="*{status}"> <!-- Hidden input to keep value in the form -->
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Year of Experience</label>
@@ -132,32 +136,29 @@
         <div id="skillError" class="text-danger d-none">Please select at least one skill.</div>
 
         <div class="mb-4 p-3 border rounded">
-            <h5 class="border-bottom pb-2">III. Skills</h5>
             <div class="row g-3">
-                <div class="col-md-12">
+                <div class="col-lg-6">
+                    <h5 class="border-bottom pb-2">III. Skills</h5>
                     <label class="form-label">Select Skills</label>
-                    <div class="form-check" th:each="skill : ${skills}">
-                        <input class="form-check-input" type="checkbox" th:value="${skill.id}" name="selectedSkill" id="skill-[[${skill.id}]]"
-                               th:checked="${existSkill != null and #lists.contains(existSkill, skill)}">
-                        <label class="form-check-label" th:for="'skill-' + ${skill.id}" th:text="${skill.name}"></label>
+                    <div class="skills-container p-2" style="min-height: 100%;">
+                        <div class="form-check" th:each="skill : ${skills}">
+                            <input class="form-check-input" type="checkbox" th:value="${skill.id}" name="selectedSkill" id="skill-[[${skill.id}]]"
+                                   th:checked="${existSkill != null and #lists.contains(existSkill, skill)}">
+                            <label class="form-check-label" th:for="'skill-' + ${skill.id}" th:text="${skill.name}"></label>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Section: Additional Information -->
-        <div class="mb-4 p-3 border rounded">
-            <h5 class="border-bottom pb-2">IV. Additional Information</h5>
-            <div class="col-md-12">
-                <label class="form-label">Note</label>
-                <textarea th:field="*{note}" class="form-control"></textarea>
+                <div class="col-lg-6 d-flex flex-column">
+                    <h5 class="border-bottom pb-2">IV. Additional Information</h5>
+                    <label class="form-label">Note</label>
+                    <textarea th:field="*{note}" class="form-control flex-grow-1"></textarea>
+                </div>
             </div>
         </div>
 
         <!-- Submit & Cancel -->
         <div class="col-12 text-center mt-4">
             <button type="submit" class="btn btn-primary">Update</button>
-            <a th:href="@{/candidate/candidate-list}" class="btn btn-secondary">Cancel</a>
         </div>
     </form>
 </div>
@@ -176,6 +177,13 @@
             selectElement.value = loggedInUserId;
         });
     });
+    window.onload = function() {
+        const skillsContainer = document.querySelector('.skills-container');
+        const additionalInfo = document.querySelector('.col-md-6.d-flex.flex-column');
+
+        if (skillsContainer && additionalInfo) {
+            additionalInfo.style.minHeight = skillsContainer.offsetHeight + 'px';
+        }
+    };
 </script>
-</body>
-</html>
+</div>

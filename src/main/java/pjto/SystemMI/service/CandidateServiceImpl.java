@@ -55,6 +55,6 @@ public class CandidateServiceImpl implements CandidateService {
 
     @Override
     public boolean existEmail(String email) {
-        return candidateRepository.existsByEmail(email);
+        return candidateRepository.findByEmail(email)!=null;
     }
 }

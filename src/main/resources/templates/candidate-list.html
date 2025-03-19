@@ -1,23 +1,6 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <title>Candidate List</title>
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</head>
-<body>
+<div th:fragment="content">
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center">
-        <h2>Candidate List</h2>
-        <div>
-            <span th:text="${loggedUser}"></span> |
-            <a href="/logout">Logout</a>
-        </div>
-    </div>
+<div class="container mt-4 p-0">
 
     <!-- Search & Filter -->
     <form th:action="@{/candidate/candidate-list}" method="get" class="row g-2 mb-3">
@@ -69,19 +52,19 @@
                 <td>
                     <!-- View button (always visible) -->
                     <a th:href="@{/candidate/{id}(id=${candidate.candidatesID})}"
-                       class="btn btn-sm btn-info">👁️ View</a>
+                       class="btn btn-sm btn-info">👁️</a>
 
                     <!-- Edit button (only visible for roles other than Interviewer) -->
                     <a sec:authorize="!hasRole('INTERVIEWER')"
                        th:href="@{/candidate/edit/{id}(id=${candidate.candidatesID})}"
-                       class="btn btn-sm btn-warning">✏️ Edit</a>
+                       class="btn btn-sm btn-warning">✏️</a>
 
                     <!-- Delete button (only visible for roles other than Interviewer and when status is Open) -->
                     <a sec:authorize="!hasRole('INTERVIEWER')"
                        th:if="${candidate.status == 'Open'}"
                        href="#" class="btn btn-sm btn-danger"
                        data-bs-toggle="modal" data-bs-target="#confirmDelModal"
-                       th:attr="data-id=${candidate.candidatesID}">🗑️ Delete</a>
+                       th:attr="data-id=${candidate.candidatesID}">🗑️</a>
                 </td>
 
 
@@ -160,7 +143,6 @@
     </div>
 </div>
 
-</body>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         function showToast(message, type) {
@@ -210,4 +192,4 @@
     });
 </script>
 
-</html>
+</div>

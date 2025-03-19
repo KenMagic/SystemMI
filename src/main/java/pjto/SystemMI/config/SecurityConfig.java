@@ -30,7 +30,7 @@ public class SecurityConfig {
                         .requestMatchers("/forgot-password").permitAll()
                         .requestMatchers("/reset-password").permitAll()
                         .requestMatchers("/user/**").hasRole("RECRUITER")
-                        .requestMatchers("/candidate/**").permitAll()
+                        .requestMatchers("/candidate/**").authenticated()
                         .requestMatchers("/download").permitAll()
                         .anyRequest().authenticated()
                 )
