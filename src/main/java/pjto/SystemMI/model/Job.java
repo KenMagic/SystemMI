@@ -40,6 +40,8 @@ public class Job {
     private String workingAddress;
 
     private String benefits;
+
+    private String status;
     @ManyToMany
     @JoinTable(
             name = "job_skill",
