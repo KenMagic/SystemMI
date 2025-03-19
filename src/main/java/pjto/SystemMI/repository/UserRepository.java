@@ -41,6 +41,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Modifying
     @Query("update User u set u.password = ?1 where u.id = ?2")
     int updatePasswordById(String password, Long id);
+
+    @Query("select u.username from User u where u.email = ?1")
+    String getUsernameByEmail(String email);
+
     @Query("select u.id from User u where u.phone = ?1")
     Long getIdByPhone(String phone);
 }
