@@ -126,7 +126,12 @@
                 <label>Position *</label>
                 <select th:field="*{position}" required>
                     <option value="">Select a Position</option>
-                    <option th:each="pos : ${positions}" th:value="${pos}" th:text="${pos}"></option>
+                    <option value="Backend Developer">Backend Developer</option>
+                    <option value="Business Analyst">Business Analyst</option>
+                    <option value="Tester">Tester</option>
+                    <option value="HR">HR</option>
+                    <option value="Project Manager">Project Manager</option>
+                    <option value="Not Available">Not Available</option>
                 </select>
 
                 <label>Approver *</label>
@@ -139,8 +144,18 @@
                 <input type="text" th:field="*{interviewInfo}">
 
                 <label>Contract Period *</label>
-                <input type="date" th:field="*{contractStart}" required>
-                <input type="date" th:field="*{contractEnd}" required>
+                <input type="date" id="contractStart" th:field="*{contractStart}" required>
+                <input type="date" id="contractEnd" th:field="*{contractEnd}" required>
+                <script>
+                    document.getElementById("contractEnd").addEventListener("change", function () {
+                        var start = document.getElementById("contractStart").value;
+                        var end = document.getElementById("contractEnd").value;
+                        if (new Date(end) <= new Date(start)) {
+                            alert("End date must be later than start date.");
+                            this.value = "";
+                        }
+                    });
+                </script>
 
                 <label>Contract Type *</label>
                 <select th:field="*{contractType}" required>
@@ -151,13 +166,23 @@
                 <label>Level *</label>
                 <select th:field="*{level}" required>
                     <option value="">Select a Level</option>
-                    <option th:each="level : ${levels}" th:value="${level}" th:text="${level}"></option>
+                    <option value="Fresher">Fresher</option>
+                    <option value="Junior">Junior</option>
+                    <option value="Senior">Senior</option>
+                    <option value="Leader">Leader</option>
+                    <option value="Manager">Fresher</option>
+                    <option value="Vice Head">Vice Head</option>
                 </select>
 
                 <label>Department *</label>
                 <select th:field="*{department}" required>
                     <option value="">Select a Department</option>
-                    <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}"></option>
+                    <option value="IT">IT</option>
+                    <option value="HR">HR</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Communication">Communication</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Accounting">Accounting</option>
                 </select>
 
                 <label>Recruiter Owner</label>
@@ -166,10 +191,13 @@
                 </select>
 
                 <label>Due Date *</label>
-                <input type="date" th:field="*{dueDate}" required>
+                <input type="date" id="dueDate" th:field="*{dueDate}" required>
+                <script>
+                    document.getElementById("dueDate").setAttribute("min", new Date().toISOString().split("T")[0]);
+                </script>
 
                 <label>Basic Salary *</label>
-                <input type="number" th:field="*{basicSalary}" required>
+                <input type="number" th:field="*{basicSalary}" required min="0">
 
                 <label>Notes</label>
                 <textarea th:field="*{notes}"></textarea>
