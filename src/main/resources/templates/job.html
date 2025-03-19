@@ -1,219 +1,123 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <title>Job List</title>
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</head>
-<body>
+<div th:fragment="content">
+    <div class="container mt-4">
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center">
-        <h2>Job List</h2>
-        <div >
-            <span th:text="${session.username}"></span> |
-            <span th:text="${session.roles}"></span> |
-            <a th:href="@{/logout}">Logout</a>
+        <!-- Search & Filter -->
+        <form th:action="@{/job/view-jobs}" method="get" class="row g-2 mb-3">
+            <div class="col-md-3">
+                <input type="text" name="search" class="form-control" placeholder="Search..."
+                       th:value="${search}">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option th:each="status : ${statuses}"
+                            th:value="${status}"
+                            th:text="${status}"
+                            th:selected="${status == selectedStatus}"></option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+            <div class="col-md-1">
+                <a href="/job/add-job" class="btn btn-success">Add New</a>
+            </div>
+            <div class="col-md-1">
+                <a href="/job/export" class="btn btn-success">Export</a>
+            </div>
+        </form>
+
+        <!-- Candidate Table -->
+        <div class="table-responsive row">
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                <tr>
+                    <th class="col-md-2">Job Title</th>
+                    <th class="col-md-3">Required Skills</th>
+                    <th class="col-md-1">Start Date</th>
+                    <th class="col-md-1">End Date</th>
+                    <th class="col-md-1">Level</th>
+                    <th class="col-md-1">Status</th>
+                    <th class="col-md-3">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="job : ${jobs}">
+                    <td th:text="${job.title} ?: 'N/A'"></td>
+                    <td>
+                           <span th:each="skill : ${job.skills}"
+                                class="badge bg-info text-black m-1"
+                                th:text="${skill.name}">
+                           </span>
+                    </td>
+
+                    <td th:text="${#temporals.format(job.startDate, 'dd/MM/yyyy')} ?: 'N/A'"></td>
+                    <td th:text="${#temporals.format(job.endDate, 'dd/MM/yyyy')} ?: 'N/A'"></td>
+                    <td th:text="${job.level} ?: 'N/A'"></td>
+                    <td>
+                        <span class="badge"
+                              th:text="${job.status} ?: 'N/A'"
+                              th:classappend="${job.status == 'Open' ? 'bg-success'
+                                : (job.status == 'Draft' ? 'bg-warning text-dark'
+                                : (job.status == 'Closed' ? 'bg-danger'
+                                : 'bg-secondary'))}">
+                         </span>
+                    </td>
+
+                    <td>
+                        <!-- View Button -->
+                        <a th:href="@{/job/job-detail/{id}(id=${job.id})}"
+                           class="btn btn-sm btn-info">👁️ View</a>
+
+                        <!-- Edit Button -->
+                        <a th:href="@{/job/job-edit/{id}(id=${job.id})}"
+                           class="btn btn-sm btn-warning">✏️ Edit</a>
+
+                        <!-- Delete Button -->
+                        <a th:href="@{/job/delete/{id}(id=${job.id})}" class="btn btn-sm btn-danger delete-btn"
+                        >🗑️ Delete</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(jobs)}">
+                    <td colspan="7" class="text-center">No jobs found.</td>
+                </tr>
+                </tbody>
+            </table>
         </div>
-    </div>
 
-    <!-- Search & Filter -->
-    <form th:action="@{/job/search}" method="get" class="row g-2 mb-3">
-        <div class="col-md-3">
-            <input type="text" name="search" class="form-control" placeholder="Search..."
-                   th:value="${param.search}">
-        </div>
-        <div class="col-md-3">
-            <select name="status" class="form-select">
-                <option value="">All Statuses</option>
-                <option value="Draft" th:selected="${param.status != null && param.status[0] == 'Draft'}">Draft</option>
-                <option value="Open" th:selected="${param.status != null && param.status[0] == 'Open'}">Open</option>
-                <option value="Closed" th:selected="${param.status != null && param.status[0] == 'Closed'}">Closed</option>
-            </select>
-        </div>
-        <div class="col-md-1">
-            <button type="submit" class="btn btn-primary">Search</button>
-        </div>
-        <div class="col-md-1">
-            <a href="/job/add-job" class="btn btn-success">Add New</a>
-        </div>
-        <div class="col-md-1">
-            <a href="/job/export" class="btn btn-success">Export</a>
-        </div>
-    </form>
+        <!-- Pagination -->
+        <nav th:if="${totalPages > 1}">
+            <ul class="pagination justify-content-center">
+                <!-- First Page -->
+                <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{/job/view-jobs(page=1, search=${search}, status=${selectedStatus})}">First</a>
+                </li>
 
-    <!-- Candidate Table -->
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-            <thead class="table-light">
-            <tr>
-                <th>Job Title</th>
-                <th>Required Skills</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-                <th>Level</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="job : ${jobs}">
-                <td th:text="${job.title} ?: 'N/A'"></td>
-                <td>
-                    <span th:each="skill : ${job.skills}" th:text="${skill.name} + ' '" class="skill-badge"></span>
-                </td>
-                <td th:text="${#temporals.format(job.startDate, 'dd/MM/yyyy')} ?: 'N/A'"></td>
-                <td th:text="${#temporals.format(job.endDate, 'dd/MM/yyyy')} ?: 'N/A'"></td>
-                <td th:text="${job.level} ?: 'N/A'"></td>
-                <td>
-                    <span th:if="${job.startDate.isAfter(T(java.time.LocalDate).now())}" class="badge bg-secondary">Draft</span>
-                    <span th:if="${job.startDate.isEqual(T(java.time.LocalDate).now())}" class="badge bg-success">Open</span>
-                    <span th:if="${job.startDate.isBefore(T(java.time.LocalDate).now()) and job.endDate.isAfter(T(java.time.LocalDate).now())}" class="badge bg-success">Open</span>
-                    <span th:if="${job.endDate.isEqual(T(java.time.LocalDate).now())}" class="badge bg-success">Open</span>
-                    <span th:if="${job.endDate.isBefore(T(java.time.LocalDate).now())}" class="badge bg-danger">Closed</span>
-                </td>
-                <td>
-                    <!-- View Button -->
-                    <a th:href="@{/job/job-detail/{id}(id=${job.id})}"
-                       class="btn btn-sm btn-info">👁️ View</a>
+                <!-- Previous Page -->
+                <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{/job/view-jobs(page=${currentPage - 1}, search=${search}, status=${selectedStatus})}">«</a>
+                </li>
 
-                    <!-- Edit Button -->
-                    <a sec:authorize="!hasRole('INTERVIEWER')"
-                       th:href="@{/job/job-edit/{id}(id=${job.id})}"
-                       class="btn btn-sm btn-warning">✏️ Edit</a>
-
-                    <!-- Delete Button -->
-                    <a sec:authorize="!hasRole('INTERVIEWER')"
-                       href="#" class="btn btn-sm btn-danger"
-                       data-bs-toggle="modal" data-bs-target="#confirmDelModal"
-                       th:attr="data-id=${job.id}">🗑️ Delete</a>
-                </td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(jobs)}">
-                <td colspan="7" class="text-center">No jobs found.</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <!-- Pagination -->
-    <nav th:if="${totalPages > 1}">
-        <ul class="pagination justify-content-center">
-            <!-- First Page -->
-            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                <a class="page-link" th:href="@{/candidate/candidate-list(page=1, search=${search}, status=${selectedStatus})}">First</a>
-            </li>
-
-            <!-- Previous Page -->
-            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                <a class="page-link" th:href="@{/candidate/candidate-list(page=${currentPage - 1}, search=${search}, status=${selectedStatus})}">«</a>
-            </li>
-
-            <!-- Dynamic Page Numbers (Max 3 pages) -->
-            <li th:each="i : ${#numbers.sequence(
+                <!-- Dynamic Page Numbers (Max 3 pages) -->
+                <li th:each="i : ${#numbers.sequence(
                         currentPage > 2 ? currentPage - 1 : 1,
                         currentPage < totalPages - 1 ? currentPage + 1 : totalPages)}"
-                class="page-item" th:classappend="${currentPage == i} ? 'active'">
-                <a class="page-link" th:href="@{/candidate/candidate-list(page=${i}, search=${search}, status=${selectedStatus})}" th:text="${i}"></a>
-            </li>
+                    class="page-item" th:classappend="${currentPage == i} ? 'active'">
+                    <a class="page-link" th:href="@{/job/view-jobs(page=${i}, search=${search}, status=${selectedStatus})}" th:text="${i}"></a>
+                </li>
 
-            <!-- Next Page -->
-            <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
-                <a class="page-link" th:href="@{/candidate/candidate-list(page=${currentPage + 1}, search=${search}, status=${selectedStatus})}">»</a>
-            </li>
+                <!-- Next Page -->
+                <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                    <a class="page-link" th:href="@{/job/view-jobs(page=${currentPage + 1}, search=${search}, status=${selectedStatus})}">»</a>
+                </li>
 
-            <!-- Last Page -->
-            <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
-                <a class="page-link" th:href="@{/candidate/candidate-list(page=${totalPages}, search=${search}, status=${selectedStatus})}">Last</a>
-            </li>
-        </ul>
-    </nav>
+                <!-- Last Page -->
+                <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                    <a class="page-link" th:href="@{/job/view-jobs(page=${totalPages}, search=${search}, status=${selectedStatus})}">Last</a>
+                </li>
+            </ul>
+        </nav>
 
-    <!-- Notification Container -->
-    <div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
-        <div id="toast-container"></div>
-    </div>
 
-    <!-- Thymeleaf Toast Template (Hidden) -->
-    <div id="toast-template" class="toast align-items-center text-white bg-success border-0 fade hide" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="d-flex">
-            <div class="toast-body">
-                <span id="toast-message">Success message</span>
-            </div>
-            <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-    </div>
-    <!--    Popup notification-->
-    <div class="modal fade" id="confirmDelModal" tabindex="-1" aria-labelledby="confirmDelLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="confirmDelLabel">Confirm Delete</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    Are you sure you want to delete this job?
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <a id="confirmDelBtn" href="#" class="btn btn-danger">🚫 Confirm Delete</a>
-                </div>
-            </div>
-        </div>
     </div>
 </div>
-
-</body>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        function showToast(message, type) {
-            const toastContainer = document.getElementById("toast-container");
-            const toastTemplate = document.getElementById("toast-template").cloneNode(true);
-
-            // Set message and type (success or error)
-            toastTemplate.querySelector("#toast-message").innerText = message;
-            toastTemplate.classList.add("show"); // Make it visible
-            toastTemplate.classList.remove("hide"); // Ensure it's visible
-
-            if (type === "error") {
-                toastTemplate.classList.remove("bg-success");
-                toastTemplate.classList.add("bg-danger");
-            }
-
-            // Append and show the toast
-            toastContainer.appendChild(toastTemplate);
-            const toast = new bootstrap.Toast(toastTemplate);
-            toast.show();
-
-            // Remove the toast after 5 seconds
-            setTimeout(() => {
-                toast.hide();
-                setTimeout(() => toastTemplate.remove(), 500);
-            }, 5000);
-        }
-
-        // Check if a message exists in Thymeleaf session
-        const successMessage = "[[${successMessage}]]";
-        const errorMessage = "[[${errorMessage}]]";
-
-        if (successMessage && successMessage !== "null") {
-            showToast(successMessage, "success");
-        }
-        if (errorMessage && errorMessage !== "null") {
-            showToast(errorMessage, "error");
-        }
-        const confirmDelModal = document.getElementById("confirmDelModal");
-        const confirmDelBtn = document.getElementById("confirmDelBtn");
-
-        confirmDelModal.addEventListener("show.bs.modal", function (event) {
-            const button = event.relatedTarget;
-            const jobId = button.getAttribute("data-id");
-            confirmDelBtn.setAttribute("href", `/job/delete/${jobId}`);
-        });
-    });
-</script>
-
-</html>
