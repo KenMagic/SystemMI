@@ -37,7 +37,7 @@ public class MailConfiguration {
     @Value("${spring.mail.properties.mail.smtp.starttls.required}")
     private boolean starttlsRequired;
 
-    //This exists mostly to stop Intellij from screaming that no bean found...
+    //This exists mostly to stop Intellij from screaming that no bean of JavaMailSender is found...
     @Bean
     public JavaMailSender getJavaMailSender() {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
