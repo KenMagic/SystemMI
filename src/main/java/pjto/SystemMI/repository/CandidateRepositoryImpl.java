@@ -106,15 +106,22 @@ public class CandidateRepositoryImpl implements CandidateRepository {
     }
 
     @Override
-    public boolean existsByEmail(String email) {
-        List<Candidate> c = this.getCandidates();
-        for (Candidate candidate : c) {
-            if (candidate.getEmail().equals(email)) {
-                return true;
-            }
-        }
-        return false;
+    public Candidate findByEmail(String email) {
+        TypedQuery<Candidate> query = em.createQuery("SELECT c FROM Candidate c WHERE c.email = :email", Candidate.class);
+        query.setParameter("email", email);
+        List<Candidate> results = query.getResultList();
+        return results.isEmpty() ? null : results.get(0); // Return first result or null if not found
     }
+
+    @Override
+    public Candidate findByPhone(String phone) {
+        TypedQuery<Candidate> query = em.createQuery("SELECT c FROM Candidate c WHERE c.phoneNumber = :phone", Candidate.class);
+        query.setParameter("phone", phone);
+        List<Candidate> results = query.getResultList();
+        return results.isEmpty() ? null : results.get(0); // Return first result or null if not found
+    }
+
+
 
 
 

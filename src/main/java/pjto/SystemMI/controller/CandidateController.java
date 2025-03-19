@@ -7,11 +7,18 @@ import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
+import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,6 +54,7 @@ public class CandidateController {
     private final SkillService skillService;
     private final UserService userService;
     private final CandidateSkillService candidateSkillService;
+    private final String home = "home-layout";
     List<String> status;
     @Autowired
     public CandidateController(CandidateService candidateService,
@@ -101,8 +109,9 @@ public class CandidateController {
         model.addAttribute("statuses", status);  // List of status options for the dropdown
         model.addAttribute("search", search);
         model.addAttribute("selectedStatus", statusFilter);
+        loadLayout(model, "Candidate List", "candidate-list");
 
-        return "candidate-list"; // Load candidate-list.html
+        return home; // Load candidate-list.html
     }
 
 
@@ -113,7 +122,8 @@ public class CandidateController {
         List<Skill> skills = candidateSkillService.findSkillsByCandidateId(Long.valueOf(id));
         model.addAttribute("skill", skills);
         System.out.println(candidate.getFullName());
-        return "candidate"; // This refers to "candidate.html" Thymeleaf template
+        loadLayout(model, "Candidate List > Candidate", "candidate");
+        return home; //return home layout
     }
     @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     @GetMapping("/ban/{id}")
@@ -144,7 +154,8 @@ public class CandidateController {
         model.addAttribute("recruiters", recruiters);
         model.addAttribute("candidate", candidate);
         model.addAttribute("skills", skillService.findAll());
-        return "candidate-add";
+        loadLayout(model, "Candidate List > Add new candidate", "candidate-add");
+        return home;
     }
     @PostMapping("/new")
     public String addNewCandidate(@Valid @ModelAttribute("candidate") Candidate candidate,
@@ -156,36 +167,13 @@ public class CandidateController {
             ) {
         if (result.hasErrors()) {
             result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
-            return "candidate-add"; // Return form with validation errors
-        }
-        if(candidateService.existEmail(candidate.getEmail()))
-        {
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-            model.addAttribute("errorMessage", "Email already in use.");
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
-            return "candidate-add";
+            loadCandidateData(model, candidate, null, "candidate-add", "Candidate List > Add a candidate");
+            return home; // Return form with validation errors
         }
         if(selectedSkill == null || selectedSkill.isEmpty())
         {
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-            model.addAttribute("errorMessage", "Select at least 1 skill.");
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
-            return "candidate-add";
+            loadCandidateData(model, candidate, "Select at least 1 skill.", "candidate-add", "Candidate List > Add a candidate");
+            return home;
         }
 
         String fileName = saveResumeFile(resume);
@@ -209,17 +197,10 @@ public class CandidateController {
     @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     @GetMapping("/edit/{id}")
     public String editCandidate(@PathVariable("id") long id, Model model) {
-        List<User> users = userService.findAll();
-        List<User> recruiters = users.stream()
-                .filter(user -> user.getRole() == Role.RECRUITER)
-                .collect(Collectors.toList());
         Candidate candidate = candidateService.getCandidate(id);
-        List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(id);
-        model.addAttribute("recruiters",recruiters);
-        model.addAttribute("existSkill", existSkill);
         model.addAttribute("candidate", candidate);
-        model.addAttribute("skills", skillService.findAll());
-        return "candidate-edit";
+        loadCandidateData(model, candidate, null, "candidate-edit", "Candidate List > Edit a candidate");
+        return home;
     }
     @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
     @PostMapping("/edit")
@@ -229,77 +210,55 @@ public class CandidateController {
                                   @RequestParam(value = "selectedSkill", required = false) List<Integer> selectedSkill,
                                   RedirectAttributes redirectAttribute,
                                   Model model) {
-        if (result.hasErrors()) {
-            result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
-            model.addAttribute("existSkill", existSkill);
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
-            return "candidate-edit"; // Return form with validation errors
-        }
         Candidate existingCandidate = candidateService.getCandidate(candidate.getCandidatesID());
-        if(!existingCandidate.getEmail().equals(candidate.getEmail()) && candidateService.existEmail(candidate.getEmail()))
-        {
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
-            model.addAttribute("existSkill", existSkill);
-            model.addAttribute("errorMessage", "Email already in use.");
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
-            return "candidate-edit";
+        if (result.hasErrors()) {
+            List<FieldError> filteredErrors = new ArrayList<>();
+
+            for (FieldError error : result.getFieldErrors()) {
+                boolean isEmailError = "email".equals(error.getField());
+                boolean isPhoneError = "phoneNumber".equals(error.getField());
+                if (!(isEmailError && candidate.getEmail().equals(existingCandidate.getEmail())) &&
+                        !(isPhoneError && candidate.getPhoneNumber().equals(existingCandidate.getPhoneNumber()))) {
+                    filteredErrors.add(error);
+                }
+            }
+            result = new BeanPropertyBindingResult(candidate, "candidate");
+            for (FieldError error : filteredErrors) {
+                result.addError(error);
+            }
+            if (!filteredErrors.isEmpty()) {
+                model.addAttribute("existCandidate", existingCandidate);
+                loadCandidateData(model, candidate, null, "candidate-edit", "Candidate List > Edit a candidate");
+                return home;
+            }// Return form with validation errors
         }
         if(selectedSkill == null || selectedSkill.isEmpty())
         {
-            List<User> users = userService.findAll();
-            List<User> recruiters = users.stream()
-                    .filter(user -> user.getRole() == Role.RECRUITER)
-                    .collect(Collectors.toList());
-            List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
-            model.addAttribute("existSkill", existSkill);
-            model.addAttribute("errorMessage", "Select at least 1 skill.");
-            model.addAttribute("recruiters", recruiters);
-            model.addAttribute("skills", skillService.findAll());
-            return "candidate-edit";
+            model.addAttribute("existCandidate", existingCandidate);
+            loadCandidateData(model, candidate, "Select at least 1 skill.", "candidate-edit", "Candidate List > Edit a candidate");
+            return home;
         }
 
         if (existingCandidate == null) {
             redirectAttribute.addFlashAttribute("errorMessage", "Candidate not found");
             return "redirect:/candidate/candidate-list";
         }
-
-        // Update fields except for fixed status
-        existingCandidate.setFullName(candidate.getFullName());
-        existingCandidate.setDateOfBirth(candidate.getDateOfBirth());
-        existingCandidate.setPhoneNumber(candidate.getPhoneNumber());
-        existingCandidate.setEmail(candidate.getEmail());
-        existingCandidate.setAddress(candidate.getAddress());
-        existingCandidate.setGender(candidate.getGender());
-        existingCandidate.setPosition(candidate.getPosition());
-        existingCandidate.setOwnerHr(candidate.getOwnerHr());
-        existingCandidate.setYearOfExperience(candidate.getYearOfExperience());
-        existingCandidate.setHighestLevel(candidate.getHighestLevel());
-        existingCandidate.setNote(candidate.getNote());
-        existingCandidate.setStatus(candidate.getStatus());
-
         // Handle CV file update
         if (resume != null && !resume.isEmpty()) {
             String fileName = saveResumeFile(resume);
             if (fileName != null) {
-                existingCandidate.setResume(fileName);
+                candidate.setResume(fileName);
             }
+        }
+        else {
+            candidate.setResume(existingCandidate.getResume());
         }
 
         try {
-            candidateSkillService.updateSkill(existingCandidate,selectedSkill);
-            candidateService.updateCandidate(existingCandidate);
-            System.out.println(existingCandidate);
+            candidateSkillService.updateSkill(candidate,selectedSkill);
+            candidateService.updateCandidate(candidate);
+
+            System.out.println(candidate);
             redirectAttribute.addFlashAttribute("successMessage", "Updated successfully");
         } catch (Exception e) {
             redirectAttribute.addFlashAttribute("errorMessage", "Failed to update candidate. Error: " + e.getMessage());
@@ -329,6 +288,23 @@ public class CandidateController {
         return "redirect:/candidate/candidate-list";
     }
 
+    @GetMapping("/uploads/resumes/{filename}")
+    public ResponseEntity<Resource> downloadFile(@PathVariable String filename) throws IOException {
+        System.out.println("Filename received: " + filename);
+        Path filePath = Paths.get(System.getProperty("user.dir"), "uploads/resumes", filename).normalize();
+        System.out.println("Resolved file path: " + filePath.toAbsolutePath());
+        Resource resource = new UrlResource(filePath.toUri());
+
+        if (resource.exists() || resource.isReadable()) {
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                    .body(resource);
+        } else {
+            throw new RuntimeException("File not found: " + filename);
+        }
+    }
+
 
     private String saveResumeFile(MultipartFile resume) {
         if (resume.isEmpty()) {
@@ -356,5 +332,26 @@ public class CandidateController {
             e.printStackTrace();
             return null; // Return null if saving fails
         }
+    }
+    private void loadCandidateData(Model model, Candidate candidate, String errorMessage, String content, String tittle) {
+        List<User> users = userService.findAll();
+        List<User> recruiters = users.stream()
+                .filter(user -> user.getRole() == Role.RECRUITER)
+                .collect(Collectors.toList());
+        List<Skill> existSkill = candidateSkillService.findSkillsByCandidateId(candidate.getCandidatesID());
+
+        model.addAttribute("existSkill", existSkill);
+        model.addAttribute("recruiters", recruiters);
+        model.addAttribute("skills", skillService.findAll());
+
+        if (errorMessage != null) {
+            model.addAttribute("errorMessage", errorMessage);
+        }
+        loadLayout(model, tittle, content);
+    }
+    private void loadLayout(Model model, String tittle, String content)
+    {
+        model.addAttribute("content", content);
+        model.addAttribute("tittle", tittle);
     }
 }
