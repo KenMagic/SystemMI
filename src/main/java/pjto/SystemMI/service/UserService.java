@@ -16,6 +16,10 @@ public interface UserService {
 
     public List<User> findAll();
 
+    public Long getIdByPhone(String phone);
+
+    Long getIdByEmailExsist(String email);
+
     public User findById(long id);
 
     public User findByEmail(String email);

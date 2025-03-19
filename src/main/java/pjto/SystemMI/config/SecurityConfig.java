@@ -32,6 +32,8 @@ public class SecurityConfig {
                         .requestMatchers("/user/**").hasRole("RECRUITER")
                         .requestMatchers("/candidate/**").permitAll()
                         .requestMatchers("/download").permitAll()
+                        .requestMatchers("/upload").authenticated()
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(login -> login

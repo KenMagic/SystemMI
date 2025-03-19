@@ -18,6 +18,11 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
 
     @Override
+    public Long getIdByEmailExsist(String email) {
+        return userRepository.getIdByEmailExsist(email);
+    }
+
+    @Override
     public User findByEmail(String email) {
         return null;
     }
@@ -44,6 +49,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<User> findAll() {
         return userRepository.findAll();
+    }
+
+    @Override
+    public Long getIdByPhone(String phone) {
+        return userRepository.getIdByPhone(phone);
     }
 
     @Override

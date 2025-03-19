@@ -1,6 +1,5 @@
 $(document).ready(function () {
     $("#userForm input, #userForm textarea").on("input", function () {
-        console.log("🔹 Input event triggered:", $(this).attr("name"));
         validateField($(this));
     });
 
@@ -25,7 +24,7 @@ $(document).ready(function () {
         }
 
         if (errorMessage) {
-            console.log("❌ Lỗi:", errorMessage);
+
             if (errorDiv.length === 0) {
                 console.log("🆕 Tạo mới error-message cho", name);
                 field.after('<div class="error-message text-danger small"></div>');
