@@ -1,0 +1,238 @@
+<div th:fragment="content">
+    <div class="container mt-5">
+        <div class="row">
+            <!-- Left Profile Card -->
+            <div class="col-md-8">
+                <div class="card p-4">
+                    <h2>General Information</h2>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="fullName" name="fullName" required>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Created Date</label>
+                            <input type="text" class="form-control" id="created" name="created" readonly>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">Birthday</label>
+                            <input type="date" class="form-control" id="birthday" name="birthday" required>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Age</label>
+                            <input type="text" class="form-control" id="age" name="age" required readonly>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Gender</label>
+                            <select class="form-control" id="gender" name="gender">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="phone" name="phone" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">Address</label>
+                            <input type="text" class="form-control" id="address" name="address" required>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Department</label>
+                            <input type="text" class="form-control" id="department" name="department" readonly>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">Role</label>
+                            <input type="text" class="form-control" id="role" name="role" readonly>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Note</label>
+                            <input type="text" class="form-control" id="note" name="note">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" onclick="saveChange()">Save All</button>
+
+                </div>
+            </div>
+            <!-- Right  Profile Card -->
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <img id="previewImage" th:src="@{'http://localhost:9090/profile/image'}"
+                         alt="Profile" class="rounded-circle mx-auto d-block" width="140" height="150"
+                         style="display: block; object-fit: cover; border: 3px solid #ddd;">
+
+                    <label for="fileInput" class="upload-btn">
+                        <i class="bi bi-camera-fill"></i>
+                    </label>
+                    <h3 class="username">Loading...</h3>
+                    <p>Software Engineer</p>
+                    <p>New York, USA</p>
+                    <div class="mt-3">
+                        <button class="btn btn-secondary">Connect</button>
+                        <button class="btn btn-primary">Send Message</button>
+                    </div>
+                    <h5 class="mt-4">Select Profile Photo</h5>
+                    <input type="file" id="fileInput" class="form-control mt-2" accept="image/*">
+                    <button class="btn btn-success mt-2" onclick="uploadImage()">Upload</button>
+                    <p class="text-muted">JPG, GIF, or PNG. Max size 800KB</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function saveChange() {
+            let csrfToken = document.querySelector("meta[name='_csrf']").getAttribute("content");
+            let csrfHeader = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+            if (!csrfToken || !csrfHeader) {
+                console.error("CSRF token or header is missing!");
+                return;
+            }
+            let birthday = document.getElementById("birthday").value;
+            let user = {
+                fullName: document.getElementById("fullName").value,
+                dateOfBirth: document.getElementById("birthday").value,
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                address: document.getElementById("address").value,
+                department: document.getElementById("department").value,
+                note: document.getElementById("note").value,
+                gender: document.getElementById("gender").value
+            };
+            fetch("http://localhost:9090/profile/api/edit-infor", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    [csrfHeader]: csrfToken
+                },
+                body: JSON.stringify(user)
+            })
+                .then(response => response.text())
+                .then(updatedUser => {
+                    alert(updatedUser);
+                })
+                .catch(error => {
+                    console.error("Error updating profile:", error);
+                    alert("Failed to update profile.");
+                });
+        }
+    </script>
+
+    <script>
+        function uploadImage() {
+            let fileInput = document.getElementById("fileInput");
+            if (fileInput.files.length === 0) {
+                alert("Please select an image first.");
+                return;
+            }
+            let csrfToken = document.querySelector("meta[name='_csrf']").getAttribute("content");
+            let csrfHeader = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+            if (!csrfToken || !csrfHeader) {
+                alert("CSRF token is missing! Please reload the page.");
+                return;
+            }
+            let formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            fetch("http://localhost:9090/profile/api/upload/img_user", {
+                method: "POST",
+                headers: {
+                    [csrfHeader]: csrfToken
+                },
+                body: formData
+            })
+                .then(response => response.text())
+                .then(data => {
+                    alert(data);
+                    loadUserImage(); // Cập nhật ảnh sau khi upload
+                })
+                .catch(error => console.error("Error:", error));
+        }
+
+        function loadUserImage() {
+            let img = document.getElementById("previewImage");
+            img.src = "http://localhost:9090/profile/api/image";
+        }
+        loadUserImage();
+
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            fetch('http://localhost:9090/profile/api/infor')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to load profile');
+                    }
+                    return response.json();
+                })
+                .then(user => {
+
+                    document.querySelector(".username").textContent = user.username;
+                    document.getElementById("fullName").value = user.fullName || '';
+                    document.getElementById("created").value = user.created || '';
+                    document.getElementById("birthday").value = user.dateOfBirth || '';
+                    document.getElementById("age").value = calculateAge(user.dateOfBirth);
+                    document.getElementById("email").value = user.email || '';
+                    document.getElementById("phone").value = user.phone || '';
+                    document.getElementById("address").value = user.address || '';
+                    document.getElementById("department").value = user.department || '';
+                    document.getElementById("role").value = user.role || '';
+                    document.getElementById("note").value = user.note || '';
+
+                    // Chọn giới tính
+                    document.getElementById("gender").value = user.gender || 'Other';
+
+                    // Hiển thị ảnh nếu có
+                    if (user.userImage) {
+                        document.getElementById("userImage").src = "/image/" + user.username;
+                    }
+                })
+                .catch(error => console.error("Error loading profile:", error));
+        });
+
+        // Hàm tính tuổi từ ngày sinh
+        function calculateAge(birthday) {
+            if (!birthday) return '';
+            const birthDate = new Date(birthday);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            return age;
+        }
+    </script>
+<!-- hàm Xử lí ảnh khi tải ảnh lên  thì sẽ hiển thị nhưng chưa lưu vào data base -->
+    <script>
+        document.getElementById("fileInput").addEventListener("change", function (event) {
+            let file = event.target.files[0]; // Lấy file ảnh người dùng chọn
+            if (file) {
+                let reader = new FileReader(); // Tạo FileReader để đọc file
+                reader.onload = function (e) {
+                    document.getElementById("previewImage").src = e.target.result;
+                 document.getElementById("saveImageBtn").classList.remove("d-none");
+                };
+                reader.readAsDataURL(file); // Đọc file ảnh dưới dạng URL
+            }
+            else{
+                loadUserImage();
+            }
+        });
+
+    </script>
+
+
+</div>

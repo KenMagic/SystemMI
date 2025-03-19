@@ -2,6 +2,9 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
     <meta charset="UTF-8">
     <title>Dashboard</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
@@ -12,6 +15,12 @@
             let content = document.getElementById("content");
             sidebar.classList.toggle("collapsed");
             content.classList.toggle("expanded");
+            let mainDetail = document.getElementsByClassName("main-detail");
+            for (let i = 0; i < mainDetail.length; i++) {
+                mainDetail[i].classList.toggle("main-detail-hin");
+            }
+
+
         }
 
         function toggleSubmenu(id) {
@@ -54,6 +63,7 @@
             width: 60px;
         }
 
+
         .content {
             grid-area: content;
             padding: 20px;
@@ -66,6 +76,9 @@
 
         .nav-link span, .submenu-icon {
             transition: opacity 0.3s;
+        }
+        .main-detail-hin{
+            display: none;
         }
 
         .sidebar.collapsed .nav-link span, .sidebar.collapsed .submenu-icon {
@@ -91,7 +104,7 @@
 </nav>
 
 <nav id="sidebar" class="sidebar">
-    <h5>Main Items</h5>
+    <h5 class="main-detail" >Main Items</h5>
     <ul class="nav flex-column">
         <li class="nav-item">
             <a class="nav-link" href="#">
@@ -104,7 +117,7 @@
             </a>
         </li>
     </ul>
-    <h5>Notifications</h5>
+    <h5 class="main-detail" >Notifications</h5>
     <ul class="nav flex-column">
         <li class="nav-item">
             <a class="nav-link" href="#">
@@ -112,7 +125,7 @@
             </a>
         </li>
     </ul>
-    <h5>Manager</h5>
+    <h5 class="main-detail">Manager</h5>
     <ul class="nav flex-column">
         <li class="nav-item">
             <a class="nav-link" href="#" onclick="toggleSubmenu('managerSubmenu')">
@@ -150,9 +163,9 @@
     </ul>
 </nav>
 
-<div id="content" class="content">
+<div id="content" class="content" style="overflow-y: auto;">
     <h2 class="page-title" th:text="${tittle}"></h2>
-    <div th:replace="${content}"></div>
+    <div th:replace="~{${content}}"></div>
 </div>
 </body>
 </html>

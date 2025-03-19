@@ -2,10 +2,11 @@
     <div id="list-user" class="container" style="margin-left: 0 ;padding-left: 0">
         <div class="row mb-3 align-items-center">
             <div class="col-md-7">
-                <input type="text" id="filter-list-user" class="form-control" placeholder="Search Username" onkeyup="loadUsers(0)">
+                <input type="text" id="filter-list-user" class="form-control" placeholder="Search Username"
+                       onkeyup="loadUsers(0)">
             </div>
             <div class="col-md-3">
-                <select id="filter-list-role" class="form-select" >
+                <select id="filter-list-role" class="form-select">
                     <option value="">Role</option>
                     <option value="ADMIN">ADMIN</option>
                     <option value="RECRUITER">RECRUITER</option>
@@ -57,7 +58,8 @@
                 </tbody>
             </table>
             <div class="d-flex justify-content-between align-items-center mt-3">
-                <span id="page-info">Page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span></span>
+                <span id="page-info">Page <span th:text="${currentPage + 1}"></span> of <span
+                        th:text="${totalPages}"></span></span>
                 <div>
                     <button class="btn btn-secondary" onclick="changePage(-1)">&lt;</button>
                     <button class="btn btn-secondary" onclick="changePage(1)">&gt;</button>
@@ -77,10 +79,8 @@
         document.addEventListener("DOMContentLoaded", function () {
             let savedSearch = localStorage.getItem("searchQuery") || "";
             let savedRole = localStorage.getItem("searchRole") || "";
-
             document.getElementById("filter-list-user").value = savedSearch;
             document.getElementById("filter-list-role").value = savedRole;
-
             let totalPages = parseInt(document.getElementById("total-pages")?.textContent) || 0;
             let table = document.getElementById("user-table-form-out-side");
             let noResults = document.getElementById("no-results");
@@ -88,7 +88,7 @@
                 noResults = document.createElement("div");
                 noResults.id = "no-results";
                 noResults.textContent = "No users found.";
-                noResults.style.display = "none"; // Mặc định ẩn
+                noResults.style.display = "none";
                 noResults.style.textAlign = "center";
                 noResults.style.fontSize = "1.2rem";
                 noResults.style.fontWeight = "bold";
@@ -103,46 +103,33 @@
             }
         });
 
-
-
-
-
-
-        function searchUser(page){
-          let name = document.getElementById("filter-list-user").value.trim();
-          let role = document.getElementById("filter-list-role").value;
+        function searchUser(page) {
+            let name = document.getElementById("filter-list-user").value.trim();
+            let role = document.getElementById("filter-list-role").value;
             localStorage.setItem("searchQuery", name);
             localStorage.setItem("searchRole", role);
-          let param = new URLSearchParams({
-            page:page,
-            search:name,
-            role:role
-        });
-            window.location.href='/admin/view/list-users/search?'+param.toString();
-
-            }
-
-
-        function viewUser(button) {
-            const userId = button.getAttribute("data-id");
-            window.location.href = `/admin/view/user-detail/${userId}`;
+            let param = new URLSearchParams({
+                page: page,
+                search: name,
+                role: role
+            });
+            window.location.href = '/admin/view/list-users?' + param.toString();
         }
-
-        function editUser(button) {
-            const userId = button.getAttribute("data-id");
-            window.location.href = `/admin/edit/user/${userId}`;
-        }
-        function addUser() {
-            window.location.href = "/admin/create/user-account";
-        }
-         function changePage(offset) {
+        function changePage(offset) {
             let currentPage = parseInt(document.getElementById("page-info").querySelector("span").textContent) - 1;
             let newTotalPages = parseInt(document.getElementById("total-pages")?.textContent || "1");
-
             let newPage = currentPage + offset;
             if (newPage >= 0 && newPage < newTotalPages) {
                 searchUser(newPage);
             }
         }
+    </script>
+
+
+    <!-- điều hướng -->
+    <script>
+        function viewUser(button) {window.location.href = `/admin/view/user/${button.getAttribute("data-id")}`;}
+        function editUser(button) {window.location.href = `/admin/edit/user/${button.getAttribute("data-id")}`;}
+        function addUser() {window.location.href = "/admin/create/user-account";}
     </script>
 </div>
