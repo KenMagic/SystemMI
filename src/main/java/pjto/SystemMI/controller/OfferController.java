@@ -15,7 +15,6 @@ import java.util.Optional;
 public class OfferController {
 
     private final OfferService offerService;
-    private InterviewScheduleService service;
 
     public OfferController(OfferService offerService) {
         this.offerService = offerService;
@@ -31,7 +30,8 @@ public class OfferController {
         Optional<Offer> offer = offerService.viewOffer(id);
         if (offer.isPresent()) {
             model.addAttribute("offer", offer.get());
-            //model.addAttribute("sche", service.getById(id));
+            model.addAttribute("interviewNote", offer.get().getInterviewSchedule() != null ?
+                    offer.get().getInterviewSchedule().getNote() : "No Note Available");
             return "offer-detail";
         } else {
             return "redirect:/offers?error=OfferNotFound";
