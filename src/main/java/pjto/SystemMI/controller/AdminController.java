@@ -88,7 +88,6 @@ public class AdminController {
     @GetMapping("/view/user/{id}")
     public String viewUserDetail(@PathVariable("id") Long id, Model model) {
 
-        model.addAttribute("user", userService.findById(id));
         model.addAttribute("tittle", "User Detail");
 
         model.addAttribute("content", "view-user");
@@ -213,8 +212,10 @@ public class AdminController {
 
     @GetMapping("/create/user-account")
     public String createUserAccount(Model model) {
+        model.addAttribute("tittle", "Create Account");
 
-        return "create-user-account";
+        model.addAttribute("content" ,"create-user-account");
+        return "home-layout";
     }
 
     @GetMapping("/api/get-image")
@@ -228,44 +229,52 @@ public class AdminController {
     }
 
 
-//    @PostMapping("/user/save-account")
-//    @ResponseBody
-//    public ResponseEntity<String> reigister(@RequestBody User user) {
-//        Optional<User> existingUserOpt = userService.findByEmail(user.getEmail());
-//        if (!existingUserOpt.isPresent()) {
-//            int num = 1;
-//            PasswordGeneratorRandom passwordGeneratorRandom = new PasswordGeneratorRandom();
-//            String baseUsername = passwordGeneratorRandom.generateUsername(user.getFullName());
-//            String username = baseUsername;
-//
-//            while (userService.findByUsername(username).isPresent()) {
-//                username = baseUsername + num;
-//                num++;
-//            }
-//            user.setUsername(username);
-//
-//
-//
-//            user.setPassword(PasswordGeneratorRandom.generatePassword());
-//            System.out.println("mat khau la"+user.getPassword());
-//            System.out.println("username  la"+username);
-//
-//            System.out.println();
-//            System.out.println(user);
-//            try{
-//                emailService.sendNewUserCreatedEmail(user.getEmail(),user.getUsername(),user.getPassword());
-//                userService.registerUser(user);
-//
-//            } catch (Exception e) {
-//                throw new RuntimeException(e);
-//            }
-//
-//
-//            System.out.println("user saved"+user);
-//            return ResponseEntity.ok("Cập nhật thành công!");
-//        }
-//        return ResponseEntity.badRequest().body("Email người dùng đã tồn tại!");
-//    }
-//
+    @PostMapping("/user/save-account")
+    @ResponseBody
+    public ResponseEntity<String> reigister(@RequestBody User user) {
+        Optional<User> existingUserOpt = userService.findByEmail(user.getEmail());
+        if (!existingUserOpt.isPresent()) {
+            int num = 1;
+            PasswordGeneratorRandom passwordGeneratorRandom = new PasswordGeneratorRandom();
+            String baseUsername = passwordGeneratorRandom.generateUsername(user.getFullName());
+            String username = baseUsername;
+
+            while (userService.findByUsername(username).isPresent()) {
+                username = baseUsername + num;
+                num++;
+            }
+            user.setUsername(username);
+
+
+
+            user.setPassword(PasswordGeneratorRandom.generatePassword());
+            System.out.println("mat khau la"+user.getPassword());
+            System.out.println("username  la"+username);
+
+            System.out.println();
+            System.out.println(user);
+            try{
+                emailService.sendNewUserCreatedEmail(user.getEmail(),user.getFullName(),user.getUsername(),user.getPassword());
+
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body("quá trình gửi mail gặp sự cố ");
+
+            }
+            try {
+                userService.registerUser(user);
+
+            }catch (Exception e) {
+                return ResponseEntity.badRequest().body("quá trình lưu thông tin gặp sự cố ");
+
+            }
+
+
+
+            System.out.println("user saved"+user);
+            return ResponseEntity.ok("đã gửi thông tin đến người dùng"+user.getFullName()+"với account :"+user.getUsername());
+        }
+        return ResponseEntity.badRequest().body("Email người dùng đã tồn tại!");
+    }
+
 
 }

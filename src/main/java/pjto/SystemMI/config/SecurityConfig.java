@@ -44,7 +44,8 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login") // Chuyển về trang login sau khi logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login")
                         .invalidateHttpSession(true) // Xóa session trên server
                         .deleteCookies("JSESSIONID") // Xóa cookie trên trình duyệt
                         .permitAll()
