@@ -122,4 +122,18 @@ public class JobServiceImpl implements JobService {
     public int countTotalJobs() {
         return jobRepository.findAll().size();
     }
+
+    /**
+     *
+     */
+    @Override
+    public void updateJobTime() {
+        LocalDate now = LocalDate.now();
+        List<Job> jobs = jobRepository.findAll();
+        for (Job job : jobs) {
+            if(job.getCreatedDate()==null) job.setCreatedDate(now);
+            if(job.getLastUpdatedDate()==null) job.setLastUpdatedDate(now);
+        }
+        jobRepository.saveAll(jobs);
+    }
 }

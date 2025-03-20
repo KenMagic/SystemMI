@@ -29,7 +29,11 @@ public class Job {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
 
-    private Integer postedBy;
+    private LocalDate createdDate;
+
+    private LocalDate lastUpdatedDate;
+
+    private Long postedBy;
 
     private String title;
 

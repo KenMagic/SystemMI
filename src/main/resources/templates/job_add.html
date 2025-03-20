@@ -41,9 +41,31 @@
           </select>
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="salary">Salary Range</label>
-          <input type="text" id="salary" name="salaryRange" class="form-control" required>
+          <label class="form-label">Salary Range</label>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row align-items-center g-0">
+                <label class="form-label col-md-2" for="salaryFrom">From</label>
+                <div class="col-md-7">
+                  <input type="number" id="salaryFrom" name="salaryRangeFrom" min="0" class="form-control" required>
+                </div>
+                <label class="form-label col-md-1" for="salaryFrom"></label>
+                <label class="form-label col-md-2" for="salaryFrom">VND</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row align-items-center g-0">
+                <label class="form-label col-md-2" for="salaryTo">To</label>
+                <div class="col-md-7">
+                  <input type="number" id="salaryTo" name="salaryRangeTo" min="0" class="form-control">
+                </div>
+                <label class="form-label col-md-1" for="salaryFrom"></label>
+                <label class="form-label col-md-2" for="salaryTo">VND</label>
+              </div>
+            </div>
+          </div>
         </div>
+
         <div class="col-md-6">
           <label class="form-label" for="benefits">Benefits</label>
           <input type="text" id="benefits" name="benefits" class="form-control" required>
