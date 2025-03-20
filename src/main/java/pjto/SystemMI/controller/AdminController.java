@@ -50,8 +50,9 @@ public class AdminController {
 
     @GetMapping("/home")
     public String adminPage(Model model) {
-        model.addAttribute("message", "Welcome Admin!");
-        return "admin";
+        model.addAttribute("tittle", "Dashboard");
+
+        return "home-layout";
     }
 
 
@@ -138,12 +139,12 @@ public class AdminController {
             //check exsited
 
             Long idemail = userService.getIdByEmailExsist(user.getEmail());
-            if (idemail!=null&&idemail != existingUser.getId()) {
+            if (idemail != null && idemail != existingUser.getId()) {
                 System.out.println("bị trung email roi ");
                 return ResponseEntity.badRequest().body("emailexsested");
             }
             Long idphone = userService.getIdByPhone(user.getPhone());
-            if (idphone!=null&& idphone != existingUser.getId()) {
+            if (idphone != null && idphone != existingUser.getId()) {
                 return ResponseEntity.badRequest().body("phoneexsisted");
             }
 
@@ -185,9 +186,6 @@ public class AdminController {
                     .body("File upload failed: " + e.getMessage());
         }
     }
-
-
-
 
 
     @PostMapping("/user/edit-form")
