@@ -1,6 +1,6 @@
 package pjto.SystemMI.controller;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -11,8 +11,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Job;
+import pjto.SystemMI.model.JobSkill;
 import pjto.SystemMI.model.Skill;
 import pjto.SystemMI.repository.JobRepository;
+import pjto.SystemMI.repository.JobSkillRepository;
 import pjto.SystemMI.repository.SkillRepository;
 import pjto.SystemMI.service.JobService;
 import pjto.SystemMI.service.SkillService;
@@ -27,9 +29,22 @@ import java.util.List;
 @Controller
 @RequestMapping("/job")
 public class JobController {
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    List<String> status;
     @Autowired
     private JobService jobService;
+    @Autowired
+    private JobRepository jobRepository;
+    @PostConstruct
+    public void initData()
+    {
+        //add status
+        status = new ArrayList<>();
+        status.add("Open");
+        status.add("Draft");
+        status.add("Closed");
 
+    }
     @GetMapping("/home")
     public String jobPage(Model model) {
         model.addAttribute("message", "Welcome!");
@@ -37,23 +52,41 @@ public class JobController {
     }
 
     @GetMapping("/view-jobs")
-    public String findAll(Model model, HttpSession session) {
-        if (session.getAttribute("username") == null) {
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            String username = authentication.getName();
-            String roles = authentication.getAuthorities().toString(); // Convert roles to string
-            session.setAttribute("username", username);
-            session.setAttribute("roles", roles);
-        }
-        model.addAttribute("jobs", jobService.listAllJobsWithSkills());
-        return "job";
+    public String jobList(
+            @RequestParam(name = "search", required = false) String search,
+            @RequestParam(name = "status", required = false) String statusFilter,
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size,
+            Model model) {
+        jobService.updateStatus();
+        jobService.updateJobTime();
+        // Fetch filtered and paginated jobs
+        List<Job> jobs = jobService.listAllJobsWithSkills(search, statusFilter, page, size);
+
+        // Get total jobs count
+        int totalJobs = jobService.countTotalJobs();
+        int totalPages = (int) Math.ceil((double) totalJobs / size);
+        System.out.println(totalJobs+" "+totalPages);
+        // Add attributes for Thymeleaf
+        model.addAttribute("jobs", jobs);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("search", search);
+        model.addAttribute("selectedStatus", statusFilter);
+        model.addAttribute("tittle", "Job List");
+        model.addAttribute("statuses", status);
+        model.addAttribute("content", "job");
+        return "home-layout";
     }
 
     @GetMapping("/job-detail/{id}")
     public String viewJobDetail(@PathVariable("id") Long id, Model model) {
         Job job = jobService.viewJob(id).orElseThrow(() -> new RuntimeException("Job not found"));
         model.addAttribute("job", job);
-        return "job_detail";
+        model.addAttribute("skills", jobSkillRepository.findByJobId(id));
+        model.addAttribute("tittle", "Job Detail");
+        model.addAttribute("content", "job_detail");
+        return "home-layout";
     }
 
     @Autowired
@@ -63,80 +96,91 @@ public class JobController {
     public String showAddJobForm(Model model) {
         model.addAttribute("listSkills", skillService.findAll());
         model.addAttribute("job", new Job());
-        return "job_add";
+        model.addAttribute("tittle", "Add Job");
+        model.addAttribute("content", "job_add");
+        return "home-layout";
     }
-
     @Autowired
     private SkillRepository skillRepository;
     @PostMapping("/add-job")
-    public String addJob(@ModelAttribute("job") Job job, @RequestParam("skillIds") List<Long> skillIds) {
+    public String addJob(@ModelAttribute("job") Job job,
+                         @RequestParam("skillIds") List<Long> skillIds,
+                         @RequestParam("salaryRangeFrom") Long salaryRangeFrom,
+                         @RequestParam(name = "salaryRangeTo" , required=false) Long salaryRangeTo ) {
         List<Skill> selectedSkills = skillRepository.findAllById(skillIds);
         job.setSkills(selectedSkills);
-        job.setPostedBy(1);
+        job.setPostedBy(1L);
+        String salaryRange = salaryRangeTo != null
+                ? salaryRangeFrom + " VND - " + salaryRangeTo + " VND"
+                : salaryRangeFrom + " VND";
+        job.setSalaryRange(salaryRange);
+        job.setCreatedDate(LocalDate.now());
+        job.setLastUpdatedDate(LocalDate.now());
         jobService.addJob(job);
         return "redirect:/job/view-jobs";
     }
-
-
+    @Autowired
+    private JobSkillRepository jobSkillRepository;
     @GetMapping("/job-edit/{id}")
     public String showEditJobForm(@PathVariable("id") Long id, Model model) {
         Job job = jobService.viewJob(id).orElseThrow(() -> new RuntimeException("Job not found"));
+
+        //Load Skills
+        List<JobSkill> jobSkills = jobSkillRepository.findByJobId(job.getId());
+        List<Long> skillIdsOfJob = jobSkills.stream()
+                .map(jobSkill -> jobSkill.getSkill().getId())
+                .toList();
+        System.out.println("Job ID: " + job.getId());
+        System.out.println("Skills of Job: " + skillIdsOfJob);
+
+        //Load Salary
+        String salary = job.getSalaryRange();
+        salary = salary.substring(0, salary.lastIndexOf("VND")-1);
+        String[] salaryParts = salary.split(" VND - ");
+
+        //Load Attribute
         model.addAttribute("job", job);
-        return "job_edit"; // Renders job_edit.html
+        model.addAttribute("tittle", "Edit Job");
+        model.addAttribute("content", "job_edit");
+        model.addAttribute("salaryFrom", salaryParts[0]);
+        model.addAttribute("salaryTo", salaryParts[1]);
+        model.addAttribute("skillIdsOfJob", skillIdsOfJob); // List of skill IDs
+        model.addAttribute("skills", skillRepository.findAll()); // All skills
+
+        return "home-layout";
     }
 
     @PostMapping("/update")
-    public String updateJob(@ModelAttribute("job") Job job) {
+    public String updateJob(
+            @ModelAttribute("job") Job job,
+            @RequestParam(value = "selectedSkills", required = false) List<Long> selectedSkillIds,
+            @RequestParam("salaryFrom") Long salaryRangeFrom,
+            @RequestParam(name = "salaryTo" , required=false) Long salaryRangeTo) {
+
         if (job.getId() == null) {
             throw new RuntimeException("Job ID is required for updating!");
         }
-        job.setPostedBy(1);
+        String salaryRange = salaryRangeTo != null
+                ? salaryRangeFrom + " VND - " + salaryRangeTo + " VND"
+                : salaryRangeFrom + " VND";
+        job.setSalaryRange(salaryRange);
+        job.setLastUpdatedDate(LocalDate.now());
         jobService.editJob(job.getId(), job);
+        // Update job skills
+        jobService.updateJobSkills(job.getId(), selectedSkillIds);
         return "redirect:/job/view-jobs";
     }
+
     @GetMapping("/delete/{id}")
     public String deleteJob(@PathVariable("id") Long id) {
         jobService.deleteJob(id);
         return "redirect:/job/view-jobs";
     }
-    @Autowired
-    private JobRepository jobRepository;
-    @GetMapping("/search")
-    public String searchJobs(@RequestParam("search") String search,
-                             @RequestParam("status") String status, Model model) {
-        List<Job> jobs = jobRepository.findByTitleContainingIgnoreCase(search);
-        List<Job> filteredJobs = filterJobsByStatus(jobs, status);
-        model.addAttribute("jobs", filteredJobs);
-        return "job";
-    }
 
-    private List<Job> filterJobsByStatus(List<Job> allJobs, String status) {
-        List<Job> filteredJobs = new ArrayList<>();
-        LocalDate today = LocalDate.now();
-        for (Job job : allJobs) {
-            boolean isDraft = job.getStartDate().isAfter(today);
-            boolean isClosed = job.getEndDate().isBefore(today);
-            boolean isOpen = !isDraft && !isClosed;
-            switch (status) {
-                case "Draft":
-                    if (isDraft) filteredJobs.add(job);
-                    break;
-                case "Open":
-                    if (isOpen) filteredJobs.add(job);
-                    break;
-                case "Closed":
-                    if (isClosed) filteredJobs.add(job);
-                    break;
-                default:
-                    return allJobs;
-            }
-        }
-        return filteredJobs;
-    }
     @GetMapping("/export")
     public ResponseEntity<byte[]> exportJobsToExcel() {
         try {
-            List<Job> jobList = jobService.listAllJobs(); // Fetch all jobs
+            List<Job> jobList = jobRepository.findAll(); // Fetch all jobs
             ByteArrayInputStream inStream = JobExcelUtil.exportJobList(jobList);
 
             byte[] excelData = inStream.readAllBytes();

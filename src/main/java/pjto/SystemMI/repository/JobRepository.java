@@ -1,14 +1,19 @@
 package pjto.SystemMI.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 import pjto.SystemMI.model.Job;
-
+import java.util.Optional;
 import java.util.List;
 
-@Repository
-public interface JobRepository extends JpaRepository<Job, Long> {
-    List<Job> findByLevel(String level);
-    List<Job> findBySalaryRange(String salaryRange);
-    List<Job> findByTitleContainingIgnoreCase(String title);
+public interface JobRepository {
+    List<Job> findJobForDisplay(String search, String status, int page, int size);
+
+    Optional<Job> findById(Long id);
+
+    Job save(Job job);
+
+    List<Job> saveAll(List<Job> jobs);
+
+    void deleteById(Long id);
+
+    List<Job> findAll();
 }

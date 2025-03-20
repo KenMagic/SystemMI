@@ -5,13 +5,14 @@ import java.util.List;
 import java.util.Optional;
 
 public interface JobService {
-    List<Job> listAllJobs();
-    List<Job> searchJobByLevel(String level);
-    List<Job> searchJobBySalary(String salaryRange);
     Optional<Job> viewJob(Long id);
     Job addJob(Job job);
-    List<Job> importJobs(List<Job> jobs);
     Job editJob(Long id, Job jobDetails);
     void deleteJob(Long id);
-    List<Job> listAllJobsWithSkills();
+    List<Job> listAllJobsWithSkills(String search,String status, int page, int size);
+    void updateStatus();
+    void updateJobSkills(Long jobId, List<Long> selectedSkillIds);
+    Job findJobById(Long id);
+    int countTotalJobs();
+    void updateJobTime();
 }

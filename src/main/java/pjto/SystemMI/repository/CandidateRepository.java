@@ -12,5 +12,6 @@ public interface CandidateRepository {
     void updateCandidate(Candidate c);
     void saveCandidate(Candidate c);
     void deleteCandidate(long id);
-    boolean existsByEmail(String email);
+    Candidate findByEmail(String email);
+    Candidate findByPhone(String phone);
 }

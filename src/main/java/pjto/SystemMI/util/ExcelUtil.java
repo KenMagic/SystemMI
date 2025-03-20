@@ -4,29 +4,37 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.util.Units;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import pjto.SystemMI.exception.InvalidExcelFileHeaderException;
+import pjto.SystemMI.model.Candidate;
+import pjto.SystemMI.model.Job;
+import pjto.SystemMI.model.Offer;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.time.LocalDate;
-import java.util.Random;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ExcelUtil {
-    private static final String[] OFFER_LIST_HEADER = {"No.", "Candidate ID", "Candidate name", "Approved by", "Contract type",
-            "Position", "Level", "Department", "Recruiter owner", "Interviewer", "Contract start from", "Contract to",
-            "Basic salary", "Interview notes", "Notes"};
-    ///Currency format: thousands separator and VND currency symbol (Example: 123,456 ₫)
-    private static final String CURRENCY_FORMAT = "#,##0 [$₫-vi-VN]";
+    private static final String[] OFFER_LIST_HEADER = {"No.", "Candidate ID", "Candidate name", "Approved by",
+            "Contract type", "Position", "Level", "Department", "Recruiter owner", "Interviewer", "Contract start from",
+            "Contract to", "Basic salary", "Interview notes", "Notes"};
+
+    private static final String[] JOB_LIST_HEADER = {"No.", "Job Title", "Required skills", "Start date", "End date",
+            "Salary from", "Salary to", "Benefits", "Working address", "Level", "Description"};
+
+    /// Currency format: thousands separator and VND currency symbol (Example: 123,456 ₫)
+    private static final String CURRENCY_FORMAT = "#,## [$₫-vi-VN]";
 
     //Reference:
     //https://stackoverflow.com/questions/18983203/how-to-speed-up-autosizing-columns-in-apache-poi/73571342#73571342
     //https://stackoverflow.com/questions/59817504/how-to-set-cell-width-in-two-decimal-points-in-excel-apache-poi/59818288#59818288
-    public static ByteArrayInputStream exportDemo() throws IOException {
+    public static ByteArrayInputStream exportOfferList(List<Offer> offerList) throws IOException {
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("Sheet1");
         CreationHelper createHelper = workbook.getCreationHelper();
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        final int[] maxNumCharactersInColumns = new int[OFFER_LIST_HEADER.length];
 
         //Header cell style
         CellStyle headerStyle = workbook.createCellStyle();
@@ -59,90 +67,79 @@ public class ExcelUtil {
         currencyCellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
         currencyCellStyle.setDataFormat(createHelper.createDataFormat().getFormat(CURRENCY_FORMAT));
 
-        sheet.setDefaultColumnStyle(0, numeroCellStyle);
-        sheet.setDefaultColumnStyle(10, dateCellStyle);
-        sheet.setDefaultColumnStyle(11, dateCellStyle);
-        sheet.setDefaultColumnStyle(12, currencyCellStyle);
-
         Row headerRow = sheet.createRow(0);
         for (int i = 0; i < OFFER_LIST_HEADER.length; i++) {
             Cell headerCell = headerRow.createCell(i);
             headerCell.setCellValue(OFFER_LIST_HEADER[i]);
             headerCell.setCellStyle(headerStyle);
-
-            int length = OFFER_LIST_HEADER[i].length();
-            if (maxNumCharactersInColumns[i] < length) {
-                maxNumCharactersInColumns[i] = length + 5;//+5 to account for filter
-            }
-
-            if(i != 0 && i != 10 && i != 11 && i != 12) {
-                sheet.setDefaultColumnStyle(i, textCellStyle);
-            }
         }
 
-//        for(Offer offer : offerList) {
-//            currentRow = sheet.createRow(rowIndex);
-//            Cell currentCell = headerRow.createCell(0);
-//            currentCell.setCellValue(rowIndex);
-//            currentCell.setCellStyle(headerStyle);
-//        }
-
-        Random random = new Random();
+        sheet.setDefaultColumnStyle(0, numeroCellStyle);
+        sheet.setDefaultColumnStyle(1, numeroCellStyle);
+        sheet.setDefaultColumnStyle(2, textCellStyle);
+        sheet.setDefaultColumnStyle(3, textCellStyle);
+        sheet.setDefaultColumnStyle(4, textCellStyle);
+        sheet.setDefaultColumnStyle(5, textCellStyle);
+        sheet.setDefaultColumnStyle(6, textCellStyle);
+        sheet.setDefaultColumnStyle(7, textCellStyle);
+        sheet.setDefaultColumnStyle(8, textCellStyle);
+        sheet.setDefaultColumnStyle(9, textCellStyle);
+        sheet.setDefaultColumnStyle(10, dateCellStyle);
+        sheet.setDefaultColumnStyle(11, dateCellStyle);
+        sheet.setDefaultColumnStyle(12, currencyCellStyle);
+        sheet.setDefaultColumnStyle(13, textCellStyle);
+        sheet.setDefaultColumnStyle(14, textCellStyle);
 
         int rowIndex = 1;
         int indexNo = 1;
-        //test data
-        for (int i = 1; i < 11; i++) {
+
+        //TODO: Add candidate ID, interviewer and interview note
+        for (Offer offer : offerList) {
             Row currentRow = sheet.createRow(rowIndex++);
-            Cell currentRowCell;
 
-            currentRowCell = currentRow.createCell(0);
-            currentRowCell.setCellValue(indexNo++);
+            //Row no - number
+            currentRow.createCell(0).setCellValue(indexNo++);
 
-            currentRowCell = currentRow.createCell(1);
-            currentRowCell.setCellValue("Candidate ID " + i);
+            //Candidate ID - number (need update: note offer's ID)
+            currentRow.createCell(1).setCellValue(offer.getId());
+            //Candidate name
+            currentRow.createCell(2).setCellValue(offer.getCandidateName());
+            //Approved by
+            currentRow.createCell(3).setCellValue(offer.getApprover());
+            //Contract type
+            currentRow.createCell(4).setCellValue(offer.getContractType());
+            //Position
+            currentRow.createCell(5).setCellValue(offer.getPosition());
+            //Level
+            currentRow.createCell(6).setCellValue(offer.getLevel());
+            //Department
+            currentRow.createCell(7).setCellValue(offer.getDepartment());
+            //Recruiter owner
+            currentRow.createCell(8).setCellValue(offer.getRecruiterOwner());
 
-            currentRow.createCell(2).setCellValue("Candidate name " + i);
+            //Interviewer (from InterviewSchedule linked with this offer)
+            //currentRow.createCell(9).setCellValue(offer.getInterviewer());
+            currentRow.createCell(9).setCellValue(offer.getInterviewInfo());
 
-            currentRow.createCell(3).setCellValue("Approved by " + i);
+            currentRow.createCell(10).setCellValue(offer.getContractStart());
 
-            currentRow.createCell(4).setCellValue("Contract type " + i);
+            currentRow.createCell(11).setCellValue(offer.getContractEnd());
 
-            currentRow.createCell(5).setCellValue("Position " + i);
+            currentRow.createCell(12).setCellValue(offer.getBasicSalary());
 
-            currentRow.createCell(6).setCellValue("Level " + i);
-
-            currentRow.createCell(7).setCellValue("Department " + i);
-
-            currentRow.createCell(8).setCellValue("Recruiter owner " + i);
-
-            currentRow.createCell(9).setCellValue("Interviewer " + i);
-
-            currentRow.createCell(10).setCellValue(LocalDate.now().plusDays(i));
-
-            currentRow.createCell(11).setCellValue(LocalDate.now().plusWeeks(i));
-
-            currentRow.createCell(12).setCellValue(random.nextInt(1000, 100000000));
-
-            currentRow.createCell(13).setCellValue("Interview notes " + i);
-
-            currentRow.createCell(14).setCellValue("Notes " + i);
+            //Interview note (from InterviewSchedule linked with this offer)
+            //currentRow.createCell(13).setCellValue(offer.getInterviewNote());
+            currentRow.createCell(13).setCellValue("None");
+            currentRow.createCell(14).setCellValue(offer.getNotes());
         }
 
         for (int i = 0; i < OFFER_LIST_HEADER.length; i++) {
-            //The formula is from how Excel compute the actual number of visible character (Section 3.3.1.12 of the OOXML spec):
-            //width = Truncate([{Number of Visible Characters} * {Maximum Digit Width} + {5 pixel padding}]/{Maximum Digit Width}*256)/256
-            int width256 = (int) Math.floor((maxNumCharactersInColumns[i] * Units.DEFAULT_CHARACTER_WIDTH + 5)
-                    / Units.DEFAULT_CHARACTER_WIDTH * 256);
-
-            //Min of calculated width and maximum allowed width
-            sheet.setColumnWidth(i, Math.min(width256, 255 * 256));//Maximum column width in Excel is 255 characters
+            autoSizeColumn(sheet, i, OFFER_LIST_HEADER[i].length());
         }
 
         //Enable filter
         sheet.setAutoFilter(new CellRangeAddress(0, 0, 0, OFFER_LIST_HEADER.length - 1));
 
-        //5: return new input stream and close
         try {
             workbook.write(outputStream);
             return new ByteArrayInputStream(outputStream.toByteArray());
@@ -156,12 +153,86 @@ public class ExcelUtil {
         return null;
     }
 
+    //TODO: Update this + create example template
+    public static ByteArrayInputStream exportCandidateList(List<Candidate> candidateList) throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Sheet1");
+        CreationHelper createHelper = workbook.getCreationHelper();
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+
+        try {
+            workbook.write(outputStream);
+            return new ByteArrayInputStream(outputStream.toByteArray());
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            workbook.close();
+            outputStream.close();
+        }
+
+        return null;
+    }
+
+    //Handle resizing columns instead of using autoSizeColumn. While autoSizeColumn is convenient, it's also slow
+    //and the result is not really satisfactory as it does not fit the content well.
+    private static void autoSizeColumn(Sheet sheet, int columnIndex, int headerLength) {
+        int maxNumCharactersInColumns = headerLength + 5; //+5 to account for filter
+
+        for (int i = sheet.getFirstRowNum(); i <= sheet.getLastRowNum(); i++) {
+            Row row = sheet.getRow(i);
+            if (row != null) {
+                Cell cell = row.getCell(columnIndex);
+                if (cell != null) {
+                    int length = cell.toString().length();
+
+                    if (length > maxNumCharactersInColumns) {
+                        maxNumCharactersInColumns = length;
+                    }
+                }
+            }
+        }
+
+        //The formula is from how Excel compute the actual number of visible character (Section 3.3.1.12 of the OOXML spec):
+        //width = Truncate([{Number of Visible Characters} * {Maximum Digit Width} + {5 pixel padding}]/{Maximum Digit Width}*256)/256
+        int width256 = (int) Math.floor((maxNumCharactersInColumns * Units.DEFAULT_CHARACTER_WIDTH + 5)
+                / Units.DEFAULT_CHARACTER_WIDTH * 256);
+
+        //Min of calculated width and maximum allowed width
+        sheet.setColumnWidth(columnIndex, Math.min(width256, 255 * 256)); //Maximum column width in Excel is 255 characters
+    }
+
     //input sẽ là đường dẫn hoặc là stream
-    public void importJobList() {
+    public static List<Job> importJobList(InputStream inputStream) throws IOException, InvalidExcelFileHeaderException {
+        List<Job> jobList = new ArrayList<>();
+
+        //1: create workbook from inputStream
+        Workbook workbook = new XSSFWorkbook(inputStream);
+        Sheet sheet = workbook.getSheetAt(0);
+
+        //2: read and confirm whether first row matches template
+        if (sheet.getRow(0).getLastCellNum() == JOB_LIST_HEADER.length) {
+            for (int i = 0; i < sheet.getRow(0).getLastCellNum(); i++) {
+                if (!sheet.getRow(0).getCell(i).getStringCellValue().equals(JOB_LIST_HEADER[i])) {
+                    throw new InvalidExcelFileHeaderException(JOB_LIST_HEADER);
+                }
+            }
+        }
+
+        for (int i = 1; i < sheet.getLastRowNum(); i++) {
+            Row row = sheet.getRow(i);
+
+            //Verify all cell in row have required information
+
+        }
+
+
         //Hướng đi:
         //1: Kiểm tra xem hàng đầu tiên có đúng với format ko, sai return
         //2: đi từ hàng tiếp theo đến hàng cuối có dữ liệu
         //2.5: các hàng ko có đầy đủ dữ liệu -> skip
         //3: thêm vào db
+
+        return jobList;
     }
 }

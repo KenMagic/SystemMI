@@ -18,8 +18,8 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
 
     @Override
-    public User findByEmail(String email) {
-        return null;
+    public Long getIdByEmailExsist(String email) {
+        return userRepository.getIdByEmailExsist(email);
     }
 
     private final PasswordEncoder passwordEncoder;
@@ -38,7 +38,6 @@ public class UserServiceImpl implements UserService {
     public void registerUser(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
-
     }
 
     @Override
@@ -47,11 +46,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Long getIdByPhone(String phone) {
+        return userRepository.getIdByPhone(phone);
+    }
+
+    @Override
     public User findById(long id) {
         return userRepository.findById(id).orElse(null);
     }
-
-
 
     @Override
     public boolean existsByEmail(String email) {
@@ -81,5 +83,20 @@ public class UserServiceImpl implements UserService {
     @Override
     public int updatePasswordById(String password, Long id) {
         return userRepository.updatePasswordById(passwordEncoder.encode(password), id);
+    }
+
+    @Override
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+
+    @Override
+    public String getUsernameByEmail(String email){
+        return userRepository.getUsernameByEmail(email);
     }
 }

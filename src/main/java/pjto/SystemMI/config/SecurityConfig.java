@@ -30,8 +30,11 @@ public class SecurityConfig {
                         .requestMatchers("/forgot-password").permitAll()
                         .requestMatchers("/reset-password").permitAll()
                         .requestMatchers("/user/**").hasRole("RECRUITER")
-                        .requestMatchers("/candidate/**").permitAll()
-                        .requestMatchers("/download").permitAll()
+                        .requestMatchers("/candidate/**").authenticated()
+                        .requestMatchers("download-offer").permitAll()
+                        .requestMatchers("/export-offer").permitAll()
+                        .requestMatchers("/upload").authenticated()
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(login -> login
@@ -41,7 +44,8 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login") // Chuyển về trang login sau khi logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login")
                         .invalidateHttpSession(true) // Xóa session trên server
                         .deleteCookies("JSESSIONID") // Xóa cookie trên trình duyệt
                         .permitAll()

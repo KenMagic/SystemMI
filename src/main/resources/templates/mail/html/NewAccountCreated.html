@@ -7,28 +7,26 @@
 
 <body>
 <div>
-    <p>Dear new user,</p>
+    <p>Dear <span th:text="${fullname}"></span>,</p>
 
-    <p>Your account has been successfully created. To log in, please use following credential:</p>
+    <p>Your account on IMS has just been created on <span
+            th:text="${#temporals.format(currentDate, 'dd/MMM/yyyy HH:mm')}"></span> (UTC+7). To log in, please use the
+        following credential:</p>
     <ul>
         <li>Username: <span style="font-weight: bold" th:text="${username}"></span></li>
         <li>Password: <span style="font-weight: bold" th:text="${password}"></span></li>
     </ul>
 
-    <p>For security reasons, we recommend changing your password upon first login.</p>
+    <p>
+        For security reasons, we recommend changing your password upon first login.
+        Please note that you can also use your email to login.
+    </p>
 
     <p>If you have any questions or need assistance, feel free to reach out to our support team.</p>
 
-    <!--
-    <p>
-        If anything is incorrect, please reach out to the recruiter <span style="font-weight: bold" th:text="${}"></span>.
-        We apologize for any inconvenience.
-    </p>
-    -->
-
     <p>
         <span style="font-style: italic">Best Regards,</span>
-        <br>IMS Team
+        <br><strong>IMS Team</strong>
     </p>
 </div>
 </body>

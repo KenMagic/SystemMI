@@ -1,203 +1,59 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Job List</title>
-    <link rel="stylesheet" href="styles.css">
-    <!-- FontAwesome CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            display: flex;
-        }
-
-        .container {
-            display: flex;
-            width: 100%;
-        }
-
-        .sidebar {
-            width: 250px;
-            background: #eef0e5;
-            padding: 20px;
-            height: 100vh;
-        }
-
-        .sidebar h2 {
-            text-align: center;
-        }
-
-        .sidebar ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        .sidebar ul li {
-            padding: 15px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-        }
-
-        .sidebar ul li.active {
-            background: #d3d8c7;
-            border-radius: 5px;
-        }
-
-        .sidebar ul li i {
-            margin-right: 10px;
-        }
-
-        .content {
-            flex: 1;
-            padding: 20px;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .filters {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .filters input, .filters select, .filters button {
-            padding: 8px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }
-
-        table, th, td {
-            border: 1px solid #ddd;
-        }
-
-        th, td {
-            padding: 10px;
-            text-align: left;
-        }
-
-        th {
-            background: #f4f4f4;
-        }
-
-        .user-info {
-            font-size: 14px;
-        }
-
-        .user-info a {
-            text-decoration: none;
-            color: #007bff;
-        }
-
-        td i {
-            margin-right: 5px;
-            cursor: pointer;
-        }
-        .skill-badge {
-            display: inline-block;
-            background-color: #f0f0f0; /* Light gray background */
-            color: #333; /* Dark text */
-            padding: 5px 10px;
-            border-radius: 5px;
-            margin: 3px;
-            border: 1px solid #ccc; /* Light border */
-            font-size: 14px;
-        }
-        .job-details {
-            background: #eef2f7;
-            padding: 20px;
-            border-radius: 8px;
-            margin-top: 20px;
-        }
-
-        .details-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            font-size: 16px;
-        }
-
-        .details-grid strong {
-            display: block;
-            font-weight: bold;
-            color: #333;
-        }
-
-        .details-grid span {
-            color: #555;
-        }
-    </style>
-</head>
-
-<body>
-<div class="container">
-    <aside class="sidebar">
-        <h2>DEV IMS</h2>
-        <ul>
-            <li><i class="fas fa-home"></i> Home</li>
-            <li><i class="fas fa-users"></i> Candidate</li>
-            <li class="active"><i class="fas fa-briefcase"></i> Job</li>
-            <li><i class="fas fa-comments"></i> Interview</li>
-            <li><i class="fas fa-file-alt"></i> Offer</li>
-            <li><i class="fas fa-user"></i> User</li>
-        </ul>
-    </aside>
-    <main class="content">
-        <header>
-            <span>Job List</span>
-            <div class="user-info">
-                <span th:text="${session.username}"></span> |
-                <span th:text="${session.roles}"></span> |
-                <a th:href="@{/logout}">Logout</a>
+<div th:fragment="content">
+    <div class="container mt-4">
+        <div style="font-style: italic;font-size: 12px;text-align: right">
+            Created on <label th:text="${job.createdDate}"></label>, last edited on <label th:text="${job.lastUpdatedDate}"></label>
+        </div>
+        <div class="mb-4 p-3 border rounded">
+            <h5 class="border-bottom pb-2">I. Job Information</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Job Title</strong></label>
+                    <input type="text" class="form-control" th:value="${job.title} ?: 'N/A'" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Description</strong></label>
+                    <textarea class="form-control" th:text="${job.description}" readonly></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Start Date</strong></label>
+                    <input type="date" class="form-control" th:value="${job.startDate}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>End Date</strong></label>
+                    <input type="date" class="form-control" th:value="${job.endDate}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Salary Range</strong></label>
+                    <input type="text" class="form-control" th:value="${job.salaryRange}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Working Address</strong></label>
+                    <input type="text" class="form-control" th:value="${job.workingAddress}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Benefits</strong></label>
+                    <input type="text" class="form-control" th:value="${job.benefits}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Level</strong></label>
+                    <input type="text" class="form-control" th:value="${job.level}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Skills</strong></label>
+                    <div class="border p-2 rounded bg-light">
+                        <span th:each="jobSkill : ${skills}" class="badge bg-info me-1" th:text="${jobSkill.skill.name}"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Status</strong></label>
+                    <input type="text" class="form-control" value="Draft" readonly>
+                </div>
             </div>
-        </header>
-
-        <div class="table-container">
-            <section class="job-details">
-                <div class="details-grid">
-                    <div><strong>Job title</strong> <span th:text="${job.title} ?: 'N/A'"></span></div>
-                    <div><strong>Start Date</strong> <span th:text="${job.startDate}"></span></div>
-                    <div><strong>Salary Range</strong> <span th:text="${job.salaryRange}"></span></div>
-                    <div><strong>Working address</strong> <span th:text="${job.workingAddress}"></span></div>
-                    <div><strong>Status</strong> <span>Draft</span></div>
-                    <div><strong>Skills</strong>
-                    </div>
-                    <div><strong>End Date</strong> <span th:text="${job.endDate}"></span></div>
-                    <div>
-                        <strong>Benefits</strong>
-                        <span th:each="benefit : ${#strings.arraySplit(job.benefits, ',')}"
-                              class="tag" th:text="${benefit}"></span>
-                    </div>
-                </div>
-                <div><strong>Level</strong>
-                    <span th:text="${job.level}"></span>
-                </div>
-                <div><strong>Description</strong> <span th:text="${job.description}"></span></div>
-                <br>
-                <a th:href="@{/job/job-edit/{id}(id=${job.id})}">
-                    <button type="button">Edit</button>
-                </a>
-                <a href="/job/view-jobs">
-                    <button type="button">Cancel</button>
-                </a>
-            </section>
         </div>
 
-    </main>
+        <div class="d-flex justify-content-between">
+            <a th:href="@{/job/job-edit/{id}(id=${job.id})}" class="btn btn-primary">Edit</a>
+            <a href="/job/view-jobs" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
 </div>
-</body>
-</html>

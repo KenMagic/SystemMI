@@ -2,46 +2,48 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/>
-    <title> *** NEED TITLE *** </title>
+    <title>Interview Schedule Reminder From IMS</title>
 </head>
 
 <!-- TODO: Complete this (UC22, EM01)  -->
 <body>
 <div>
     <p>
-        This email is from the IMS system,
+        Dear <span th:text="${recipientFullname}"></span>,
     </p>
 
     <p>
-        You have an interview scheduled <strong>Today</strong> from HH:MM a.m./p.m. to HH:MM a.m./p.m with:
+        You have an interview scheduled <strong>TODAY</strong> as follows:
     <p>
 
     <ul>
         <li>
-            <strong>Candidate</strong>: ***NAME HERE***
+            <Strong>Interview time</Strong>: From <span
+                th:text="${#temporals.format(interviewSchedule.getStartTime(), 'HH:mm')}"></span> to
+            <span th:text="${#temporals.format(interviewSchedule.getEndTime(), 'HH:mm')}"></span>
         </li>
         <li>
-            <strong>Position</strong>: CANDIDATE POSITION
+            <strong>Candidate</strong>: <span th:text="${interviewSchedule.getCandidate().getFullName()}"></span>
         </li>
         <li>
-            <strong>CV</strong>: Attached to this no-reply email
+            <strong>Position</strong>: <span th:text="${interviewSchedule.getJob()}"></span>
         </li>
+        <li>
+            <strong>Meeting ID</strong>: <span th:text="${interviewSchedule.getMeetingID()}"></span>
+        </li>
+        <li><strong>Interview detail</strong>: <a style="text-decoration: underline"
+                                                  th:href="@{__${interviewDetailUrl}__}">here</a></li>
     </ul>
 
-    <p>
-        If there is any issue, please contact the recruiter at
-        Recruiter account@... or visit our website:
-        Interview URL details schedule>
-    </p>
+    <p>The candidate's CV is attached to this email.</p>
+
+    <p>If you have any questions or need assistance, feel free to reach out to our support team.</p>
+
+    <p>Thank you for your time, and we wish you a productive interview.</p>
 
     <p>
-        Please join the interview using the following Meeting ID:
-        Meeting ID
-    </p>
-
-    <p>
-        Thanks & Regards,
-        <br>IMS Team
+        <span style="font-style: italic">Best Regards,</span>
+        <br><strong>IMS Team</strong>
     </p>
 </div>
 </body>

@@ -22,9 +22,6 @@ public class UniqueEmailValidator implements ConstraintValidator<UniqueEmail, St
 
     @Override
     public boolean isValid(String email, ConstraintValidatorContext context) {
-        if (email == null || email.isBlank()) {
-            return false; // Null or blank emails are invalid
-        }
-        return !candidateRepository.existsByEmail(email); // Check if email already exists
+        return candidateRepository.findByEmail(email) == null;
     }
 }
