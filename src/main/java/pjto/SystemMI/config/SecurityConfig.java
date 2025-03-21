@@ -25,7 +25,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/static/**", "/images/**").permitAll()
+                        .requestMatchers("/images/**", "/css/**", "/js/**","/chart").permitAll() // Cho phép truy cập tài nguyên tĩnh
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/user/**").hasRole("USER")
                         .requestMatchers("/forgot-password").permitAll()
