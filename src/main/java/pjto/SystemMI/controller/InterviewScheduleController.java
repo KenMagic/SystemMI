@@ -35,7 +35,9 @@ public class InterviewScheduleController {
 
         model.addAttribute("schedules", schedules);
         model.addAttribute("keyword", keyword);
-        return "interview_list";
+        model.addAttribute("content","interview_list");
+        model.addAttribute("tittle", "Interview Schedule");
+        return "home-layout";
     }
 
     @GetMapping("/new")
@@ -47,11 +49,13 @@ public class InterviewScheduleController {
         List<Candidate> candidates = candidateService.getCandidates();
         model.addAttribute("schedule", schedule);
         model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
-        return "interview_form";
+        model.addAttribute("content","interview_form");
+        model.addAttribute("tittle", "Interview Schedule");
+        return "home-layout";
     }
 
     @PostMapping("/save")
-    public String saveInterviewSchedule(@ModelAttribute InterviewSchedule schedule) {
+    public String saveInterviewSchedule(@ModelAttribute InterviewSchedule schedule, Model model) {
         schedule.setStatus("New"); // ✅ Đặt mặc định là "New"
         service.save(schedule);
         return "redirect:/interviews";
@@ -68,14 +72,18 @@ public class InterviewScheduleController {
         List<Candidate> candidates = candidateService.getCandidates();
         model.addAttribute("schedule", schedule);
         model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
-        return "interview_form";
+        model.addAttribute("content","interview_form");
+        model.addAttribute("tittle", "Interview Schedule");
+        return "home-layout";
     }
 
 
     @GetMapping("/view/{id}")
     public String viewSchedule(@PathVariable Long id, Model model) {
         model.addAttribute("schedule", service.getById(id));
-        return "interview_view";
+        model.addAttribute("content","interview_view");
+        model.addAttribute("tittle", "Interview Schedule");
+        return "home-layout";
     }
 
     @GetMapping("/delete/{id}")
@@ -113,8 +121,10 @@ public class InterviewScheduleController {
         if (schedule == null) {
             return "redirect:/interviews"; // Nếu không tìm thấy, quay lại danh sách
         }
-        model.addAttribute("schedule", schedule);
-        return "interview_submit"; // Chỉ chỉnh sửa Note & Result
+        model.addAttribute("schedule", schedule); // Đảm bảo schedule được truyền vào view
+        model.addAttribute("content","interview_submit");
+        model.addAttribute("tittle", "Interview Schedule");
+        return "home-layout";
     }
     @PostMapping("/submit")
     public String submitInterviewResult(@RequestParam Long id,
