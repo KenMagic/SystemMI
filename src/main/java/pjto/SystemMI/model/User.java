@@ -28,6 +28,7 @@ public class User {
     private Role role;
 
     private String fullName;
+    @Column( unique = true)
 
     private String email;
 
@@ -37,6 +38,7 @@ public class User {
     private Status status;
 
     private LocalDate dateOfBirth;
+    @Column( unique = true)
 
     private String phone;
 
@@ -55,5 +57,22 @@ public class User {
         this.password = password;
         this.created = LocalDateTime.now();
         this.status = Status.Activate;
+    }
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private UserImage userImage;
+
+    public User(String username, Role role, String fullName, String email, LocalDateTime created, Status status, LocalDate dateOfBirth, String phone, String address, String department, String gender, String note) {
+        this.username = username;
+        this.role = role;
+        this.fullName = fullName;
+        this.email = email;
+        this.created = created;
+        this.status = status;
+        this.dateOfBirth = dateOfBirth;
+        this.phone = phone;
+        this.address = address;
+        this.department = department;
+        this.gender = gender;
+        this.note = note;
     }
 }

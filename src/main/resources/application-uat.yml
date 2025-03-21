@@ -6,20 +6,21 @@ spring:
       max-request-size: 10MB
       max-file-size: 10MB
 
+  web:
+    resources:
+      static-locations: classpath:/static/
+
   datasource:
     url: jdbc:sqlserver://localhost:1433;databaseName=demoscr;encrypt=false;sendStringParametersAsUnicode=true
     username: sa
     password: 123
-
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
 
   jpa:
     show-sql: false
     open-in-view: true
-
     hibernate:
       ddl-auto: update
-
     properties:
       hibernate:
         format_sql: true
@@ -38,7 +39,6 @@ spring:
     port: 587
     username: phamnguyenquocanh833@gmail.com
     password: nhdz rdsd lwvx qdmk
-
     properties:
       mail:
         smtp:

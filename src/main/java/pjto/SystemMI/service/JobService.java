@@ -14,4 +14,5 @@ public interface JobService {
     void updateJobSkills(Long jobId, List<Long> selectedSkillIds);
     Job findJobById(Long id);
     int countTotalJobs();
+    void updateJobTime();
 }

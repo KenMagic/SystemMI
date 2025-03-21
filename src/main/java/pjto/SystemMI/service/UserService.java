@@ -10,25 +10,33 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UserService {
-    public void save(User user);
+    void save(User user);
 
-    public void registerUser(User user);
+    void registerUser(User user);
 
-    public List<User> findAll();
+    List<User> findAll();
 
-    public User findById(long id);
+    User findById(long id);
 
-    public User findByEmail(String email);
+    public Long getIdByPhone(String phone);
 
-    public boolean existsByEmail(String email);
+    Long getIdByEmailExsist(String email);
 
-    public Status getStatusById(long id);
+    Optional<User> findByEmail(String email);
 
-    public long getIdByEmail(String email);
+    boolean existsByEmail(String email);
 
-    public Page<User> findUsers(String search, Role role, Pageable pageable);
+    Status getStatusById(long id);
 
-    public Optional<User> findByIdop(long id);
+    long getIdByEmail(String email);
 
-    public int updatePasswordById(String password, Long id);
+    Page<User> findUsers(String search, Role role, Pageable pageable);
+
+    Optional<User> findByIdop(long id);
+
+    int updatePasswordById(String password, Long id);
+
+    Optional<User> findByUsername(String username);
+
+    String getUsernameByEmail(String email);
 }

@@ -23,13 +23,14 @@ public class ResetPasswordService {
 
     public void processPasswordResetRequest(String email) {
         String newTokenString = generateRandomToken();
+        String username = userService.getUsernameByEmail(email);
 
         resetTokenService.save(new ResetToken(newTokenString,
                 LocalDateTime.now().plusHours(24),
                 userService.getIdByEmail(email)));
 
-        try {
-            emailService.sendResetPasswordEmail(email, newTokenString);
+        try{
+            emailService.sendResetPasswordEmail(email, username, newTokenString);
         } catch (MessagingException e) {
             e.printStackTrace();
         }

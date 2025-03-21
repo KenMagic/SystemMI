@@ -1,9 +1,7 @@
 package pjto.SystemMI.controller;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +10,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.Job;
 import pjto.SystemMI.model.JobSkill;
 import pjto.SystemMI.model.Skill;
@@ -32,6 +29,7 @@ import java.util.List;
 @Controller
 @RequestMapping("/job")
 public class JobController {
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     List<String> status;
     @Autowired
     private JobService jobService;
@@ -61,6 +59,7 @@ public class JobController {
             @RequestParam(name = "size", defaultValue = "10") int size,
             Model model) {
         jobService.updateStatus();
+        jobService.updateJobTime();
         // Fetch filtered and paginated jobs
         List<Job> jobs = jobService.listAllJobsWithSkills(search, statusFilter, page, size);
 
@@ -84,6 +83,7 @@ public class JobController {
     public String viewJobDetail(@PathVariable("id") Long id, Model model) {
         Job job = jobService.viewJob(id).orElseThrow(() -> new RuntimeException("Job not found"));
         model.addAttribute("job", job);
+        model.addAttribute("skills", jobSkillRepository.findByJobId(id));
         model.addAttribute("tittle", "Job Detail");
         model.addAttribute("content", "job_detail");
         return "home-layout";
@@ -103,10 +103,19 @@ public class JobController {
     @Autowired
     private SkillRepository skillRepository;
     @PostMapping("/add-job")
-    public String addJob(@ModelAttribute("job") Job job, @RequestParam("skillIds") List<Long> skillIds) {
+    public String addJob(@ModelAttribute("job") Job job,
+                         @RequestParam("skillIds") List<Long> skillIds,
+                         @RequestParam("salaryRangeFrom") Long salaryRangeFrom,
+                         @RequestParam(name = "salaryRangeTo" , required=false) Long salaryRangeTo ) {
         List<Skill> selectedSkills = skillRepository.findAllById(skillIds);
         job.setSkills(selectedSkills);
-        job.setPostedBy(1);
+        job.setPostedBy(1L);
+        String salaryRange = salaryRangeTo != null
+                ? salaryRangeFrom + " VND - " + salaryRangeTo + " VND"
+                : salaryRangeFrom + " VND";
+        job.setSalaryRange(salaryRange);
+        job.setCreatedDate(LocalDate.now());
+        job.setLastUpdatedDate(LocalDate.now());
         jobService.addJob(job);
         return "redirect:/job/view-jobs";
     }
@@ -116,18 +125,25 @@ public class JobController {
     public String showEditJobForm(@PathVariable("id") Long id, Model model) {
         Job job = jobService.viewJob(id).orElseThrow(() -> new RuntimeException("Job not found"));
 
+        //Load Skills
         List<JobSkill> jobSkills = jobSkillRepository.findByJobId(job.getId());
-
-        // Extract skill IDs from jobSkills
         List<Long> skillIdsOfJob = jobSkills.stream()
-                .map(jobSkill -> jobSkill.getSkill().getId()) // Assuming JobSkill has getSkill()
+                .map(jobSkill -> jobSkill.getSkill().getId())
                 .toList();
         System.out.println("Job ID: " + job.getId());
         System.out.println("Skills of Job: " + skillIdsOfJob);
 
+        //Load Salary
+        String salary = job.getSalaryRange();
+        salary = salary.substring(0, salary.lastIndexOf("VND")-1);
+        String[] salaryParts = salary.split(" VND - ");
+
+        //Load Attribute
         model.addAttribute("job", job);
         model.addAttribute("tittle", "Edit Job");
         model.addAttribute("content", "job_edit");
+        model.addAttribute("salaryFrom", salaryParts[0]);
+        model.addAttribute("salaryTo", salaryParts[1]);
         model.addAttribute("skillIdsOfJob", skillIdsOfJob); // List of skill IDs
         model.addAttribute("skills", skillRepository.findAll()); // All skills
 
@@ -137,12 +153,18 @@ public class JobController {
     @PostMapping("/update")
     public String updateJob(
             @ModelAttribute("job") Job job,
-            @RequestParam(value = "selectedSkills", required = false) List<Long> selectedSkillIds) {
+            @RequestParam(value = "selectedSkills", required = false) List<Long> selectedSkillIds,
+            @RequestParam("salaryFrom") Long salaryRangeFrom,
+            @RequestParam(name = "salaryTo" , required=false) Long salaryRangeTo) {
 
         if (job.getId() == null) {
             throw new RuntimeException("Job ID is required for updating!");
         }
-        job.setPostedBy(1);
+        String salaryRange = salaryRangeTo != null
+                ? salaryRangeFrom + " VND - " + salaryRangeTo + " VND"
+                : salaryRangeFrom + " VND";
+        job.setSalaryRange(salaryRange);
+        job.setLastUpdatedDate(LocalDate.now());
         jobService.editJob(job.getId(), job);
         // Update job skills
         jobService.updateJobSkills(job.getId(), selectedSkillIds);

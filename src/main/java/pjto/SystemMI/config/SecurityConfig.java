@@ -25,13 +25,17 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/static/**", "/images/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/user/**").hasRole("USER")
                         .requestMatchers("/forgot-password").permitAll()
                         .requestMatchers("/reset-password").permitAll()
                         .requestMatchers("/user/**").hasRole("RECRUITER")
                         .requestMatchers("/candidate/**").authenticated()
-                        .requestMatchers("/download").permitAll()
+                        .requestMatchers("download-offer").permitAll()
+                        .requestMatchers("/export-offer").permitAll()
+                        .requestMatchers("/upload").authenticated()
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(login -> login
@@ -41,9 +45,10 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login") // Chuyển về trang login sau khi logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login")
                         .invalidateHttpSession(true) // Xóa session trên server
-                        .deleteCookies("JSESSIONID") // Xóa cookie trên trình duyệt
+                        .deleteCookies("JSESSIONID")
                         .permitAll()
                 ).exceptionHandling(ex -> ex.accessDeniedHandler((request, response, accessDeniedException) -> {
                     System.out.println("🚨 Access Denied: " + accessDeniedException.getMessage());

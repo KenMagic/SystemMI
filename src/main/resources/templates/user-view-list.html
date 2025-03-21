@@ -1,22 +1,28 @@
 <div th:fragment="content">
-    <div id="list-user" class="container" style="margin-left: 0 ;padding-left: 0">
-        <div class="row mb-3 align-items-center">
-            <div class="col-md-7">
-                <input type="text" id="filter-list-user" class="form-control" placeholder="Search Username" onkeyup="loadUsers(0)">
-            </div>
-            <div class="col-md-3">
-                <select id="filter-list-role" class="form-select" >
+    <div id="list-user" class="container-fluid">
+        <div class="row mb-3 align-items-center d-flex w-100">
+            <!-- Ô tìm kiếm (chiếm 70%) -->
+            <div class="col-9 d-flex" style="gap: 10px;">
+                <input type="text" id="filter-list-user" class="form-control rounded px-3"
+                       placeholder="Search Username" onkeyup="loadUsers(0)"
+                       style="border: none; background: #efefef;">
+                <select id="filter-list-role" class="form-select rounded px-3"
+                        style="border: none; background: #efefef;">
                     <option value="">Role</option>
                     <option value="ADMIN">ADMIN</option>
                     <option value="RECRUITER">RECRUITER</option>
                     <option value="INTERVIEWER">INTERVIEWER</option>
                 </select>
-            </div>
-            <div class="col-md-2 d-flex gap-2">
-                <button class="btn btn-primary" onclick="searchUser(0)">
+                <button class="btn rounded" onclick="searchUser(0)"
+                        style="width: 40px; height: 40px; background: linear-gradient(45deg, #833ab4, #fd1d1d); color: white; border: none;">
                     <i class="bi bi-search"></i>
                 </button>
-                <button class="btn btn-success" onclick="addUser()">
+            </div>
+
+            <!-- Ô nút Add User (chiếm 30%) -->
+            <div class="col-3 text-end">
+                <button class="btn rounded" onclick="addUser()"
+                        style="width: 40px; height: 40px; background: linear-gradient(45deg, #fcb045, #ff416c); color: white; border: none;">
                     <i class="bi bi-person-plus"></i>
                 </button>
             </div>
@@ -24,9 +30,9 @@
 
         <span id="total-pages" th:text="${totalPages}" style="display: none;"></span>
 
-        <div id="user-table-form-out-side" class="table-responsive">
-            <table class="table table-striped table-bordered">
-                <thead class="table-dark">
+        <div id="user-table-form-out-side" class="table-responsive" style="border-radius: 10px; overflow-x: auto;">
+            <table class="table table-hover text-start w-100">
+                <thead style="background: #f1f1f1;">
                 <tr>
                     <th>Username</th>
                     <th>Email</th>
@@ -46,41 +52,45 @@
                     <td th:text="${user.role}"></td>
                     <td th:text="${user.status}"></td>
                     <td>
-                        <button class="btn btn-info btn-sm" onclick="viewUser(this)" th:attr="data-id=${user.id}">
+                        <button class="btn rounded" onclick="viewUser(this)" th:attr="data-id=${user.id}"
+                                style="min-width: 40px; background: #e0e0e0; border: none;">
                             <i class="bi bi-eye"></i>
                         </button>
-                        <button class="btn btn-warning btn-sm" onclick="editUser(this)" th:attr="data-id=${user.id}">
+                        <button class="btn rounded" onclick="editUser(this)" th:attr="data-id=${user.id}"
+                                style="min-width: 40px; background: #ffc107; border: none;">
                             <i class="bi bi-pencil-square"></i>
                         </button>
                     </td>
                 </tr>
                 </tbody>
             </table>
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                <span id="page-info">Page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span></span>
-                <div>
-                    <button class="btn btn-secondary" onclick="changePage(-1)">&lt;</button>
-                    <button class="btn btn-secondary" onclick="changePage(1)">&gt;</button>
+            <div class="d-flex justify-content-center align-items-center mt-3">
+                <span id="page-info">Page <span th:text="${currentPage + 1}"></span> of <span
+                        th:text="${totalPages}"></span></span>
+                <div class="ms-3">
+                    <button class="btn rounded" onclick="changePage(-1)"
+                            style="min-width: 40px; background: #e0e0e0; border: none;">&lt;
+                    </button>
+                    <button class="btn rounded" onclick="changePage(1)"
+                            style="min-width: 40px; background: #e0e0e0; border: none;">&gt;
+                    </button>
                 </div>
             </div>
-
         </div>
 
-        <div id="no-results" class="alert alert-warning text-center" style="display: none;">
+        <div id="no-results" class="alert alert-warning text-center mt-3" style="display: none;">
             No users found!
         </div>
-
     </div>
+
 
     <script>
 
         document.addEventListener("DOMContentLoaded", function () {
             let savedSearch = localStorage.getItem("searchQuery") || "";
             let savedRole = localStorage.getItem("searchRole") || "";
-
             document.getElementById("filter-list-user").value = savedSearch;
             document.getElementById("filter-list-role").value = savedRole;
-
             let totalPages = parseInt(document.getElementById("total-pages")?.textContent) || 0;
             let table = document.getElementById("user-table-form-out-side");
             let noResults = document.getElementById("no-results");
@@ -88,7 +98,7 @@
                 noResults = document.createElement("div");
                 noResults.id = "no-results";
                 noResults.textContent = "No users found.";
-                noResults.style.display = "none"; // Mặc định ẩn
+                noResults.style.display = "none";
                 noResults.style.textAlign = "center";
                 noResults.style.fontSize = "1.2rem";
                 noResults.style.fontWeight = "bold";
@@ -103,46 +113,42 @@
             }
         });
 
-
-
-
-
-
-        function searchUser(page){
-          let name = document.getElementById("filter-list-user").value.trim();
-          let role = document.getElementById("filter-list-role").value;
+        function searchUser(page) {
+            let name = document.getElementById("filter-list-user").value.trim();
+            let role = document.getElementById("filter-list-role").value;
             localStorage.setItem("searchQuery", name);
             localStorage.setItem("searchRole", role);
-          let param = new URLSearchParams({
-            page:page,
-            search:name,
-            role:role
-        });
-            window.location.href='/admin/view/list-users/search?'+param.toString();
-
-            }
-
-
-        function viewUser(button) {
-            const userId = button.getAttribute("data-id");
-            window.location.href = `/admin/view/user-detail/${userId}`;
+            let param = new URLSearchParams({
+                page: page,
+                search: name,
+                role: role
+            });
+            window.location.href = '/admin/view/list-users?' + param.toString();
         }
 
-        function editUser(button) {
-            const userId = button.getAttribute("data-id");
-            window.location.href = `/admin/edit/user/${userId}`;
-        }
-        function addUser() {
-            window.location.href = "/admin/create/user-account";
-        }
-         function changePage(offset) {
+        function changePage(offset) {
             let currentPage = parseInt(document.getElementById("page-info").querySelector("span").textContent) - 1;
             let newTotalPages = parseInt(document.getElementById("total-pages")?.textContent || "1");
-
             let newPage = currentPage + offset;
             if (newPage >= 0 && newPage < newTotalPages) {
                 searchUser(newPage);
             }
+        }
+    </script>
+
+
+    <!-- điều hướng -->
+    <script>
+        function viewUser(button) {
+            window.location.href = `/admin/view/user/${button.getAttribute("data-id")}`;
+        }
+
+        function editUser(button) {
+            window.location.href = `/admin/edit/user/${button.getAttribute("data-id")}`;
+        }
+
+        function addUser() {
+            window.location.href = "/admin/create/user-account";
         }
     </script>
 </div>

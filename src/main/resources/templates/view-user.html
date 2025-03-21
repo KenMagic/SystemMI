@@ -1,0 +1,175 @@
+<div th:fragment="content">
+    <div class="container mt-5">
+        <div class="row">
+            <!-- Back Button -->
+            <div class="col-12 mb-3">
+                <button class="btn btn-secondary" onclick="window.history.back()">Back</button>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Profile Card with Info and Image -->
+            <div class="col-12">
+                <div class="card p-4 d-flex flex-row">
+
+                    <!-- Right Section: Profile Image -->
+                    <div class="col-md-3 text-center d-flex flex-column  " style="margin: 50px;">
+                        <img id="previewImage" th:src="@{'http://localhost:9090/profile/image'}"
+                             alt="Profile" class=" mx-auto d-block" width="210px" height="250px"
+                             style="object-fit: cover; border: 3px solid #ddd;">
+                        <h3 class="username">Loading...</h3>
+                    </div>
+                    <!-- Left Section: Profile Info -->
+                    <div class="col-md-8">
+                        <h2>General Information</h2>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="fullName" name="fullName" readonly>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">Created Date</label>
+                                <input type="text" class="form-control" id="created" name="created" readonly>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Birthday</label>
+                                <input type="date" class="form-control" id="birthday" name="birthday" readonly>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">Age</label>
+                                <input type="text" class="form-control" id="age" name="age" readonly>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">Gender</label>
+                                <input type="text" class="form-control" id="gender" name="gender" readonly>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" readonly>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="phone" name="phone" readonly>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Address</label>
+                                <input type="text" class="form-control" id="address" name="address" readonly>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">Department</label>
+                                <input type="text" class="form-control" id="department" name="department" readonly>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Role</label>
+                                <input type="text" class="form-control" id="role" name="role" readonly>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">Note</label>
+                                <input type="text" class="form-control" id="note" name="note" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadUserImage() {
+            let userId = window.location.pathname.split("/").pop(); // Lấy ID từ URL
+            let img = document.getElementById("previewImage");
+            img.src = `/admin/api/get-image?id=${userId}`;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            let userId = window.location.pathname.split("/").pop();
+            fetch(`/admin/api/load-user?id=${userId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to load profile');
+                    }
+                    return response.json();
+                })
+                .then(user => {
+                    document.querySelector(".username").textContent = user.username;
+                    document.getElementById("fullName").value = user.fullName || 'N/A';
+                    document.getElementById("created").value = user.created || 'N/A';
+                    document.getElementById("birthday").value = user.dateOfBirth || 'N/A';
+                    document.getElementById("age").value = calculateAge(user.dateOfBirth);
+                    document.getElementById("email").value = user.email || 'N/A';
+                    document.getElementById("phone").value = user.phone || 'N/A';
+                    document.getElementById("address").value = user.address || 'N/A';
+                    document.getElementById("department").value = user.department || 'N/A';
+                    document.getElementById("role").value = user.role || 'N/A';
+                    document.getElementById("note").value = user.note || 'N/A';
+                    document.getElementById("gender").value = user.gender || 'Other';
+                    loadUserImage();
+                })
+                .catch(error => console.error("Error loading profile:", error));
+        });
+
+        function calculateAge(birthday) {
+            if (!birthday) return '';
+            const birthDate = new Date(birthday);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            return age;
+        }
+    </script>
+
+    <style>
+        .container {
+            padding: 0;
+            height: 100vh;
+        }
+
+        .card {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            border-radius: 10px;
+        }
+
+        .card img {
+            object-fit: cover;
+        }
+
+        .col-md-8, .col-md-4 {
+            margin: 10px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .flex-column {
+            flex-direction: column;
+        }
+
+        .justify-content-center {
+            justify-content: center;
+        }
+
+        .align-items-center {
+            align-items: center;
+        }
+    </style>
+</div>
