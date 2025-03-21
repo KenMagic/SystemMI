@@ -25,6 +25,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/images/**", "/css/**", "/js/**","/chart").permitAll() // Cho phép truy cập tài nguyên tĩnh
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/user/**").hasRole("USER")
                         .requestMatchers("/forgot-password").permitAll()
@@ -47,7 +48,7 @@ public class SecurityConfig {
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login")
                         .invalidateHttpSession(true) // Xóa session trên server
-                        .deleteCookies("JSESSIONID") // Xóa cookie trên trình duyệt
+                        .deleteCookies("JSESSIONID")
                         .permitAll()
                 ).exceptionHandling(ex -> ex.accessDeniedHandler((request, response, accessDeniedException) -> {
                     System.out.println("🚨 Access Denied: " + accessDeniedException.getMessage());
