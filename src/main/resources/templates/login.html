@@ -15,33 +15,33 @@
             box-sizing: border-box;
         }
 
-            body {
-                background-image: url("/image/fville-hanoi.jpg");
-                background-size: cover; /* Tự động điều chỉnh kích thước hình ảnh sao cho phủ đầy màn hình */
-                background-position: center; /* Căn giữa hình ảnh */
-                background-repeat: no-repeat; /* Không lặp lại hình ảnh */
-                margin: 0;
-                height: 100vh; /* Đảm bảo body chiếm toàn bộ chiều cao màn hình */
+        body {
+            background-image: url("/images/fville-hanoi.jpg");
+            background-size: cover; /* Tự động điều chỉnh kích thước hình ảnh sao cho phủ đầy màn hình */
+            background-position: center; /* Căn giữa hình ảnh */
+            background-repeat: no-repeat; /* Không lặp lại hình ảnh */
+            margin: 0;
+            height: 100vh; /* Đảm bảo body chiếm toàn bộ chiều cao màn hình */
 
 
         }
 
 
-
         form {
             height: 520px;
-            width: 400px;
+            width: 450px;
             background-color: rgba(255, 255, 255, 0.13);
             position: absolute;
-            transform: translate(-50%, -50%);
             top: 50%;
-            left: 50%;
+            right: 10%; /* Đẩy form sang bên phải */
+            transform: translateY(-50%); /* Chỉ dịch theo chiều dọc */
             border-radius: 10px;
             backdrop-filter: blur(10px);
             border: 2px solid rgba(255, 255, 255, 0.1);
             box-shadow: 0 0 40px rgba(8, 7, 16, 0.6);
             padding: 50px 35px;
         }
+
 
         form * {
             font-family: 'Poppins', sans-serif;
@@ -55,7 +55,7 @@
             font-size: 32px;
             font-weight: 500;
             line-height: 42px;
-            text-align: center;
+            margin-right: auto;
         }
 
         label {
@@ -67,11 +67,11 @@
 
         input {
             display: block;
-            height: 50px;
+            height: 40px;
             width: 100%;
             background-color: rgba(255, 255, 255, 0.07);
             border-radius: 3px;
-            padding: 0 10px;
+            padding: 20px;
             margin-top: 8px;
             font-size: 14px;
             font-weight: 300;
@@ -86,14 +86,15 @@
             width: 100%;
             background-color: #ffffff;
             color: #080710;
-            padding: 15px 0;
+            padding: 15px;
             font-size: 18px;
-            font-weight: 600;
+            font-weight: 450;
             border-radius: 5px;
             cursor: pointer;
         }
 
         .social {
+  justify-content: center;
             margin-top: 30px;
             display: flex;
         }
@@ -114,10 +115,12 @@
 
         .social .fb {
             margin-left: 25px;
+            align-content: center;
         }
 
         .social i {
             margin-right: 4px;
+            align-content: center;
         }
 
     </style>
@@ -125,8 +128,6 @@
 <body>
 
 <div>
-
-
 
 
     <div class="background">
@@ -138,7 +139,7 @@
         <h3>IMS Recruitment</h3>
 
         <label for="username">Username</label>
-        <input type="text" placeholder="Email or Phone" id="username"  name="username" required>
+        <input type="text" placeholder="Email or Phone" id="username" name="username" required>
 
         <label for="password">Password</label>
         <input type="password" placeholder="Password" id="password" name="password" required>
