@@ -2,14 +2,13 @@
     <style>
         .analyst-ui-page {
             display: grid;
-            grid-template-columns: 1200px 250px;
+            grid-template-columns: 4fr 1fr; /* Phần chính chiếm 4 phần, phần chi tiết chiếm 1 phần */
             grid-template-areas: "present-general detail-each";
-            height: 1250px;
-            gap: 20px;
-            padding: 20px;
+            gap: 5px;
             background-color: #fafafa;
             color: #333;
         }
+
 
         /* Bố cục chính của phần tổng quan */
         .present-general {
@@ -26,6 +25,8 @@
             padding: 20px;
             border-radius: 10px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            height: 1250px;
+            overflow-x: auto ;
         }
 
         /* Phần tổng quan chung */
@@ -58,9 +59,13 @@
         /* Phần chi tiết bên phải */
         .detail-each {
             grid-area: detail-each;
+            position: sticky;
+            top: 60px; /* Điều chỉnh lại vị trí cố định */
+            max-height: calc(100vh - 70px); /* Để phần này không vượt quá chiều cao màn hình */
+            overflow-y: auto; /* Cho phép cuộn riêng phần này nếu nội dung quá dài */
             background-color: white;
             padding: 20px;
-            border-radius: 10px;
+            border: 10px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
     </style>

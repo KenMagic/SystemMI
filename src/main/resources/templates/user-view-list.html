@@ -85,12 +85,13 @@
 
 
     <script>
-
+        let urlParams = new URLSearchParams(window.location.search);
+        let searchQuery = urlParams.get("search") || "";
+        let searchRole = urlParams.get("role") || "";
         document.addEventListener("DOMContentLoaded", function () {
-            let savedSearch = localStorage.getItem("searchQuery") || "";
-            let savedRole = localStorage.getItem("searchRole") || "";
-            document.getElementById("filter-list-user").value = savedSearch;
-            document.getElementById("filter-list-role").value = savedRole;
+
+            document.getElementById("filter-list-user").value = searchQuery;
+            document.getElementById("filter-list-role").value = searchRole;
             let totalPages = parseInt(document.getElementById("total-pages")?.textContent) || 0;
             let table = document.getElementById("user-table-form-out-side");
             let noResults = document.getElementById("no-results");
@@ -116,8 +117,6 @@
         function searchUser(page) {
             let name = document.getElementById("filter-list-user").value.trim();
             let role = document.getElementById("filter-list-role").value;
-            localStorage.setItem("searchQuery", name);
-            localStorage.setItem("searchRole", role);
             let param = new URLSearchParams({
                 page: page,
                 search: name,
@@ -131,7 +130,13 @@
             let newTotalPages = parseInt(document.getElementById("total-pages")?.textContent || "1");
             let newPage = currentPage + offset;
             if (newPage >= 0 && newPage < newTotalPages) {
-                searchUser(newPage);
+
+                let param = new URLSearchParams({
+                    page: newPage,
+                    search: searchQuery,
+                    role: searchRole
+                });
+                window.location.href = '/admin/view/list-users?' + param.toString();
             }
         }
     </script>
