@@ -1,9 +1,12 @@
 <div th:fragment="content">
     <div class="container mt-4">
-        <div class="d-flex justify-content-between align-items-center">
-            <h2>Update Job</h2>
-            <a href="/job/view-jobs" class="btn btn-outline-secondary">← Job List</a>
-        </div>
+        <div style="font-style: italic;font-size: 12px;text-align: right">
+            Created
+            <label th:if="${isCreatedToday}" th:text="'today'"></label>
+            <label th:unless="${isCreatedToday}" th:text="|on ${job.createdDate}|"></label>,
+            last edited by <label th:text="${postedBy.username}"></label>
+            <label th:if="${isUpdatedToday}" th:text="'today'"></label>
+            <label th:unless="${isUpdatedToday}" th:text="|on ${job.lastUpdatedDate}|"></label>        </div>
 
         <!-- Error Message Box -->
         <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -11,7 +14,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
 
-        <form th:action="@{/job/update}" th:object="${job}" method="post" class="mt-4 needs-validation" novalidate>
+        <form th:action="@{/job/update}" th:object="${job}" method="post" class="mt-4 needs-validation" id="jobForm" novalidate>
             <input type="hidden" th:field="*{id}"/>
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 
@@ -28,7 +31,8 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label"><strong>Start Date</strong></label>
-                        <input type="date" th:field="*{startDate}" class="form-control" required>
+                        <input type="date" id="startDate" th:field="*{startDate}"
+                               class="form-control" required th:attr="data-original-start=${startDate}">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label"><strong>End Date</strong></label>
@@ -112,5 +116,31 @@
                 }, false)
             })
         })();
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let startDateInput = document.getElementById("startDate");
+            let originalStartDate = startDateInput.getAttribute("data-original-start");
+
+            startDateInput.addEventListener("change", function() {
+                if (startDateInput.value !== originalStartDate) {
+                    let today = new Date().toISOString().split("T")[0];
+                    startDateInput.setAttribute("min", today);
+                    console.log("Start date changed! Min date set to today.");
+                }
+            });
+        });
+    </script>
+
+    <script>
+        document.getElementById("jobForm").addEventListener("submit", function (event) {
+            let startDate = document.getElementById("startDate").value;
+            let endDate = document.getElementById("endDate").value;
+
+            if (startDate && endDate && startDate > endDate) {
+                alert("Start Date cannot be after End Date.");
+                event.preventDefault();
+            }
+        });
     </script>
 </div>
