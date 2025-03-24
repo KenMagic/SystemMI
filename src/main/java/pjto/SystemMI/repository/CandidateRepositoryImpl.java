@@ -3,6 +3,7 @@ package pjto.SystemMI.repository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import pjto.SystemMI.model.Candidate;
@@ -30,9 +31,9 @@ public class CandidateRepositoryImpl implements CandidateRepository {
     }
 
     @Override
-    public List<Candidate> getCandidates(int pageNumber, int pageSize, String search, String statusFilter) {
+    public List<Candidate> getCandidates(int pageNumber, int pageSize, String search, String statusFilter, UserDetails user) {
         // Base Query
-        StringBuilder queryString = new StringBuilder("SELECT c FROM Candidate c WHERE 1=1");
+        StringBuilder queryString = new StringBuilder("SELECT DISTINCT c FROM Candidate c LEFT JOIN InterviewSchedule i ON c.candidatesID = i.candidate.id WHERE 1=1");
 
         // Add search filter
         if (search != null && !search.isEmpty()) {
@@ -43,7 +44,14 @@ public class CandidateRepositoryImpl implements CandidateRepository {
         if (statusFilter != null && !statusFilter.isEmpty()) {
             queryString.append(" AND c.status = :status");
         }
+
+        // If user is an INTERVIEWER, filter by assigned candidates from InterviewSchedule
+        if (user.getAuthorities().stream().anyMatch(role -> role.getAuthority().equalsIgnoreCase("ROLE_INTERVIEWER"))) {
+            queryString.append(" AND i.interviewer = :currentUser");
+        }
+
         queryString.append(" ORDER BY c.timeCreated DESC");
+
         // Create Query
         TypedQuery<Candidate> query = em.createQuery(queryString.toString(), Candidate.class);
 
@@ -54,6 +62,9 @@ public class CandidateRepositoryImpl implements CandidateRepository {
         if (statusFilter != null && !statusFilter.isEmpty()) {
             query.setParameter("status", statusFilter);
         }
+        if (user.getAuthorities().stream().anyMatch(role -> role.getAuthority().equalsIgnoreCase("ROLE_INTERVIEWER"))) {
+            query.setParameter("currentUser", user.getUsername());
+        }
 
         // Apply Pagination
         query.setFirstResult((pageNumber - 1) * pageSize);
@@ -62,18 +73,22 @@ public class CandidateRepositoryImpl implements CandidateRepository {
         return query.getResultList();
     }
 
+
     @Override
-    public int countCandidate(String search, String status) {
-        String query = "SELECT COUNT(c) FROM Candidate c WHERE 1=1";
+    public int countCandidate(String search, String status, UserDetails user) {
+        StringBuilder query = new StringBuilder("SELECT COUNT(DISTINCT c) FROM Candidate c LEFT JOIN InterviewSchedule i ON c.candidatesID = i.candidate.id WHERE 1=1");
 
         if (search != null && !search.isEmpty()) {
-            query += " AND LOWER(c.fullName) LIKE LOWER(:search)";
+            query.append(" AND LOWER(c.fullName) LIKE LOWER(:search)");
         }
         if (status != null && !status.isEmpty()) {
-            query += " AND c.status = :status";
+            query.append(" AND c.status = :status");
+        }
+        if (user.getAuthorities().stream().anyMatch(role -> role.getAuthority().equalsIgnoreCase("ROLE_INTERVIEWER"))) {
+            query.append(" AND i.interviewer = :currentUser");
         }
 
-        TypedQuery<Long> typedQuery = em.createQuery(query, Long.class);
+        TypedQuery<Long> typedQuery = em.createQuery(query.toString(), Long.class);
 
         if (search != null && !search.isEmpty()) {
             typedQuery.setParameter("search", "%" + search + "%");
@@ -81,9 +96,13 @@ public class CandidateRepositoryImpl implements CandidateRepository {
         if (status != null && !status.isEmpty()) {
             typedQuery.setParameter("status", status);
         }
+        if (user.getAuthorities().stream().anyMatch(role -> role.getAuthority().equalsIgnoreCase("ROLE_INTERVIEWER"))) {
+            typedQuery.setParameter("currentUser", user.getUsername());
+        }
 
         return typedQuery.getSingleResult().intValue();
     }
+
 
     @Transactional
     @Override
