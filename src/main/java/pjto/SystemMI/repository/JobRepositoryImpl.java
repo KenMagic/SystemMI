@@ -30,7 +30,10 @@ public class JobRepositoryImpl implements JobRepository {
             queryString.append(" AND j.status = :status");
         }
 
-        TypedQuery<Job> query = em.createQuery(queryString.toString(), Job.class);
+        // Custom sorting: First by status order, then by created date (latest first)
+        queryString.append(" ORDER BY CASE WHEN j.status = 'Open' THEN 1 WHEN j.status = 'Draft' THEN 2 WHEN j.status = 'Closed' THEN 3 ELSE 4 END, j.createdDate DESC");
+
+                TypedQuery<Job> query = em.createQuery(queryString.toString(), Job.class);
 
         if (search != null && !search.isEmpty()) {
             query.setParameter("search", "%" + search + "%");
@@ -44,6 +47,7 @@ public class JobRepositoryImpl implements JobRepository {
 
         return query.getResultList();
     }
+
 
     @Override
     public Optional<Job> findById(Long id) {

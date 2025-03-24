@@ -1,39 +1,17 @@
-<div class="body-chart" th:fragment="chart">
-
+<div class="body-chart1" th:fragment="chart">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        .body-chart {
-            font-family: 'Poppins', sans-serif;
 
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <style>
+        .body-chart1 {
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
             color: white;
             padding: 20px;
         }
-
-        h2 {
-            font-size: 24px;
-            font-weight: 600;
-        }
-
-        button {
-            background: #FF8C00;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        button:hover {
-            background: #E07B00;
-        }
-
         .chart-container {
-
-
-            width: 450px;
-            height: 350px;
+            width: 380px;
+            height: 380px;
             background: rgba(255, 255, 255, 0.1);
             padding: 0px;
             border-radius: 15px;
@@ -41,9 +19,9 @@
             display: none;
         }
 
-        canvas {
-            max-width: 90%;
-            max-height: 90%;
+        #myPieChart {
+            max-width: 100%;
+            max-height: 100%;
         }
     </style>
 
@@ -77,11 +55,10 @@
         if (chartInstance) {
             chartInstance.destroy();
         }
+        let originalData = [...chartData.data];
 
-        // 🔢 Tính tổng số phần tử
         let total = chartData.data.reduce((acc, val) => acc + val, 0);
 
-        // 🎨 Plugin hiển thị text ở giữa biểu đồ
         const centerText = {
             id: 'centerText',
             beforeDraw: function (chart) {
@@ -98,9 +75,9 @@
                 let textNumber = total;
                 let textLabel = "INTERVIEWS";
 
-                let textX = width / 2.6;
-                let textYNumber = height / 2.3; // Điều chỉnh vị trí của số
-                let textYLabel = height / 1.8; // Điều chỉnh vị trí của chữ
+                let textX = width / 3;
+                let textYNumber = height / 2.2; // Điều chỉnh vị trí của số
+                let textYLabel = height / 1.7; // Điều chỉnh vị trí của chữ
 
                 ctx.fillText(textNumber, textX, textYNumber);
                 ctx.font = (height / 280).toFixed(2) + "em sans-serif"; // Giảm font size cho chữ
@@ -110,16 +87,20 @@
             }
         };
 
+        Chart.register(ChartDataLabels);
+        Chart.register(centerText);
+
+
         chartInstance = new Chart(ctx, {
             type: 'doughnut',
             data: {
                 labels: chartData.labels,
                 datasets: [{
-                    data: chartData.data,
+                    data: [...originalData], // Dữ liệu khởi tạo
                     backgroundColor: ['#6ea8fe', '#ffcc00', '#ff6666', '#66cc66'],
                     borderColor: 'rgba(255, 255, 255, 0.3)',
                     borderWidth: 0.5
-    }]
+                }]
             },
             options: {
                 cutout: '70%',
@@ -134,13 +115,41 @@
                             color: 'black',
                             padding: 15,
                             usePointStyle: true
+                        },
+                        onClick: (e, legendItem) => {
+                            let dataset = chartInstance.data.datasets[0];
+                            let index = legendItem.index;
+
+                            // Nếu phần này đang bị ẩn thì khôi phục giá trị gốc
+                            if (dataset.data[index] === 0) {
+                                dataset.data = [...originalData];
+                            } else {
+                                // Nếu ẩn, tính lại tổng mới (không tính phần bị ẩn)
+                                dataset.data[index] = 0;
+                                let newTotal = dataset.data.reduce((sum, val) => sum + val, 0);
+
+                                // Chia phần bị ẩn cho phần còn lại
+                                if (newTotal > 0) {
+                                    let factor = total / newTotal;
+                                    dataset.data = dataset.data.map(val => val * factor);
+                                }
+                            }
+
+                            chartInstance.update();
+                        }
+                    },
+                    datalabels: {
+                        color: 'white',
+                        font: { size: 14, weight: 'bold' },
+                        anchor: 'center',
+                        align: 'center',
+                        formatter: (value) => {
+                            return value > 0 ? ((value / total) * 100).toFixed(1) + "%" : "";
                         }
                     }
                 }
-            },
-            plugins: [centerText] // 🏆 Kích hoạt plugin hiển thị số tổng
-        });
-    }
+            }
+        });  }
 </script>
 
 </div>

@@ -50,7 +50,6 @@ public class InterviewScheduleController {
         model.addAttribute("schedule", schedule);
         model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
         model.addAttribute("content","interview_form");
-        model.addAttribute("tittle", "Interview Schedule");
         return "home-layout";
     }
 
@@ -73,7 +72,6 @@ public class InterviewScheduleController {
         model.addAttribute("schedule", schedule);
         model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
         model.addAttribute("content","interview_form");
-        model.addAttribute("tittle", "Interview Schedule");
         return "home-layout";
     }
 
@@ -82,7 +80,7 @@ public class InterviewScheduleController {
     public String viewSchedule(@PathVariable Long id, Model model) {
         model.addAttribute("schedule", service.getById(id));
         model.addAttribute("content","interview_view");
-        model.addAttribute("tittle", "Interview Schedule");
+        model.addAttribute("tittle", "Interview Schedule View");
         return "home-layout";
     }
 
@@ -101,7 +99,9 @@ public class InterviewScheduleController {
 
         model.addAttribute("schedules", schedules); // Truyền đối tượng Page vào model
         model.addAttribute("keyword", keyword); // Truyền từ khóa tìm kiếm vào model
-        return "interview_list"; // Trả về view với dữ liệu phân trang
+        model.addAttribute("content","interview_list");
+        model.addAttribute("tittle", "Interview Schedule");
+        return "home-layout";
     }
     @PostMapping("/add")
     public String addInterviewSchedule(@ModelAttribute InterviewSchedule schedule) {
@@ -123,7 +123,7 @@ public class InterviewScheduleController {
         }
         model.addAttribute("schedule", schedule); // Đảm bảo schedule được truyền vào view
         model.addAttribute("content","interview_submit");
-        model.addAttribute("tittle", "Interview Schedule");
+        model.addAttribute("tittle", "Submit Schedule");
         return "home-layout";
     }
     @PostMapping("/submit")
