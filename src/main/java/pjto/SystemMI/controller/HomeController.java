@@ -16,11 +16,10 @@ public class HomeController {
 
         if (role.contains("ROLE_ADMIN")) {
             return "redirect:/admin/home";
-        } else if (role.contains("ROLE_RECRUITER")) {
+        } else  {
             return "redirect:/home-page";
         }
 
-        return "redirect:/login";
     }
 
 

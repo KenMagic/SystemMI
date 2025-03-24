@@ -7,24 +7,32 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Job;
 import pjto.SystemMI.model.JobSkill;
 import pjto.SystemMI.model.Skill;
+import pjto.SystemMI.model.User;
 import pjto.SystemMI.repository.JobRepository;
 import pjto.SystemMI.repository.JobSkillRepository;
 import pjto.SystemMI.repository.SkillRepository;
+import pjto.SystemMI.repository.UserRepository;
 import pjto.SystemMI.service.JobService;
 import pjto.SystemMI.service.SkillService;
 import pjto.SystemMI.util.JobExcelUtil;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.security.Principal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.security.Principal;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/job")
@@ -35,6 +43,9 @@ public class JobController {
     private JobService jobService;
     @Autowired
     private JobRepository jobRepository;
+    @Autowired
+    private UserRepository userRepository;
+
     @PostConstruct
     public void initData()
     {
@@ -62,7 +73,6 @@ public class JobController {
         jobService.updateJobTime();
         // Fetch filtered and paginated jobs
         List<Job> jobs = jobService.listAllJobsWithSkills(search, statusFilter, page, size);
-
         // Get total jobs count
         int totalJobs = jobService.countTotalJobs();
         int totalPages = (int) Math.ceil((double) totalJobs / size);
@@ -83,6 +93,18 @@ public class JobController {
     public String viewJobDetail(@PathVariable("id") Long id, Model model) {
         Job job = jobService.viewJob(id).orElseThrow(() -> new RuntimeException("Job not found"));
         model.addAttribute("job", job);
+        User postedByUser = userRepository.findById(job.getPostedBy()).orElse(null);
+        String postedBy = postedByUser.getUsername();
+
+        LocalDate today = LocalDate.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String todayStr = today.format(formatter);
+        String createdDateStr = job.getCreatedDate().format(formatter);
+        String lastUpdatedDateStr = job.getLastUpdatedDate().format(formatter);
+
+        model.addAttribute("isCreatedToday", createdDateStr.equals(todayStr));
+        model.addAttribute("isUpdatedToday", lastUpdatedDateStr.equals(todayStr));
+        model.addAttribute("postedBy", postedByUser);
         model.addAttribute("skills", jobSkillRepository.findByJobId(id));
         model.addAttribute("tittle", "Job Detail");
         model.addAttribute("content", "job_detail");
@@ -109,7 +131,11 @@ public class JobController {
                          @RequestParam(name = "salaryRangeTo" , required=false) Long salaryRangeTo ) {
         List<Skill> selectedSkills = skillRepository.findAllById(skillIds);
         job.setSkills(selectedSkills);
-        job.setPostedBy(1L);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        Optional<User> userOptional = userRepository.findByUsername(username);
+        User user = userOptional.get();
+        job.setPostedBy(user.getId());
         String salaryRange = salaryRangeTo != null
                 ? salaryRangeFrom + " VND - " + salaryRangeTo + " VND"
                 : salaryRangeFrom + " VND";
@@ -141,6 +167,17 @@ public class JobController {
         //Load Attribute
         model.addAttribute("job", job);
         model.addAttribute("tittle", "Edit Job");
+        User postedByUser = userRepository.findById(job.getPostedBy()).orElse(null);
+        String postedBy = postedByUser.getUsername();
+        LocalDate today = LocalDate.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String todayStr = today.format(formatter);
+        String createdDateStr = job.getCreatedDate().format(formatter);
+        String lastUpdatedDateStr = job.getLastUpdatedDate().format(formatter);
+
+        model.addAttribute("isCreatedToday", createdDateStr.equals(todayStr));
+        model.addAttribute("isUpdatedToday", lastUpdatedDateStr.equals(todayStr));
+        model.addAttribute("postedBy", postedByUser);
         model.addAttribute("content", "job_edit");
         model.addAttribute("salaryFrom", salaryParts[0]);
         model.addAttribute("salaryTo", salaryParts[1]);
@@ -160,6 +197,12 @@ public class JobController {
         if (job.getId() == null) {
             throw new RuntimeException("Job ID is required for updating!");
         }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        Optional<User> userOptional = userRepository.findByUsername(username);
+        User user = userOptional.get();
+        job.setPostedBy(user.getId());
+
         String salaryRange = salaryRangeTo != null
                 ? salaryRangeFrom + " VND - " + salaryRangeTo + " VND"
                 : salaryRangeFrom + " VND";
