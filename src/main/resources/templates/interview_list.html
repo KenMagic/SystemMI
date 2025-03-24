@@ -1,13 +1,6 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <title>Interview Schedule List</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-</head>
-<body class="container mt-4">
 
-<h2 class="text-center mb-4">Interview Schedule List</h2>
+<div th:fragment = "content" class="container mt-4">
+
 
 <!-- Thanh tìm kiếm -->
 <div class="d-flex justify-content-between mb-3">
@@ -48,17 +41,17 @@
     <td th:text="${schedule.job}"></td>
     <td>
       <!-- View -->
-      <a th:href="@{/interviews/view/{id}(id=${schedule.id})}" class="btn btn-info btn-sm">View</a>
+      <a th:href="@{/interviews/view/{id}(id=${schedule.id})}" class="btn btn-info btn-sm">👁️</a>
 
       <!-- Edit -->
       <a th:if="${schedule.status != 'Cancelled'}"
          th:href="@{/interviews/edit/{id}(id=${schedule.id})}"
-         class="btn btn-warning btn-sm">Edit</a>
+         class="btn btn-warning btn-sm">✏️</a>
 
       <!-- Submit: Only if result is null or empty and status is not 'Cancelled' -->
       <a th:if="${(schedule.result == null or schedule.result.isEmpty()) and schedule.status != 'Cancelled'}"
          th:href="@{/interviews/submit/{id}(id=${schedule.id})}"
-         class="btn btn-primary btn-sm">Submit</a>
+         class="btn btn-primary btn-sm">✔️</a>
     </td>
   </tr>
   </tbody>
@@ -83,5 +76,5 @@
   </ul>
 </nav>
 
-</body>
-</html>
+</div>
+
