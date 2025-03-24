@@ -33,11 +33,16 @@
 
 <script>
     let chartInstance = null;
+    if (!Chart.registry.plugins.get('datalabels')) {
+        Chart.register(ChartDataLabels);
+    }
     fetchChartData()
     function fetchChartData() {
         fetch('/api/chart-data')
             .then(response => response.json())
             .then(data => {
+                console.log(" Dữ liệu API nhận được:", data);
+
                 if (!data.labels) {
                     let labels = Object.keys(data);
                     let values = Object.values(data);
@@ -62,6 +67,7 @@
         const centerText = {
             id: 'centerText',
             beforeDraw: function (chart) {
+                if (chart.config.type !== 'doughnut') return;
                 let width = chart.width, height = chart.height;
                 let ctx = chart.ctx;
                 ctx.restore();
@@ -116,6 +122,7 @@
                             padding: 15,
                             usePointStyle: true
                         },
+                        plugins: [centerText],
                         onClick: (e, legendItem) => {
                             let dataset = chartInstance.data.datasets[0];
                             let index = legendItem.index;
