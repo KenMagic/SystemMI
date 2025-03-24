@@ -1,26 +1,38 @@
 package pjto.SystemMI.controller;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.Map;
 
-@Controller("/")
+@Controller
+@RequestMapping("/analyst")
 public class AnalystController {
 
-        @GetMapping("/chart")
-        public String showChart(Model model) {
-            Map<String, Integer> data = Map.of(
-                    "Java", 40,
-                    "Python", 25,
-                    "JavaScript", 20,
-                    "C++", 15
-            );
+    @GetMapping("/chart-test")
+    public String showChart(Model model) {
 
-            model.addAttribute("chartData", data);
-            return "chart";
-        }
+
+        model.addAttribute("content", "chart");
+        return "home-layout";
     }
+
+
+    @GetMapping("/page")
+    public String comePage(Model model) {
+       model.addAttribute("tittle", "Analyst");
+
+        model.addAttribute("content", "analyst-page");
+        return "home-layout";
+    }
+}
+
+
+
+
+
 
 
 

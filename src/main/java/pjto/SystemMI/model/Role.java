@@ -1,5 +1,5 @@
 package pjto.SystemMI.model;
 
 public enum Role {
-    RECRUITER, INTERVIEWER, ADMIN
+    RECRUITER, INTERVIEWER, ADMIN,MANAGER
 }
