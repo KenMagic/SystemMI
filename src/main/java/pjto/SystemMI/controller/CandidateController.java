@@ -13,6 +13,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
@@ -36,6 +38,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -94,12 +97,13 @@ public class CandidateController {
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "size", defaultValue = "10") int size,
             Model model) {
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
         // Fetch filtered and paginated candidates
-        List<Candidate> candidates = candidateService.getCandidates(page, size, search, statusFilter);
+        List<Candidate> candidates = candidateService.getCandidates(page, size, search, statusFilter, (UserDetails)principal);
 
         // Get total pages count
-        int totalCandidates = candidateService.countCandidate(search, statusFilter);
+        int totalCandidates = candidateService.countCandidate(search, statusFilter, (UserDetails)principal);
         int totalPages = (int) Math.ceil((double) totalCandidates / size);
 
         // Add attributes for Thymeleaf
