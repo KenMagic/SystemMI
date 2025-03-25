@@ -1,6 +1,7 @@
 package pjto.SystemMI.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.repository.CandidateRepository;
@@ -27,15 +28,15 @@ public class CandidateServiceImpl implements CandidateService {
     }
 
     @Override
-    public List<Candidate> getCandidates(int pageNumber, int pageSize, String search, String statusFilter) {
+    public List<Candidate> getCandidates(int pageNumber, int pageSize, String search, String statusFilter, UserDetails user) {
         {
-            return candidateRepository.getCandidates(pageNumber, pageSize, search, statusFilter);
+            return candidateRepository.getCandidates(pageNumber, pageSize, search, statusFilter, user);
         }
     }
 
     @Override
-    public int countCandidate(String search, String status) {
-        return candidateRepository.countCandidate(search, status);
+    public int countCandidate(String search, String status, UserDetails user) {
+        return candidateRepository.countCandidate(search, status, user);
     }
 
     @Override
