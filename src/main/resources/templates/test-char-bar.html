@@ -20,58 +20,63 @@
 
 
 <script>
-    // 🔹 Dữ liệu số lượng job yêu cầu skill
-    const skillStats = {
-        "Java": 15,
-        "Spring Boot": 12,
-        "React": 10,
-        "JavaScript": 8,
-        "Python": 7,
-        "MySQL": 5,
-        "Docker": 3
-    };
+    renderCharBar()
+    function renderCharBar() {
 
-    // 🔹 Phân loại màu theo số lượng yêu cầu
-    function getColor(value) {
-        if (value >= 10) return "rgba(39, 174, 96, 0.8)";   // 🟢 Xanh lá đậm
-        if (value >= 5) return "rgba(243, 156, 18, 0.8)";   // 🟡 Cam sáng
-        return "rgba(231, 76, 60, 0.8)";                   // 🔴 Đỏ tươi
-    }
 
-    // 🔹 Chuẩn bị dữ liệu cho biểu đồ
-    const skillLabels = Object.keys(skillStats);
-    const skillValues = Object.values(skillStats);
-    const skillColors = skillValues.map(getColor);
+        // 🔹 Dữ liệu số lượng job yêu cầu skill
+        const skillStats = {
+            "Java": 30,
+            "Spring Boot": 12,
+            "React": 10,
+            "JavaScript": 8,
+            "Python": 7,
+            "MySQL": 5,
+            "Docker": 3
+        };
 
-    const data = {
-        labels: skillLabels,
-        datasets: [{
-            label: "Số lượng job yêu cầu",
-            data: skillValues,
-            backgroundColor: skillColors,
-            borderColor: "rgba(0, 0, 0, 0.3)", // Viền nhẹ để nổi bật
-            borderWidth: 1.5,
-            barThickness: 30 // Kích thước cột vừa đẹp
-        }]
-    };
-
-    // 🔹 Cấu hình biểu đồ
-    const config = {
-        type: 'bar',
-        data: data,
-        options: {
-            plugins: {
-                legend: { display: false }
-            },
-            scales: {
-                x: { ticks: { color: "#333", font: { weight: "bold" } } },
-                y: { beginAtZero: true }
-            }
+        // 🔹 Phân loại màu theo số lượng yêu cầu
+        function getColor(value) {
+            if (value >= 10) return "rgba(39, 174, 96, 0.8)";   // 🟢 Xanh lá đậm
+            if (value >= 5) return "rgba(243, 156, 18, 0.8)";   // 🟡 Cam sáng
+            return "rgba(231, 76, 60, 0.8)";                   // 🔴 Đỏ tươi
         }
-    };
 
-    // 🔹 Vẽ biểu đồ
-    const ctx3 = document.getElementById('skillChart').getContext('2d');
-    new Chart(ctx3, config);
+        // 🔹 Chuẩn bị dữ liệu cho biểu đồ
+        const skillLabels = Object.keys(skillStats);
+        const skillValues = Object.values(skillStats);
+        const skillColors = skillValues.map(getColor);
+
+        const data = {
+            labels: skillLabels,
+            datasets: [{
+                label: "Số lượng job yêu cầu",
+                data: skillValues,
+                backgroundColor: skillColors,
+                borderColor: "rgba(0, 0, 0, 0.3)", // Viền nhẹ để nổi bật
+                borderWidth: 1.5,
+                barThickness: 30 // Kích thước cột vừa đẹp
+            }]
+        };
+
+        // 🔹 Cấu hình biểu đồ
+        const config = {
+            type: 'bar',
+            data: data,
+            options: {
+                plugins: {
+                    legend: {display: false}
+                },
+                scales: {
+                    x: {ticks: {color: "#333", font: {weight: "bold"}}},
+                    y: {beginAtZero: true}
+                }
+            }
+        };
+
+        // 🔹 Vẽ biểu đồ
+        const ctx3 = document.getElementById('skillChart').getContext('2d');
+        new Chart(ctx3, config);
+    }
 </script>
 </div>
