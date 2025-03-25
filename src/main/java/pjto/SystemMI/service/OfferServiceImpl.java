@@ -42,6 +42,21 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
+    public List<String> getApprovers() {
+        return List.of("Manager", "Director", "HR Head");
+    }
+
+    @Override
+    public List<String> getContractTypes() {
+        return List.of("Permanent", "Contract", "Internship");
+    }
+
+    @Override
+    public List<String> getRecruiters() {
+        return List.of("John Doe", "Jane Smith", "Emily Johnson");
+    }
+
+    @Override
     public void deleteOffer(Long id) {
         offerRepository.deleteById(id);
     }
