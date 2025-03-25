@@ -6,13 +6,13 @@
                 <div class="col-md-6">
                     <div class="mb-3">
                         <label>Candidate *</label>
-<!--                        <select th:field="*{candidate.id}" required class="form-control">-->
-<!--                            <option value="">Select Candidate</option>-->
-<!--                            <option th:each="candidate : ${candidates}"-->
-<!--                                    th:value="${candidate.id}"-->
-<!--                                    th:text="${candidate.fullName}">-->
-<!--                            </option>-->
-<!--                        </select>-->
+                        <select th:field="*{candidateName}" required class="form-control">
+                            <option value="">Select Candidate</option>
+                            <option th:each="candidate : ${candidates}"
+                                    th:value="${candidate.candidatesID}"
+                                    th:text="${candidate.fullName}">
+                            </option>
+                        </select>
                     </div>
 
                     <div class="mb-3">

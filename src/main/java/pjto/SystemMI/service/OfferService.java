@@ -16,4 +16,7 @@ public interface OfferService {
     List<String> getApprovers();
     List<String> getContractTypes();
     List<String> getRecruiters();
+
+    List<Offer> searchOffers(String search, String status);
+    List<String> getAllStatuses();
 }
