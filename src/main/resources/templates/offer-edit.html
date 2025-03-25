@@ -1,0 +1,137 @@
+<div th:fragment="content">
+  <div id="infor" class="row">
+    <form id="offerForm" th:action="@{/offers/edit}" th:object="${offer}" method="post">
+      <div class="row">
+        <!-- Cột bên trái -->
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label>Candidate *</label>
+            <input type="text" th:field="*{candidateName}" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label>Email *</label>
+            <input type="email" th:field="*{email}" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label>Position *</label>
+            <select th:field="*{position}" required class="form-control">
+              <option value="">Select a Position</option>
+              <option value="Backend Developer">Backend Developer</option>
+              <option value="Business Analyst">Business Analyst</option>
+              <option value="Tester">Tester</option>
+              <option value="HR">HR</option>
+              <option value="Project Manager">Project Manager</option>
+              <option value="Not Available">Not Available</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>Approver *</label>
+            <select th:field="*{approver}" required class="form-control">
+              <option value="">Select an Approver</option>
+              <option th:each="approver : ${approvers}" th:value="${approver}" th:text="${approver}"></option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>Interview Info</label>
+            <input type="text" th:field="*{interviewInfo}" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label>Basic Salary *</label>
+            <input type="number" th:field="*{basicSalary}" required min="0" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label>Contract Period *</label>
+            <div class="d-flex gap-2">
+              <input type="date" id="contractStart" th:field="*{contractStart}" required class="form-control">
+              <input type="date" id="contractEnd" th:field="*{contractEnd}" required class="form-control">
+            </div>
+            <small id="contractError" class="text-danger"></small>
+          </div>
+        </div>
+
+        <!-- Cột bên phải -->
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label>Type of Contract *</label>
+            <select th:field="*{contractType}" required class="form-control">
+              <option value="">Select a Type of Contract</option>
+              <option th:each="type : ${contractTypes}" th:value="${type}" th:text="${type}"></option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>Level *</label>
+            <select th:field="*{level}" required class="form-control">
+              <option value="">Select a Level</option>
+              <option value="Fresher">Fresher</option>
+              <option value="Junior">Junior</option>
+              <option value="Senior">Senior</option>
+              <option value="Leader">Leader</option>
+              <option value="Manager">Manager</option>
+              <option value="Vice Head">Vice Head</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>Department *</label>
+            <select th:field="*{department}" required class="form-control">
+              <option value="">Select a Department</option>
+              <option value="IT">IT</option>
+              <option value="HR">HR</option>
+              <option value="Finance">Finance</option>
+              <option value="Communication">Communication</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Accounting">Accounting</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>Recruiter Owner</label>
+            <select th:field="*{recruiterOwner}" class="form-control">
+              <option th:each="recruiter : ${recruiters}" th:value="${recruiter}" th:text="${recruiter}"></option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>Due Date *</label>
+            <input type="date" id="dueDate" th:field="*{dueDate}" required class="form-control">
+            <small id="dueDateError" class="text-danger"></small>
+          </div>
+
+          <div class="mb-3">
+            <label>Notes</label>
+            <textarea th:field="*{notes}" class="form-control"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex mt-3">
+        <button type="submit" id="submitBtn" class="btn btn-primary me-2">Save Changes</button>
+        <a href="/offers" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+<script>
+  document.getElementById("contractEnd").addEventListener("change", function () {
+    var start = new Date(document.getElementById("contractStart").value);
+    var end = new Date(this.value);
+    var errorMsg = document.getElementById("contractError");
+
+    if (end <= start) {
+      errorMsg.innerText = "End date must be later than start date.";
+      this.value = "";
+    } else {
+      errorMsg.innerText = "";
+    }
+  });
+
+  document.getElementById("dueDate").setAttribute("min", new Date().toISOString().split("T")[0]);
+</script>
+</div>

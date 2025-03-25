@@ -12,4 +12,8 @@ public interface OfferService {
     void deleteOffer(Long id);
     Optional<Offer> viewOffer(Long id);
     List<Offer> getPendingOffers();
+
+    List<String> getApprovers();
+    List<String> getContractTypes();
+    List<String> getRecruiters();
 }

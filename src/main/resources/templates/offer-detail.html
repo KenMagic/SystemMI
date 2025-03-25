@@ -1,209 +1,86 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Offer Detail</title>
-    <link rel="stylesheet" href="styles.css">
-    <style>
-        /* Định dạng chung */
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f4;
-        }
+<div th:fragment="content">
+    <div id="infor" class="row">
+        <div class="row">
+            <!-- Cột bên trái -->
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label>Candidate</label>
+                    <p class="form-control" th:text="${offer.candidateName}"></p>
+                </div>
 
-        /* Container chính */
-        .offer-container {
-            width: 60%;
-            margin: 50px auto;
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-        }
+                <div class="mb-3">
+                    <label>Email</label>
+                    <p class="form-control" th:text="${offer.email}"></p>
+                </div>
 
-        /* Tiêu đề */
-        .offer-title {
-            text-align: center;
-            font-size: 24px;
-            color: #333;
-            margin-bottom: 20px;
-        }
+                <div class="mb-3">
+                    <label>Position</label>
+                    <p class="form-control" th:text="${offer.position}"></p>
+                </div>
 
-        /* Thông tin Offer */
-        .offer-info {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
+                <div class="mb-3">
+                    <label>Approver</label>
+                    <p class="form-control" th:text="${offer.approver}"></p>
+                </div>
 
-        .offer-info p {
-            font-size: 16px;
-            color: #555;
-        }
+                <div class="mb-3">
+                    <label>Interview Info</label>
+                    <p class="form-control" th:text="${offer.interviewInfo}"></p>
+                </div>
 
-        .offer-info p span {
-            font-weight: bold;
-            color: #222;
-        }
+                <div class="mb-3">
+                    <label>Basic Salary</label>
+                    <p class="form-control" th:text="${offer.basicSalary} + ' VND'"></p>
+                </div>
 
-        /* Nút Quay Lại */
-        .back-button {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 10px 15px;
-            background-color: #007bff;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            transition: background 0.3s;
-        }
-
-        .back-button:hover {
-            background-color: #0056b3;
-        }
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            display: flex;
-        }
-        .container {
-            display: flex;
-            width: 100%;
-        }
-        .sidebar {
-            width: 200px;
-            background: #eef0e5;
-            padding: 20px;
-            height: 100vh;
-        }
-        .sidebar h2 {
-            text-align: center;
-        }
-        .sidebar ul {
-            list-style: none;
-            padding: 0;
-        }
-        .sidebar ul li {
-            padding: 15px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-        }
-        .sidebar ul li.active {
-            background: #d3d8c7;
-            border-radius: 5px;
-        }
-        .content {
-            flex: 1;
-            padding: 20px;
-        }
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .form-container {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        form {
-            display: grid;
-        //grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-        }
-        label {
-            font-weight: bold;
-        }
-        input, select, textarea {
-            width: 100%;
-            padding: 8px;
-            margin-top: 5px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-        .full-width {
-            grid-column: span 2;
-        }
-        .buttons {
-            display: flex;
-            justify-content: space-between;
-            grid-column: span 2;
-        }
-        button {
-            padding: 10px 15px;
-            border: none;
-            cursor: pointer;
-            border-radius: 4px;
-        }
-        .submit-btn {
-            background: #28a745;
-            color: white;
-        }
-        .cancel-btn {
-            background: #dc3545;
-            color: white;
-        }
-    </style>
-</head>
-<body>
-<div class="container">
-    <aside class="sidebar">
-        <h2>DEV IMS</h2>
-        <ul>
-            <li><i class="fas fa-home"></i> Home</li>
-            <li><i class="fas fa-users"></i> Candidate</li>
-            <li><i class="fas fa-briefcase"></i> Job</li>
-            <li><i class="fas fa-comments"></i> Interview</li>
-            <li class="active"><i class="fas fa-file-alt"></i> Offer</li>
-            <li><i class="fas fa-user"></i> User</li>
-        </ul>
-    </aside>
-
-    <main class="content">
-        <header>
-            <span><a href="/offers">Offer List</a> | <b>Offer Detail</b></span>
-            <div class="user-info">
-                hoannk | HR Department |
-                <span class="user-icon">👤</span>
-                <a href="javascript:void(0);"
-                   onclick="document.getElementById('logoutForm').submit();">Logout</a>
-                <form id="logoutForm" th:action="@{/logout}" method="post" style="display: none;">
-                    <input type="hidden">
-                </form>
+                <div class="mb-3">
+                    <label>Contract Period</label>
+                    <p class="form-control" th:text="${offer.contractStart} + ' to ' + ${offer.contractEnd}"></p>
+                </div>
             </div>
-        </header>
 
-        <section class="offer-details">
-            <h2>Offer Details</h2>
-            <div class="offer-info">
-                <p><b>Candidate:</b> <span th:text="${offer.candidateName}"></span></p>
-                <p><b>Position:</b> <span th:text="${offer.position}"></span></p>
-                <p><b>Approver:</b> <span th:text="${offer.approver}"></span></p>
-                <p><b>Interview Info:</b> <span th:text="${offer.interviewInfo}"></span></p>
-                <p><b>Contract Period:</b> <span th:text="${offer.contractStart}"></span> to <span th:text="${offer.contractEnd}"></span></p>
-                <p><b>Interview note:</b> <span th:text="${interviewNote}"></span></p>
-                <p><b>Contract Type:</b> <span th:text="${offer.contractType}"></span></p>
-                <p><b>Level:</b> <span th:text="${offer.level}"></span></p>
-                <p><b>Department:</b> <span th:text="${offer.department}"></span></p>
-                <p><b>Recruiter Owner:</b> <span th:text="${offer.recruiterOwner}"></span></p>
-                <p><b>Due Date:</b> <span th:text="${offer.dueDate}"></span></p>
-                <p><b>Basic Salary:</b> <span th:text="${offer.basicSalary}"></span> VND</p>
-                <p><b>Note:</b> <span th:text="${offer.notes}"></span></p>
-                <p><b>Status:</b> <span th:text="${offer.status}"></span></p>
+            <!-- Cột bên phải -->
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label>Type of Contract</label>
+                    <p class="form-control" th:text="${offer.contractType}"></p>
+                </div>
+
+                <div class="mb-3">
+                    <label>Level</label>
+                    <p class="form-control" th:text="${offer.level}"></p>
+                </div>
+
+                <div class="mb-3">
+                    <label>Department</label>
+                    <p class="form-control" th:text="${offer.department}"></p>
+                </div>
+
+                <div class="mb-3">
+                    <label>Recruiter Owner</label>
+                    <p class="form-control" th:text="${offer.recruiterOwner}"></p>
+                </div>
+
+                <div class="mb-3">
+                    <label>Interview Note</label>
+                    <p class="form-control" th:text="${interviewNote}"></p>
+                </div>
+
+                <div class="mb-3">
+                    <label>Due Date</label>
+                    <p class="form-control" th:text="${offer.dueDate}"></p>
+                </div>
+
+                <div class="mb-3">
+                    <label>Notes</label>
+                    <p class="form-control" th:text="${offer.notes}"></p>
+                </div>
             </div>
-            <div class="actions">
-                <a th:href="@{/offers/edit/{id}(id=${offer.id})}" class="btn">Edit</a>
-                <a href="/offers" class="btn btn-secondary">Back</a>
-            </div>
-        </section>
-    </main>
+        </div>
+
+        <div class="d-flex mt-3">
+            <a th:href="@{/offers/edit/{id}(id=${offer.id})}" class="btn btn-primary me-2">Edit</a>
+            <a href="/offers" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
 </div>
-</body>
-</html>
