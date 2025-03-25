@@ -70,4 +70,19 @@ public class OfferServiceImpl implements OfferService {
     public List<Offer> getPendingOffers() {
         return offerRepository.findByStatus("Waiting for approval");
     }
+
+    public List<Offer> searchOffers(String search, String status) {
+        if ((search == null || search.isBlank()) && (status == null || status.isBlank())) {
+            return offerRepository.findAll();
+        } else if (search == null || search.isBlank()) {
+            return offerRepository.findByStatus(status);
+        } else if (status == null || status.isBlank()) {
+            return offerRepository.findByCandidateNameContainingIgnoreCase(search);
+        }
+        return offerRepository.findByCandidateNameContainingIgnoreCaseAndStatus(search, status);
+    }
+
+    public List<String> getAllStatuses() {
+        return offerRepository.findDistinctStatuses();
+    }
 }

@@ -27,9 +27,16 @@ public class OfferController {
     }
 
     @GetMapping
-    public String listOffers(Model model) {
-        List<Offer> offers = offerService.getAllOffers();
+    public String listOffers(@RequestParam(required = false) String search,
+                             @RequestParam(required = false) String status,
+                             Model model) {
+        List<Offer> offers = offerService.searchOffers(search, status);
+        List<String> statuses = offerService.getAllStatuses(); // Lấy danh sách trạng thái để hiển thị
+
         model.addAttribute("offers", offers);
+        model.addAttribute("search", search);
+        model.addAttribute("status", status);
+        model.addAttribute("statuses", statuses);
         model.addAttribute("content", "offer");
         model.addAttribute("tittle", "Offer");
         return "home-layout";
