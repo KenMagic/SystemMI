@@ -2,6 +2,9 @@ package pjto.SystemMI.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
 import java.util.Date;
 
 @Getter
@@ -31,13 +34,13 @@ public class Offer {
     @Column(name = "interview_info")
     private String interviewInfo;
 
-    @Temporal(TemporalType.DATE)
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @Column(name = "contract_start", nullable = false)
-    private Date contractStart;
+    private LocalDate contractStart;
 
-    @Temporal(TemporalType.DATE)
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @Column(name = "contract_end", nullable = false)
-    private Date contractEnd;
+    private LocalDate contractEnd;
 
     @Column(name = "contract_type", nullable = false)
     private String contractType;
@@ -51,9 +54,9 @@ public class Offer {
     @Column(name = "recruiter_owner")
     private String recruiterOwner;
 
-    @Temporal(TemporalType.DATE)
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @Column(name = "due_date", nullable = false)
-    private Date dueDate;
+    private LocalDate dueDate;
 
     @Column(name = "basic_salary", nullable = false)
     private Double basicSalary;

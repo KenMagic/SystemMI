@@ -31,7 +31,10 @@
             <label>Approver *</label>
             <select th:field="*{approver}" required class="form-control">
               <option value="">Select an Approver</option>
-              <option th:each="approver : ${approvers}" th:value="${approver}" th:text="${approver}"></option>
+              <option th:each="approver : ${approvers}"
+                      th:value="${approver.id}"
+                      th:text="${approver.fullName}">
+              </option>
             </select>
           </div>
 
@@ -61,7 +64,11 @@
             <label>Type of Contract *</label>
             <select th:field="*{contractType}" required class="form-control">
               <option value="">Select a Type of Contract</option>
-              <option th:each="type : ${contractTypes}" th:value="${type}" th:text="${type}"></option>
+              <option value="Trial 2 months">Trial 2 months</option>
+              <option value="Trainee 3 months">Trainee 3 months</option>
+              <option value="1 year">1 year</option>
+              <option value="3 years">3 years</option>
+              <option value="Unlimited">Unlimited</option>
             </select>
           </div>
 
@@ -94,7 +101,11 @@
           <div class="mb-3">
             <label>Recruiter Owner</label>
             <select th:field="*{recruiterOwner}" class="form-control">
-              <option th:each="recruiter : ${recruiters}" th:value="${recruiter}" th:text="${recruiter}"></option>
+              <option value="">Select Recruiter Owner</option>
+              <option th:each="recruiter : ${recruiters}"
+                      th:value="${recruiter.id}"
+                      th:text="${recruiter.fullName}">
+              </option>
             </select>
           </div>
 

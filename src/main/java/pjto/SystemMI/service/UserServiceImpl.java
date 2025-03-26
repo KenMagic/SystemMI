@@ -99,4 +99,9 @@ public class UserServiceImpl implements UserService {
     public String getUsernameByEmail(String email){
         return userRepository.getUsernameByEmail(email);
     }
+
+    @Override
+    public List<User> findByRole(Role role) {
+        return userRepository.findByRole(role);
+    }
 }
