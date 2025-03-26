@@ -13,13 +13,16 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 public class ExcelUtil {
-    private static final String[] OFFER_LIST_HEADER = {"No.", "Candidate ID", "Candidate name", "Approved by",
+    private static final String[] OFFER_LIST_HEADER = {"No.", "Candidate name", "Approved by",
             "Contract type", "Position", "Level", "Department", "Recruiter owner", "Interviewer", "Contract start from",
-            "Contract to", "Basic salary", "Interview notes", "Notes"};
+            "Contract to", "Basic salary", "Status", "Interview notes", "Notes"};
 
     private static final String[] JOB_LIST_HEADER = {"No.", "Job Title", "Required skills", "Start date", "End date",
             "Salary from", "Salary to", "Benefits", "Working address", "Level", "Description"};
@@ -75,7 +78,7 @@ public class ExcelUtil {
         }
 
         sheet.setDefaultColumnStyle(0, numeroCellStyle);
-        sheet.setDefaultColumnStyle(1, numeroCellStyle);
+        sheet.setDefaultColumnStyle(1, textCellStyle);
         sheet.setDefaultColumnStyle(2, textCellStyle);
         sheet.setDefaultColumnStyle(3, textCellStyle);
         sheet.setDefaultColumnStyle(4, textCellStyle);
@@ -83,53 +86,50 @@ public class ExcelUtil {
         sheet.setDefaultColumnStyle(6, textCellStyle);
         sheet.setDefaultColumnStyle(7, textCellStyle);
         sheet.setDefaultColumnStyle(8, textCellStyle);
-        sheet.setDefaultColumnStyle(9, textCellStyle);
+        sheet.setDefaultColumnStyle(9, dateCellStyle);
         sheet.setDefaultColumnStyle(10, dateCellStyle);
-        sheet.setDefaultColumnStyle(11, dateCellStyle);
-        sheet.setDefaultColumnStyle(12, currencyCellStyle);
+        sheet.setDefaultColumnStyle(11, currencyCellStyle);
+        sheet.setDefaultColumnStyle(12, textCellStyle);
         sheet.setDefaultColumnStyle(13, textCellStyle);
         sheet.setDefaultColumnStyle(14, textCellStyle);
 
         int rowIndex = 1;
         int indexNo = 1;
 
-        //TODO: Add candidate ID, interviewer and interview note
+        //TODO: Add candidate ID
         for (Offer offer : offerList) {
             Row currentRow = sheet.createRow(rowIndex++);
 
             //Row no - number
             currentRow.createCell(0).setCellValue(indexNo++);
-
-            //Candidate ID - number (need update: note offer's ID)
-            currentRow.createCell(1).setCellValue(offer.getId());
             //Candidate name
-            currentRow.createCell(2).setCellValue(offer.getCandidateName());
+            currentRow.createCell(1).setCellValue(offer.getCandidateName());
             //Approved by
-            currentRow.createCell(3).setCellValue(offer.getApprover());
+            currentRow.createCell(2).setCellValue(offer.getApprover());
             //Contract type
-            currentRow.createCell(4).setCellValue(offer.getContractType());
+            currentRow.createCell(3).setCellValue(offer.getContractType());
             //Position
-            currentRow.createCell(5).setCellValue(offer.getPosition());
+            currentRow.createCell(4).setCellValue(offer.getPosition());
             //Level
-            currentRow.createCell(6).setCellValue(offer.getLevel());
+            currentRow.createCell(5).setCellValue(offer.getLevel());
             //Department
-            currentRow.createCell(7).setCellValue(offer.getDepartment());
+            currentRow.createCell(6).setCellValue(offer.getDepartment());
             //Recruiter owner
-            currentRow.createCell(8).setCellValue(offer.getRecruiterOwner());
+            currentRow.createCell(7).setCellValue(offer.getRecruiterOwner());
 
-            //Interviewer (from InterviewSchedule linked with this offer)
-            //currentRow.createCell(9).setCellValue(offer.getInterviewer());
-            currentRow.createCell(9).setCellValue(offer.getInterviewInfo());
+            //currentRow.createCell(9).setCellValue(String.join(", ", offer.getInterviewSchedule().getInterviewer()));
+            currentRow.createCell(8).setCellValue(offer.getInterviewSchedule().getInterviewer());
 
-            currentRow.createCell(10).setCellValue(offer.getContractStart());
+            currentRow.createCell(9).setCellValue(offer.getContractStart());
 
-            currentRow.createCell(11).setCellValue(offer.getContractEnd());
+            currentRow.createCell(10).setCellValue(offer.getContractEnd());
 
-            currentRow.createCell(12).setCellValue(offer.getBasicSalary());
+            currentRow.createCell(11).setCellValue(offer.getBasicSalary());
 
-            //Interview note (from InterviewSchedule linked with this offer)
-            //currentRow.createCell(13).setCellValue(offer.getInterviewNote());
-            currentRow.createCell(13).setCellValue("None");
+            currentRow.createCell(12).setCellValue(offer.getStatus());
+
+            currentRow.createCell(13).setCellValue(offer.getInterviewSchedule().getNote());
+
             currentRow.createCell(14).setCellValue(offer.getNotes());
         }
 
@@ -174,6 +174,54 @@ public class ExcelUtil {
         return null;
     }
 
+    public static List<Job> importJobList(InputStream inputStream) throws IOException, InvalidExcelFileHeaderException {
+        List<Job> jobList = new ArrayList<>();
+
+        //1: create workbook from inputStream
+        Workbook workbook = new XSSFWorkbook(inputStream);
+        Sheet sheet = workbook.getSheetAt(0);
+
+        //2: read and confirm whether first row matches template
+        if (sheet.getRow(0).getLastCellNum() == JOB_LIST_HEADER.length) {
+            for (int i = 0; i < sheet.getRow(0).getLastCellNum(); i++) {
+                if (!sheet.getRow(0).getCell(i).getStringCellValue().equals(JOB_LIST_HEADER[i])) {
+                    throw new InvalidExcelFileHeaderException(JOB_LIST_HEADER);
+                }
+            }
+        }
+
+        Iterator<Row> rowIterator = sheet.iterator();
+
+        // Skip header row
+        if (rowIterator.hasNext()) {
+            rowIterator.next();
+        }
+
+        while (rowIterator.hasNext()) {
+            Row row = rowIterator.next();
+
+            String jobTitle = row.getCell(1).getStringCellValue();
+            String[] skills = row.getCell(2).getStringCellValue().trim().split("\\s*,\\s*");
+            LocalDate startDate = LocalDate.ofInstant(row.getCell(3).getDateCellValue().toInstant(), ZoneId.systemDefault());
+            LocalDate endDate = LocalDate.ofInstant(row.getCell(3).getDateCellValue().toInstant(), ZoneId.systemDefault());
+            double salaryFrom = row.getCell(4).getNumericCellValue();
+            String salaryTo = row.getCell(5).getStringCellValue();
+            String[] benefits = row.getCell(6).getStringCellValue().trim().split("\\s*,\\s*");
+            String workingAddress = row.getCell(7).getStringCellValue();
+            String level = row.getCell(8).getStringCellValue();
+            String description = row.getCell(9).getStringCellValue();
+        }
+
+
+        //Hướng đi:
+        //1: Kiểm tra xem hàng đầu tiên có đúng với format ko, sai return
+        //2: đi từ hàng tiếp theo đến hàng cuối có dữ liệu
+        //2.5: các hàng ko có đầy đủ dữ liệu -> skip
+        //3: thêm vào db
+
+        return jobList;
+    }
+
     //Handle resizing columns instead of using autoSizeColumn. While autoSizeColumn is convenient, it's also slow
     //and the result is not really satisfactory as it does not fit the content well.
     private static void autoSizeColumn(Sheet sheet, int columnIndex, int headerLength) {
@@ -200,39 +248,5 @@ public class ExcelUtil {
 
         //Min of calculated width and maximum allowed width
         sheet.setColumnWidth(columnIndex, Math.min(width256, 255 * 256)); //Maximum column width in Excel is 255 characters
-    }
-
-    //input sẽ là đường dẫn hoặc là stream
-    public static List<Job> importJobList(InputStream inputStream) throws IOException, InvalidExcelFileHeaderException {
-        List<Job> jobList = new ArrayList<>();
-
-        //1: create workbook from inputStream
-        Workbook workbook = new XSSFWorkbook(inputStream);
-        Sheet sheet = workbook.getSheetAt(0);
-
-        //2: read and confirm whether first row matches template
-        if (sheet.getRow(0).getLastCellNum() == JOB_LIST_HEADER.length) {
-            for (int i = 0; i < sheet.getRow(0).getLastCellNum(); i++) {
-                if (!sheet.getRow(0).getCell(i).getStringCellValue().equals(JOB_LIST_HEADER[i])) {
-                    throw new InvalidExcelFileHeaderException(JOB_LIST_HEADER);
-                }
-            }
-        }
-
-        for (int i = 1; i < sheet.getLastRowNum(); i++) {
-            Row row = sheet.getRow(i);
-
-            //Verify all cell in row have required information
-
-        }
-
-
-        //Hướng đi:
-        //1: Kiểm tra xem hàng đầu tiên có đúng với format ko, sai return
-        //2: đi từ hàng tiếp theo đến hàng cuối có dữ liệu
-        //2.5: các hàng ko có đầy đủ dữ liệu -> skip
-        //3: thêm vào db
-
-        return jobList;
     }
 }
