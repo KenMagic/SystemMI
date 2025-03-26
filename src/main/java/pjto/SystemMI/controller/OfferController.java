@@ -1,5 +1,8 @@
 package pjto.SystemMI.controller;
 
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.WebDataBinder;
@@ -10,8 +13,10 @@ import pjto.SystemMI.model.Role;
 import pjto.SystemMI.service.CandidateService;
 import pjto.SystemMI.service.InterviewScheduleService;
 import pjto.SystemMI.service.OfferService;
+import pjto.SystemMI.util.ExcelUtil;
 import pjto.SystemMI.service.UserService;
 
+import java.io.IOException;
 import java.beans.PropertyEditorSupport;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -129,5 +134,58 @@ public class OfferController {
                 setValue(LocalDate.parse(text, dateFormatter));
             }
         });
+    }
+
+    @GetMapping("/export")
+    private String showExportOfferForm(Model model) {
+        model.addAttribute("content", "export-offer");
+        model.addAttribute("tittle", "Export Offer");
+        return "home-layout";
+    }
+
+//TODO: VALIDATE DATE BEFORE DOWNLOADING
+//    @PostMapping("/export")
+//    private String processExportOfferRequest(@RequestParam("startDate") LocalDate startDate,
+//                                             @RequestParam("endDate") LocalDate endDate,
+//                                             Model model,
+//                                             HttpServletRequest request) {
+//        if (startDate.isAfter(endDate)) {
+//            model.addAttribute("error", "Start date cannot be after end date !");
+//            return "export-offer-test";
+//        }
+//
+//        //Before sending to download, check if there is offer between dates first
+//
+//        //redirect to actual download
+//        request.setAttribute(
+//                View.RESPONSE_STATUS_ATTRIBUTE, HttpStatus.TEMPORARY_REDIRECT);
+//        return "redirect:/download-offer";
+//    }
+
+    //TODO: ADD MULTIPLE EXTENSION SUPPORT: XLSX, XLS, CSV
+    @PostMapping("/export")
+    private ResponseEntity<Resource> testDownload(@RequestParam("startDate") LocalDate startDate,
+                                                  @RequestParam("endDate") LocalDate endDate) throws IOException {
+        //Expected format: OfferList-<startDate>_<endDate>
+        String fileName = "OfferList-" + startDate + "_" + endDate + ".xlsx";
+        List<Offer> offers = offerService.getAllOffers();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType
+                .parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") //.xlsx
+        );
+        headers.setContentDisposition(ContentDisposition
+                .attachment()
+                .filename(fileName)
+                .build()
+        );
+
+        ByteArrayResource resource = new ByteArrayResource(
+                ExcelUtil.exportOfferList(offers).readAllBytes()
+        );
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(resource);
     }
 }
