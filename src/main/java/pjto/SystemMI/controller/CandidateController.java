@@ -25,10 +25,7 @@ import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import pjto.SystemMI.model.Candidate;
-import pjto.SystemMI.model.Role;
-import pjto.SystemMI.model.Skill;
-import pjto.SystemMI.model.User;
+import pjto.SystemMI.model.*;
 import pjto.SystemMI.service.CandidateService;
 import pjto.SystemMI.service.CandidateSkillService;
 import pjto.SystemMI.service.SkillService;
@@ -81,7 +78,6 @@ public class CandidateController {
         //add status
         status = new ArrayList<>();
         status.add("Open");
-        status.add("Waiting for interview");
         status.add("Interviewed");
         status.add("Offered");
         status.add("Failed");
@@ -120,7 +116,29 @@ public class CandidateController {
 
 
     @GetMapping("/{id}")
-    public String viewCandidate(@PathVariable("id") long id, Model model) {
+    public String viewCandidate(@PathVariable("id") long id, Model model, RedirectAttributes redirectAttribute) {
+        if (candidateService.getCandidate(id)== null)
+        {
+            redirectAttribute.addFlashAttribute("errorMessage", "Candidate not found");
+            return "redirect:/candidate/candidate-list";
+        }
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (((UserDetails)principal).getAuthorities().stream().anyMatch(role -> role.getAuthority().equalsIgnoreCase("ROLE_INTERVIEWER"))) {
+            boolean found = false;
+            List<InterviewSchedule> schedule = candidateService.getCandidate(id).getInterviewSchedules();
+            for(InterviewSchedule i : schedule)
+            {
+                if (i.getInterviewer().equals(((UserDetails) principal).getUsername()))
+                {
+                    found = true;
+                }
+            }
+            if (!found)
+            {
+                redirectAttribute.addFlashAttribute("errorMessage", "You are not assigned to this candidate");
+                return "redirect:/candidate/candidate-list";
+            }
+        }
         Candidate candidate = candidateService.getCandidate(id);
         model.addAttribute("candidate", candidate);
         List<Skill> skills = candidateSkillService.findSkillsByCandidateId(Long.valueOf(id));
@@ -308,7 +326,6 @@ public class CandidateController {
             throw new RuntimeException("File not found: " + filename);
         }
     }
-
 
     private String saveResumeFile(MultipartFile resume) {
         if (resume.isEmpty()) {
