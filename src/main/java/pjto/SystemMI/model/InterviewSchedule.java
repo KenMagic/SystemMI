@@ -3,6 +3,8 @@ package pjto.SystemMI.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Type;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -14,7 +16,9 @@ public class InterviewSchedule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String title;
+    @Column(name = "interviewer", columnDefinition = "VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
     private String interviewer;
     private LocalDate scheduleDate;  // Add day
     private LocalTime startTime;  // Start time

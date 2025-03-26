@@ -43,7 +43,6 @@ public class InterviewScheduleController {
     @GetMapping("/new")
     public String showAddForm(Model model) {
         InterviewSchedule schedule = new InterviewSchedule();
-        schedule.setStatus("Open");
 
         // Lấy danh sách ứng viên và truyền vào model
         List<Candidate> candidates = candidateService.getCandidates();
@@ -55,7 +54,8 @@ public class InterviewScheduleController {
 
     @PostMapping("/save")
     public String saveInterviewSchedule(@ModelAttribute InterviewSchedule schedule, Model model) {
-        schedule.setStatus("New"); // ✅ Đặt mặc định là "New"
+        schedule.setStatus("New");
+        // ✅ Đặt mặc định là "New"
         service.save(schedule);
         return "redirect:/interviews";
     }
@@ -111,7 +111,10 @@ public class InterviewScheduleController {
     }
     @PostMapping("/update")
     public String updateSchedule(@ModelAttribute("schedule") InterviewSchedule schedule) {
+        String n = "đây là "+schedule.getInterviewer();
+        System.out.println(n) ;
         service.updateSchedule(schedule.getId(), schedule);
+
         return "redirect:/interviews";
     }
 
