@@ -63,4 +63,7 @@ public class Job {
     public void setTransientSkills(List<Skill> transientSkills) {
         this.transientSkills = transientSkills;
     }
+
+    @OneToMany(mappedBy = "job", cascade = CascadeType.ALL)
+    private List<Candidate> candidates;
 }
