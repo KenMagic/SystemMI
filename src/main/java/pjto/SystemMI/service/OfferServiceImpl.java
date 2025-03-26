@@ -37,9 +37,15 @@ public class OfferServiceImpl implements OfferService {
             existingOffer.setDepartment(offer.getDepartment());
             existingOffer.setNotes(offer.getNotes());
             existingOffer.setStatus(offer.getStatus());
+
+            existingOffer.setContractStart(offer.getContractStart());
+            existingOffer.setContractEnd(offer.getContractEnd());
+            existingOffer.setDueDate(offer.getDueDate());
+
             return offerRepository.save(existingOffer);
         }).orElse(null);
     }
+
 
     @Override
     public List<String> getApprovers() {

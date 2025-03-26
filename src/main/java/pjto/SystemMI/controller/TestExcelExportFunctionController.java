@@ -107,9 +107,9 @@ public class TestExcelExportFunctionController {
 
             offer.setInterviewInfo("Interviewer " + i);
 
-            offer.setContractStart(Date.from(LocalDate.now().plusDays(i).atStartOfDay(ZoneId.systemDefault()).toInstant()));
+            //offer.setContractStart(Date.from(LocalDate.now().plusDays(i).atStartOfDay(ZoneId.systemDefault()).toInstant()));
 
-            offer.setContractEnd(Date.from(LocalDate.now().plusWeeks(i).atStartOfDay(ZoneId.systemDefault()).toInstant()));
+            //offer.setContractEnd(Date.from(LocalDate.now().plusWeeks(i).atStartOfDay(ZoneId.systemDefault()).toInstant()));
 
             offer.setBasicSalary(random.nextDouble(1_000, 999_999_999));
 
