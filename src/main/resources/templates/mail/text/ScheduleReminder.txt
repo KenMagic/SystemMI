@@ -1,0 +1,18 @@
+Dear [(${recipientFullname})],
+
+You have an interview scheduled [# th:if="${isToday}"]TODAY[/][# th:unless="${isToday}"]on [(${#temporals.format(interviewSchedule.getScheduleDate(), 'dd/MMM/yyyy')})][/] as follows:
+
+    - Interview time: From [(${#temporals.format(interviewSchedule.getStartTime(), 'HH:mm')})] to [(${#temporals.format(interviewSchedule.getEndTime(), 'HH:mm')})]
+    - Candidate: [(${interviewSchedule.getCandidate().getFullName()})]
+    - Position: [(${interviewSchedule.getJob()})]
+    - Meeting ID: [(${interviewSchedule.getMeetingID()})]
+    - Interview detail: [(${interviewDetailUrl})]
+
+The candidate's CV is attached to this email.
+
+If you have any questions or need assistance, feel free to reach out to our support team.
+
+Thank you for your time, and we wish you a productive interview.
+
+Best Regards,
+IMS Team

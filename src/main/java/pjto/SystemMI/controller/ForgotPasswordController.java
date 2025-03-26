@@ -12,15 +12,15 @@ import pjto.SystemMI.service.UserService;
 import java.util.regex.Pattern;
 
 @Controller
-public class ResetPasswordController {
-    private static final String REGEX_EXP = "^(?=.*[A-Za-z])(?=.*[0-9])(?=\\S+$).{7,}$";
+public class ForgotPasswordController {
+    private static final String VALID_PASSWORD_REGEX_EXP = "^(?=.*[A-Za-z])(?=.*[0-9])(?=\\S+$).{7,}$";
     private final ResetPasswordService resetPasswordService;
     private final UserService userService;
     private final ResetTokenService resetTokenService;
 
-    public ResetPasswordController(ResetPasswordService resetPasswordService,
-                                   UserService userService,
-                                   ResetTokenService resetTokenService) {
+    public ForgotPasswordController(ResetPasswordService resetPasswordService,
+                                    UserService userService,
+                                    ResetTokenService resetTokenService) {
         this.resetPasswordService = resetPasswordService;
         this.userService = userService;
         this.resetTokenService = resetTokenService;
@@ -66,10 +66,10 @@ public class ResetPasswordController {
 
         if (!resetTokenService.isValidToken(token)) {
             model.addAttribute("isValidToken", false);
-            return "reset-password";
+            return "login";
         }
 
-        if (!Pattern.matches(REGEX_EXP, password)) {
+        if (!Pattern.matches(VALID_PASSWORD_REGEX_EXP, password)) {
             model.addAttribute("errorMessage",
                     "Password must contain at least one letter, one number, and at least seven characters long");
             return "reset-password";
@@ -87,6 +87,6 @@ public class ResetPasswordController {
 
         model.addAttribute("isSuccess", true);
 
-        return "reset-password";
+        return "login";
     }
 }

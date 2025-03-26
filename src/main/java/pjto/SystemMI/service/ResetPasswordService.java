@@ -21,6 +21,7 @@ public class ResetPasswordService {
         this.resetTokenService = resetTokenService;
     }
 
+    //TODO: CHANGE TO FULLNAME INSTEAD OF USERNAME
     public void processPasswordResetRequest(String email) {
         String newTokenString = generateRandomToken();
         String username = userService.getUsernameByEmail(email);
