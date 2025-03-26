@@ -255,4 +255,12 @@ public class Candidate {
 
     @OneToMany(mappedBy = "candidate", cascade = CascadeType.ALL)  // mappedBy phải trùng với tên thuộc tính trong InterviewSchedule
     private List<InterviewSchedule> interviewSchedules;
+
+    @ManyToOne
+    @JoinColumn(name="id")
+    private Job job;
+
+    public List<InterviewSchedule> getInterviewSchedules() {
+        return interviewSchedules;
+    }
 }
