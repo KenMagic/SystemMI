@@ -19,10 +19,10 @@
             <div class="col-md-1">
                 <button type="submit" class="btn btn-primary">Search</button>
             </div>
-            <div class="col-md-1">
+            <div sec:authorize="!hasRole('INTERVIEWER')" class="col-md-1">
                 <a href="/job/add-job" class="btn btn-success">Add New</a>
             </div>
-            <div class="col-md-1">
+            <div sec:authorize="!hasRole('INTERVIEWER')" class="col-md-1">
                 <a href="/job/export" class="btn btn-success">Export</a>
             </div>
         </form>
@@ -38,7 +38,9 @@
                     <th class="col-md-1">End Date</th>
                     <th class="col-md-1">Level</th>
                     <th class="col-md-1">Status</th>
-                    <th class="col-md-3">Action</th>
+                    <th th:class="${#authorization.expression('hasRole(''INTERVIEWER'')')} ? 'col-md-1' : 'col-md-3'">
+                        Action
+                    </th>
                 </tr>
                 </thead>
                 <tbody>
@@ -70,11 +72,11 @@
                            class="btn btn-sm btn-info">👁️ View</a>
 
                         <!-- Edit Button -->
-                        <a th:href="@{/job/job-edit/{id}(id=${job.id})}"
+                        <a sec:authorize="!hasRole('INTERVIEWER')" th:href="@{/job/job-edit/{id}(id=${job.id})}"
                            class="btn btn-sm btn-warning">✏️ Edit</a>
 
                         <!-- Delete Button -->
-                        <a th:href="@{/job/delete/{id}(id=${job.id})}" class="btn btn-sm btn-danger delete-btn"
+                        <a sec:authorize="!hasRole('INTERVIEWER')" th:href="@{/job/delete/{id}(id=${job.id})}" class="btn btn-sm btn-danger delete-btn"
                         >🗑️ Delete</a>
                     </td>
                 </tr>

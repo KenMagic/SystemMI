@@ -49,6 +49,7 @@ public class JobServiceImpl implements JobService {
             job.setLevel(jobDetails.getLevel());
             job.setWorkingAddress(jobDetails.getWorkingAddress());
             job.setBenefits(jobDetails.getBenefits());
+            job.setLastUpdatedDate(jobDetails.getLastUpdatedDate());
             return jobRepository.save(job);
         }).orElseThrow(() -> new RuntimeException("Job not found"));
     }

@@ -1,70 +1,105 @@
 package pjto.SystemMI.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.Offer;
+import pjto.SystemMI.service.CandidateService;
+import pjto.SystemMI.service.InterviewScheduleService;
 import pjto.SystemMI.service.OfferService;
 
-import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/offers")
 public class OfferController {
 
     private final OfferService offerService;
+    private final InterviewScheduleService interviewScheduleService;
+    private final CandidateService candidateService;
 
-    public OfferController(OfferService offerService) {
+    public OfferController(OfferService offerService, InterviewScheduleService interviewScheduleService, CandidateService candidateService) {
         this.offerService = offerService;
+        this.interviewScheduleService = interviewScheduleService;
+        this.candidateService = candidateService;
     }
 
     @GetMapping
-    public String getAllOffers(Model model) {
+    public String listOffers(Model model) {
         List<Offer> offers = offerService.getAllOffers();
         model.addAttribute("offers", offers);
-        model.addAttribute("offer", new Offer());
-        return "offer";
+        model.addAttribute("content", "offer");
+        model.addAttribute("tittle", "Offer");
+        return "home-layout";
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Offer> getOfferById(@PathVariable Long id) {
-        return offerService.viewOffer(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public String viewOfferDetail(@PathVariable Long id, Model model) {
+        Optional<Offer> offer = offerService.viewOffer(id);
+        if (offer.isPresent()) {
+            model.addAttribute("offer", offer.get());
+            model.addAttribute("interviewNote", offer.get().getInterviewSchedule() != null ?
+                    offer.get().getInterviewSchedule().getNote() : "No Note Available");
+            model.addAttribute("content", "offer-detail");
+            model.addAttribute("tittle", "View Offer Detail");
+            return "home-layout";
+        } else {
+            model.addAttribute("error", "Offer not found!");
+            return "redirect:/offers";
+        }
     }
 
-    @PostMapping
-    public String createOffer(@ModelAttribute Offer offer) {
-        offerService.createOffer(offer);
-        return "redirect:/offers";
-    }
-
-    @PostMapping("/{id}")
-    public String updateOffer(@PathVariable Long id, @ModelAttribute Offer offer) {
-        offerService.updateOffer(id, offer);
-        return "redirect:/offers";
-    }
-
-    @GetMapping("/delete/{id}")
-    public String deleteOffer(@PathVariable Long id) {
-        offerService.deleteOffer(id);
-        return "redirect:/offers";
-    }
     @GetMapping("/add")
     public String showCreateOfferForm(Model model) {
         model.addAttribute("offer", new Offer());
+        model.addAttribute("candidates", candidateService.getCandidates());
+        model.addAttribute("content", "offer-add");
+        model.addAttribute("tittle", "Add Offer");
+        return "home-layout";
+    }
 
-        model.addAttribute("candidates", Arrays.asList("Nguyễn Văn A", "Trần Thị B", "Lê Quốc C"));
-        model.addAttribute("positions", Arrays.asList("Software Engineer", "Data Analyst", "HR Manager"));
-        model.addAttribute("approvers", Arrays.asList("Trần Minh B", "Lê Thanh C", "Phạm Văn D"));
-        model.addAttribute("contractTypes", Arrays.asList("Full-time", "Part-time", "Contract"));
-        model.addAttribute("levels", Arrays.asList("Junior", "Mid", "Senior"));
-        model.addAttribute("departments", Arrays.asList("IT", "HR", "Finance", "Marketing"));
-        model.addAttribute("recruiters", List.of("Dairy", "Assigned to me"));
+    @PostMapping
+    public String createOffer(@ModelAttribute Offer offer, Model model) {
+        try {
+            offerService.createOffer(offer);
+            return "redirect:/offers";
+        } catch (Exception e) {
+            model.addAttribute("error", "Failed to create offer: " + e.getMessage());
+            model.addAttribute("offer", offer);
+            return "home-layout";
+        }
+    }
 
-        return "offer-add";
+    @GetMapping("/edit/{id}")
+    public String showEditOfferForm(@PathVariable Long id, Model model) {
+        Optional<Offer> offer = offerService.viewOffer(id);
+        if (offer.isPresent()) {
+            Offer existingOffer = offer.get();
+            model.addAttribute("offer", existingOffer);
+            model.addAttribute("candidates", candidateService.getCandidates());
+            model.addAttribute("approvers", offerService.getApprovers());
+            model.addAttribute("contractTypes", offerService.getContractTypes());
+            model.addAttribute("recruiters", offerService.getRecruiters());
+            model.addAttribute("content", "offer-edit");
+            model.addAttribute("tittle", "Edit Offer");
+            return "home-layout";
+        } else {
+            model.addAttribute("error", "Offer not found!");
+            return "redirect:/offers";
+        }
+    }
+
+    @PostMapping("/edit/{id}")
+    public String updateOffer(@PathVariable Long id, @ModelAttribute Offer offer, Model model) {
+        try {
+            offerService.updateOffer(id, offer);
+            return "redirect:/offers";
+        } catch (Exception e) {
+            model.addAttribute("error", "Failed to update offer: " + e.getMessage());
+            model.addAttribute("offer", offer);
+            return "home-layout";
+        }
     }
 }

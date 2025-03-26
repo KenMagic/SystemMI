@@ -63,4 +63,9 @@ public class Offer {
 
     @Column(name = "status")
     private String status;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "interview_id")
+    private InterviewSchedule interviewSchedule;
+
 }

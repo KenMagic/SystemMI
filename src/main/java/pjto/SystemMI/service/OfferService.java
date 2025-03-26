@@ -7,10 +7,13 @@ import java.util.Optional;
 
 public interface OfferService {
     List<Offer> getAllOffers();
-    Offer getOfferById(Long id);
     Offer createOffer(Offer offer);
     Offer updateOffer(Long id, Offer offer);
     void deleteOffer(Long id);
     Optional<Offer> viewOffer(Long id);
     List<Offer> getPendingOffers();
+
+    List<String> getApprovers();
+    List<String> getContractTypes();
+    List<String> getRecruiters();
 }

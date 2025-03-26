@@ -42,10 +42,8 @@ public class AdminController {
 
     @GetMapping("/test1")
     public String test(Model model) {
-        model.addAttribute("tittle", "");
 
-        model.addAttribute("content", "");
-        return "home-layout";
+        return "test-char-bar";
     }
 
     @GetMapping("/home")
