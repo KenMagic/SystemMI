@@ -1,8 +1,8 @@
 <div th:fragment="content">
-    <div class="container mt-5" style="padding: 0">
+    <div class="container " style="padding: 0">
         <div class="row">
             <!-- Profile Image Card -->
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <div class="card text-center p-4 position-relative">
                     <div class="position-relative d-inline-block">
                         <img id="previewImage" th:src="@{'http://localhost:9090/profile/image'}"
@@ -21,14 +21,16 @@
                     <div class="mt-3">
 
                     </div>
-                    <input type="file" id="fileInput" class="form-control mt-2" accept="image/*">
-                    <button class="btn btn-upload mt-2" onclick="uploadImage()">Upload</button>
+                    <input style="display: none" type="file" id="fileInput" class="form-control mt-2" accept="image/*">
+                    <button id="cancelImageBtn1" class="btn btn-cancel-up mt-2 d-none" onclick="deleteCurrent()">Cancel
+                        Image
+                    </button>
                     <p class="text-muted">JPG, GIF, or PNG. Max size 800KB</p>
                 </div>
             </div>
 
             <!-- Profile Information -->
-            <div class="col-md-8">
+            <div class="col-md-9">
                 <div class="card p-4">
                     <h2>General Information</h2>
                     <div class="row mb-3">
@@ -89,13 +91,31 @@
                             <input type="text" class="form-control" id="note" name="note">
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-save" onclick="saveChange()">Save All</button>
+
+                    <div class="row mb-3" style="margin-top: 30px">
+                        <div class="col d-flex justify-content-between">
+                            <div>
+                                <button id="cancelChangesBtn" class="btn btn-danger  px-4 py-2 me-4"
+                                        onclick="cancelChanges()">Cancel Changes
+                                </button>
+                                <button id="cancelImageBtn" class="btn btn-danger  px-4 py-2 d-none me-2"
+                                        onclick="deleteCurrent()">Cancel Image
+                                </button>
+
+                            </div>
+                            <button type="submit" class="btn btn-save  px-4 py-2"
+                                    onclick="saveChange()">Save All
+                            </button>
+                        </div>
+                    </div>
+
+
                 </div>
             </div>
         </div>
     </div>
     <style>
-        .btn-upload {
+        .btn-cancel-up {
             background: linear-gradient(45deg, #f58529, #fd1d1d, #fcb045);
             color: white;
             font-weight: bold;
@@ -106,14 +126,20 @@
             transition: all 0.3s ease;
         }
 
-        .btn-instagram:hover {
-            transform: scale(1.05);
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
-        }
+        .btn-save {
+            background: linear-gradient(45deg, #f58529, #fd1d1d, #fcb045);
+            color: white;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
 
-        .btn-instagram:focus {
-            outline: none;
         }
+     .content{
+         background-color: white;
+     }
 
         .btn-edit {
             background-color: #f0f0f0;
@@ -129,8 +155,15 @@
             background-color: #ddd;
             color: #000;
         }
-    </style>
 
+        .btn {
+            border-radius: 30px;
+        }
+        .card{
+            border: none;
+
+        }
+    </style>
 
 
     <script>
@@ -159,15 +192,26 @@
                     [csrfHeader]: csrfToken
                 },
                 body: JSON.stringify(user)
-            })
-                .then(response => response.text())
-                .then(updatedUser => {
-                    alert(updatedUser);
-                })
-                .catch(error => {
-                    console.error("Error updating profile:", error);
+            }).then(response => {
+                if (response.ok) {
+                    response.text()
+                        .then(updatedUser => {
+                            let fileInput = document.getElementById("fileInput");
+                            if (fileInput.files.length > 0) {
+                                uploadImage();
+                                deleteCurrent();
+                            }
+
+                            alert(updatedUser);
+                        })
+                        .catch(error => {
+                            console.error("Error updating profile:", error);
+                            alert("Failed to update profile.");
+                        });
+                } else {
                     alert("Failed to update profile.");
-                });
+                }
+            });
         }
     </script>
 
@@ -195,7 +239,6 @@
             })
                 .then(response => response.text())
                 .then(data => {
-                    alert(data);
                     loadUserImage(); // Cập nhật ảnh sau khi upload
                 })
                 .catch(error => console.error("Error:", error));
@@ -211,6 +254,32 @@
     </script>
 
     <script>
+        function cancelChanges() {
+            fetch('http://localhost:9090/profile/api/infor')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to load profile');
+                    }
+                    return response.json();
+                })
+                .then(user => {
+                    // Reset lại giá trị input về dữ liệu từ API
+                    document.getElementById("fullName").value = user.fullName || '';
+                    document.getElementById("created").value = user.created || '';
+                    document.getElementById("birthday").value = user.dateOfBirth || '';
+                    document.getElementById("age").value = calculateAge(user.dateOfBirth);
+                    document.getElementById("email").value = user.email || '';
+                    document.getElementById("phone").value = user.phone || '';
+                    document.getElementById("address").value = user.address || '';
+                    document.getElementById("department").value = user.department || '';
+                    document.getElementById("role").value = user.role || '';
+                    document.getElementById("note").value = user.note || '';
+                    document.getElementById("gender").value = user.gender || 'Other';
+                })
+                .catch(error => console.error("Error loading profile:", error));
+        }
+
+
         document.addEventListener("DOMContentLoaded", function () {
             fetch('http://localhost:9090/profile/api/infor')
                 .then(response => {
@@ -265,13 +334,30 @@
                 let reader = new FileReader(); // Tạo FileReader để đọc file
                 reader.onload = function (e) {
                     document.getElementById("previewImage").src = e.target.result;
-                    document.getElementById("saveImageBtn").classList.remove("d-none");
                 };
                 reader.readAsDataURL(file); // Đọc file ảnh dưới dạng URL
+
+                let cancelBtn = document.getElementById("cancelImageBtn");
+
+                if (file) {
+                    cancelBtn.classList.remove("d-none"); // Hiện nút nếu có file
+                } else {
+                    cancelBtn.classList.add("d-none"); // Ẩn nếu không có file
+                }
             } else {
                 loadUserImage();
             }
         });
+
+        function deleteCurrent() {
+            let fileInput = document.getElementById("fileInput");
+            let cancelBtn = document.getElementById("cancelImageBtn");
+            console.log('alo chạy ')
+            fileInput.value = ""; // Xóa file đã chọn
+            cancelBtn.classList.add("d-none");
+            loadUserImage();// Ẩn nút Cancel
+        }
+
 
     </script>
 

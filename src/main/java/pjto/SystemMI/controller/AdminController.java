@@ -22,7 +22,9 @@ import pjto.SystemMI.service.UserService;
 
 import java.io.IOException;
 import java.security.Principal;
-import java.util.Optional;
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.*;
 
 @Controller
 @RequestMapping("/admin")
@@ -59,7 +61,6 @@ public class AdminController {
                             @RequestParam(required = false) String role,
                             @RequestParam(defaultValue = "0") int page,
                             Model model) {
-
         Role roleEnum = null;
         if (role != null && !role.isEmpty()) {
             try {
@@ -116,54 +117,53 @@ public class AdminController {
 
     @PostMapping("/api/edit-infor")
     @ResponseBody
-    public ResponseEntity<String> updateUser(@RequestBody User user, @RequestParam(required = true) Long id) {
+    public ResponseEntity<?> updateUser(@RequestBody User user, @RequestParam Long id) {
         Optional<User> existingUserOpt = userService.findByIdop(id);
-        System.out.println(user.getRole());
-        System.out.println("đây id " + id);
-        System.out.println("đây " + user);
-
-        if (existingUserOpt.isPresent()) {
-            User existingUser = existingUserOpt.get();
-            if (user.getFullName() != null) existingUser.setFullName(user.getFullName());
-            if (user.getDateOfBirth() != null) existingUser.setDateOfBirth(user.getDateOfBirth());
-            existingUser.setPhone(user.getPhone());
-            if (user.getRole() != null) existingUser.setRole(user.getRole());
-            if (user.getEmail() != null) existingUser.setEmail(user.getEmail());
-            existingUser.setAddress(user.getAddress());
-            if (user.getGender() != null) existingUser.setGender(user.getGender());
-            existingUser.setNote(user.getNote());
-
-            //check exsited
-
-            Long idemail = userService.getIdByEmailExsist(user.getEmail());
-            if (idemail != null && idemail != existingUser.getId()) {
-                System.out.println("bị trung email roi ");
-                return ResponseEntity.badRequest().body("emailexsested");
-            }
-            Long idphone = userService.getIdByPhone(user.getPhone());
-            if (idphone != null && idphone != existingUser.getId()) {
-                return ResponseEntity.badRequest().body("phoneexsisted");
-            }
-
-
-            userService.save(existingUser);
-            return ResponseEntity.ok("Cập nhật thành công!");
+        if (!existingUserOpt.isPresent()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Không tìm thấy người dùng!"));
         }
-        return ResponseEntity.badRequest().body("Không tìm thấy người dùng!");
+        User existingUser = existingUserOpt.get();
+        Map<String, String> errors = new HashMap<>();
+        Long idemail = userService.getIdByEmailExsist(user.getEmail());
+        if (idemail != null && !idemail.equals(existingUser.getId())) {
+            errors.put("email", "Email đã tồn tại!");
+        } else if (!user.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+            errors.put("email", "Email không đúng định dạng!");
+        }
+        // Kiểm tra số điện thoại đã tồn tại
+        Long idphone = userService.getIdByPhone(user.getPhone());
+        if (idphone != null && !idphone.equals(existingUser.getId())) {
+            errors.put("phone", "Số điện thoại đã tồn tại!");
+        } else if (!user.getPhone().matches("\\d{10,15}")) {
+            errors.put("phone", "Số điện thoại phải có từ 10 đến 15 chữ số!");
+        }
+        LocalDate today = LocalDate.now();
+        LocalDate birthDate = user.getDateOfBirth();
+        if (birthDate != null && Period.between(birthDate, today).getYears() < 18) {
+            errors.put("age", "Bạn phải trên 18 tuổi!");
+        }
+        if (!errors.isEmpty()) {
+            return ResponseEntity.badRequest().body(errors);
+        }
+        if (user.getFullName() != null) existingUser.setFullName(user.getFullName());
+        if (user.getDateOfBirth() != null) existingUser.setDateOfBirth(user.getDateOfBirth());
+        if (user.getPhone() != null) existingUser.setPhone(user.getPhone());
+        if (user.getRole() != null) existingUser.setRole(user.getRole());
+        if (user.getEmail() != null) existingUser.setEmail(user.getEmail());
+        if (user.getAddress() != null) existingUser.setAddress(user.getAddress());
+        if (user.getGender() != null) existingUser.setGender(user.getGender());
+        if (user.getNote() != null) existingUser.setNote(user.getNote());
+        userService.save(existingUser);
+        return ResponseEntity.ok(Map.of("message", "Cập nhật thành công!"));
     }
-
 
     @PostMapping("/api/upload/img_user")
     public ResponseEntity<String> handleFileUpload(@RequestParam("file") MultipartFile file, @RequestParam(required = true) Long id) {
         try {
             User user = userService.findById(id);
-
-
             byte[] imageBytes = file.getBytes();
-
             // Kiểm tra xem user đã có ảnh chưa
             Optional<UserImage> existingImage = userImageRepository.findByUser(user);
-
             if (existingImage.isPresent()) {
                 // Nếu đã có ảnh, cập nhật ảnh mới
                 UserImage userImage = existingImage.get();
@@ -212,7 +212,7 @@ public class AdminController {
     public String createUserAccount(Model model) {
         model.addAttribute("tittle", "Create Account");
 
-        model.addAttribute("content" ,"create-user-account");
+        model.addAttribute("content", "create-user-account");
         return "home-layout";
     }
 
@@ -229,50 +229,70 @@ public class AdminController {
 
     @PostMapping("/user/save-account")
     @ResponseBody
-    public ResponseEntity<String> reigister(@RequestBody User user) {
-        Optional<User> existingUserOpt = userService.findByEmail(user.getEmail());
-        if (!existingUserOpt.isPresent()) {
-            int num = 1;
-            PasswordGeneratorRandom passwordGeneratorRandom = new PasswordGeneratorRandom();
-            String baseUsername = passwordGeneratorRandom.generateUsername(user.getFullName());
-            String username = baseUsername;
+    public ResponseEntity<Map<String, String>> register(@RequestBody User user) {
+        Map<String, String> errors = new HashMap<>();
 
-            while (userService.findByUsername(username).isPresent()) {
-                username = baseUsername + num;
-                num++;
-            }
-            user.setUsername(username);
-
-
-
-            user.setPassword(PasswordGeneratorRandom.generatePassword());
-            System.out.println("mat khau la"+user.getPassword());
-            System.out.println("username  la"+username);
-
-            System.out.println();
-            System.out.println(user);
-            try{
-                emailService.sendNewUserCreatedEmail(user.getEmail(),user.getFullName(),user.getUsername(),user.getPassword());
-
-            } catch (Exception e) {
-                return ResponseEntity.badRequest().body("quá trình gửi mail gặp sự cố ");
-
-            }
-            try {
-                userService.registerUser(user);
-
-            }catch (Exception e) {
-                return ResponseEntity.badRequest().body("quá trình lưu thông tin gặp sự cố ");
-
-            }
-
-
-
-            System.out.println("user saved"+user);
-            return ResponseEntity.ok("đã gửi thông tin đến người dùng"+user.getFullName()+"với account :"+user.getUsername());
+        // Kiểm tra email đã tồn tại
+        if (userService.findByEmail(user.getEmail()).isPresent()) {
+            errors.put("email", "Email đã tồn tại!");
+        } else if (!user.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+            errors.put("email", "Email không đúng định dạng!");
         }
-        return ResponseEntity.badRequest().body("Email người dùng đã tồn tại!");
+
+        // Kiểm tra số điện thoại đã tồn tại
+        Long idphone = userService.getIdByPhone(user.getPhone());
+        if (idphone != null) {
+            errors.put("phone", "Số điện thoại đã tồn tại!");
+        } else if (!user.getPhone().matches("\\d{10,15}")) {
+            errors.put("phone", "Số điện thoại phải có từ 10 đến 15 chữ số!");
+        }
+
+        // Kiểm tra tuổi (>= 18)
+        LocalDate today = LocalDate.now();
+        LocalDate birthDate = user.getDateOfBirth();
+        if (birthDate != null && Period.between(birthDate, today).getYears() < 18) {
+            errors.put("age", "Tài khoản phải trên 18 tuổi!");
+        }
+
+        // Nếu có lỗi, trả về danh sách lỗi
+        if (!errors.isEmpty()) {
+            return ResponseEntity.badRequest().body(errors);
+        }
+
+        // Tạo username
+        int num = 1;
+        PasswordGeneratorRandom passwordGeneratorRandom = new PasswordGeneratorRandom();
+        String baseUsername = passwordGeneratorRandom.generateUsername(user.getFullName());
+        String username = baseUsername;
+
+        while (userService.findByUsername(username).isPresent()) {
+            username = baseUsername + num;
+            num++;
+        }
+        user.setUsername(username);
+        user.setPassword(PasswordGeneratorRandom.generatePassword());
+
+        // Gửi email
+        try {
+            emailService.sendNewUserCreatedEmail(user.getEmail(), user.getFullName(), user.getUsername(), user.getPassword());
+        } catch (Exception e) {
+            System.out.println("sự cố :");
+            System.out.println(e.getMessage());
+
+            return ResponseEntity.badRequest().body(Map.of("errors", "Quá trình gửi mail gặp sự cố!"));
+        }
+
+        // Lưu thông tin user
+        try {
+            userService.registerUser(user);
+        } catch (Exception e) {
+            System.out.println("sự cố :");
+            System.out.println(e.getMessage());
+
+            return ResponseEntity.badRequest().body(Map.of("errors", "Quá trình lưu thông tin gặp sự cố!"));
+        }
+
+        System.out.println("User saved: " + user);
+        return ResponseEntity.ok(Map.of("message", "Đã gửi thông tin đến người dùng " + user.getFullName() + " với account: " + user.getUsername()));
     }
-
-
 }
