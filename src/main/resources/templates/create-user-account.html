@@ -11,11 +11,13 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold">D.O.B</label>
                         <input type="date" class="form-control" name="dateOfBirth" required>
+                        <div id="ageError" class="text-danger"></div> <!-- Thêm dòng này -->
+
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Phone Number</label>
                         <input type="text" class="form-control" name="phone" placeholder="Your Phone Number" required>
-                        <div class="error-message text-danger small"></div>
+                        <div id="phoneError" class="text-danger"></div> <!-- Thêm dòng này -->
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Role</label>
@@ -42,6 +44,8 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold">Email</label>
                         <input type="email" class="form-control" name="email" placeholder="Your Email" required>
+                        <div id="emailError" class="text-danger"></div> <!-- Thêm dòng này -->
+
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Address</label>
@@ -83,7 +87,9 @@
 
             form.addEventListener("submit", function (event) {
                 event.preventDefault();
-
+                const submitButton = document.querySelector("#submitBtn");
+                submitButton.disabled = true;
+                submitButton.innerText = "Đang xử lý...";
                 // Thu thập dữ liệu form
                 const userData = new FormData(form);
                 let userObject = {};
@@ -100,17 +106,55 @@
                     body: JSON.stringify(userObject)
                 })
                     .then(response => response.json())
-                    .then(data => {
-                        console.log("Phản hồi từ server:", data);
-                        alert("Đã lưu thông tin và gửi đến account  !");
+                    .then(data => {  // Xóa thông báo lỗi cũ trước khi kiểm tra lỗi mới
+                        document.getElementById("emailError").innerText = "";
+                        document.getElementById("phoneError").innerText = "";
+                        document.getElementById("ageError").innerText = "";
+                       if(data.errors)
+                       {
+                           alert(data.errors.value);
+                       }
+
+                        if (data.message) {
+                            alert('cap nhap thanh cong roi ra');
+                        } else {
+                            showError(data)
+                        }
 
                     })
                     .catch(error => {
                         console.error("Lỗi:", error);
-                        alert("Lỗi khi lưu thông tin.");
-                    });
+                        alert("Lỗi khi lưu thông tin nè .");
+                    }).finally(() => {
+                    submitButton.disabled = false;
+                    submitButton.innerText = "Submit";
+                });
             });
+
+
         });
+
+        function showError(data){
+
+
+            if (data.email) {
+                document.getElementById("emailError").innerText = data.email;
+            }
+            if (data.phone) {
+                document.getElementById("phoneError").innerText = data.phone;
+            }
+            if(data.age){
+                document.getElementById("ageError").innerText = data.age;
+
+
+            }
+
+
+
+        }
+
+
+
     </script>
-    <script th:src="@{/js/validation-create-user.js}"></script>
+
 </div>

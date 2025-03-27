@@ -21,19 +21,23 @@
 
 <script>
     renderCharBar()
-    function renderCharBar() {
+    async function renderCharBar() {
+
 
 
         // 🔹 Dữ liệu số lượng job yêu cầu skill
-        const skillStats = {
-            "Java": 30,
-            "Spring Boot": 12,
-            "React": 10,
-            "JavaScript": 8,
-            "Python": 7,
-            "MySQL": 5,
-            "Docker": 3
-        };
+
+        const response = await fetch('/api/number-of-jobs-of-skills');
+
+        if (!response.ok) {
+            throw new Error(`Lỗi HTTP! Status: ${response.status}`);
+        }
+
+        const skillStats = await response.json();
+
+
+
+
 
         // 🔹 Phân loại màu theo số lượng yêu cầu
         function getColor(value) {
