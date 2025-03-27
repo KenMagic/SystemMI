@@ -19,6 +19,8 @@
                         <div class="col">
                             <label class="form-label">Birthday</label>
                             <input type="date" class="form-control" id="birthday" name="birthday" required>
+                            <div id="ageError" class="text-danger"></div> <!-- Thêm dòng này -->
+
                         </div>
                         <div class="col">
                             <label class="form-label">Age</label>
@@ -37,10 +39,13 @@
                         <div class="col">
                             <label class="form-label">Email</label>
                             <input type="email" class="form-control" id="email" name="email" required>
+                            <div id="emailError" class="text-danger"></div> <!-- Thêm dòng này -->
                         </div>
                         <div class="col">
                             <label class="form-label">Phone</label>
                             <input type="text" class="form-control" id="phone" name="phone" required>
+                            <div id="phoneError" class="text-danger"></div> <!-- Thêm dòng này -->
+
                         </div>
                     </div>
                     <div class="row mb-3">
@@ -102,11 +107,12 @@
         function saveChange() {
             let csrfToken = document.querySelector("meta[name='_csrf']").getAttribute("content");
             let csrfHeader = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+
             if (!csrfToken || !csrfHeader) {
                 console.error("CSRF token or header is missing!");
                 return;
             }
-            let birthday = document.getElementById("birthday").value;
+
             let user = {
                 role: document.getElementById("role").value,
                 fullName: document.getElementById("fullName").value,
@@ -118,6 +124,7 @@
                 note: document.getElementById("note").value,
                 gender: document.getElementById("gender").value
             };
+
             fetch(`http://localhost:9090/admin/api/edit-infor?id=${userId}`, {
                 method: "POST",
                 headers: {
@@ -126,41 +133,54 @@
                 },
                 body: JSON.stringify(user)
             })
-                .then(response => {
-                        if (response.ok) {
-                            alert("Bạn đã cập nhập thành công")
+                .then(response => response.json())
+                .then(data => {  // Xóa thông báo lỗi cũ trước khi kiểm tra lỗi mới
+                    document.getElementById("emailError").innerText = "";
+                    document.getElementById("phoneError").innerText = "";
+                    document.getElementById("ageError").innerText = "";
 
-                            response.text()
-                                .then(updatedUser => {
-                                        validateEmail(updatedUser);
-                                        validatePhone(updatedUser);
-
-
-                                    }
-                                )
-                        } else {
-                            response.text()
-                                .then(updatedUser => {
-                                        validateEmail(updatedUser);
-                                        validatePhone(updatedUser);
+                    document.getElementById("age").value = calculateAge(document.getElementById("birthday").value);
 
 
-                                    }
-                                )
-                                .catch(error => {
-                                    console.error("Error updating profile:", error);
-                                    alert("Failed to update profile.");
-                                });
-                        }
+                    if (data.message) {
+                        alert("Bạn đã cập nhật thành công!");
+                    } else {
+                        showError(data)
                     }
-                )
-        };
+                })
+                .catch(error => {
+                    console.error("Lỗi cập nhật:", error);
+                    alert("Có lỗi xảy ra khi cập nhật thông tin!");
+                });
+        }
+
+        function showError(data){
+
+
+            if (data.email) {
+                document.getElementById("emailError").innerText = data.email;
+            }
+            if (data.phone) {
+                document.getElementById("phoneError").innerText = data.phone;
+            }
+            if(data.age){
+                document.getElementById("ageError").innerText = data.age;
+
+
+            }
+
+
+
+        }
+
+
+
+
+
     </script>
 
     <script>
         function uploadImage() {
-
-
             let fileInput = document.getElementById("fileInput");
             if (fileInput.files.length === 0) {
                 alert("Please select an image first.");
@@ -267,45 +287,6 @@
 
     </script>
 
-    <script>
-        function validateEmail(mes) {
-            let emailField = document.getElementById("email");
-            let errorDiv = emailField.nextElementSibling; // Lấy div hiển thị lỗi nếu có
-
-            if (mes.trim() === "emailexsested") {
-                if (!errorDiv || !errorDiv.classList.contains("error-message")) {
-                    errorDiv = document.createElement("div");
-                    errorDiv.className = "emailva error-message text-danger small";
-                    emailField.after(errorDiv);
-                }
-                errorDiv.textContent = "Email người dùng đã tồn tại";
-            } else {
-                if (errorDiv) {
-                    errorDiv.remove();
-                }
-
-            }
-        }
-
-        function validatePhone(mes) {
-            let phoneField = document.getElementById("phone");
-            let errorDiv = phoneField.nextElementSibling; // Lấy div hiển thị lỗi nếu có
-
-            if (mes.trim() === "phoneexsisted") {
-                if (!errorDiv || !errorDiv.classList.contains("error-message")) {
-                    errorDiv = document.createElement("div");
-                    errorDiv.className = "phoneva error-message text-danger small";
-                    phoneField.after(errorDiv);
-                }
-                errorDiv.textContent = "số điện thoại đã tồn tại ";
-            } else {
-
-                if (errorDiv) {
-                    errorDiv.remove();
-                }
-            }
-        }
-    </script>
 </div>
 
 
