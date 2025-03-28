@@ -1,12 +1,11 @@
 package pjto.SystemMI.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Skill;
 import pjto.SystemMI.repository.JobSkillRepository;
+import pjto.SystemMI.service.ChartDescriptionService;
 import pjto.SystemMI.service.JobSkillService;
 
 import java.time.LocalDate;
@@ -20,12 +19,27 @@ import java.util.stream.Collectors;
 public class ApiController {
     private final JobSkillRepository jobSkillRepository;
     private final JobSkillService jobSkillService;
+    private final ChartDescriptionService chartDescriptionService;
+
 
     @Autowired
-    public ApiController(JobSkillRepository jobSkillRepository, JobSkillService jobSkillService) {
+    public ApiController(JobSkillRepository jobSkillRepository,
+                         JobSkillService jobSkillService,
+                         ChartDescriptionService chartDescriptionService) {
         this.jobSkillRepository = jobSkillRepository;
         this.jobSkillService = jobSkillService;
+        this.chartDescriptionService = chartDescriptionService;
     }
+
+    @PostMapping("/describe")
+    public ResponseEntity<String> getChartDescription(@RequestBody Map<String, Object> requestData) {
+        System.out.println("📥 Request Data: " + requestData);
+
+        String description = chartDescriptionService.getChartDescription(requestData);
+
+        return ResponseEntity.ok(description);
+    }
+
 
     // Tạo endpoint REST API chung
 
