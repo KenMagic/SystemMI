@@ -3,6 +3,12 @@ spring:
     name: SystemMI
 
 
+  data:
+    redis:
+      url: rediss://AbWxAAIjcDEyMjk4MDcxNzFhY2U0YzNhODdiZGQ5MmNiZTAzZTVmOXAxMA@tough-swan-46513.upstash.io:6379
+
+
+
   web:
     resources:
       static-locations: classpath:/static/
