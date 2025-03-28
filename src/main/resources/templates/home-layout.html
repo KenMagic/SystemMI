@@ -19,47 +19,53 @@
             }
 
 
-            let managerTog = 'close';
+            // Lưu trạng thái của submenu khi mở hoặc đóng
             function saveState() {
-                let submenu = document.getElementById("managerSubmenu");
-                let isHidden = submenu.classList.contains("d-none");
-                localStorage.setItem('managerTog', isHidden ? 'close' : 'open');
+                // Lưu trạng thái của cả hai submenu (manager và analyst)
+                let managerSubmenu = document.getElementById("managerSubmenu");
+                let analystSubmenu = document.getElementById("analystSubmenu");
+
+                localStorage.setItem('managerSubmenuState', managerSubmenu.classList.contains("d-none") ? 'closed' : 'open');
+                localStorage.setItem('analystSubmenuState', analystSubmenu.classList.contains("d-none") ? 'closed' : 'open');
             }
 
-
-            // Khi trang load lại, lấy trạng thái đã lưu
+            // Khôi phục trạng thái của submenu khi trang được tải lại
             document.addEventListener("DOMContentLoaded", function () {
-                let submenu = document.getElementById("managerSubmenu");
-                let savedState = localStorage.getItem('managerTog');
+                let managerSubmenu = document.getElementById("managerSubmenu");
+                let analystSubmenu = document.getElementById("analystSubmenu");
 
-                if (submenu) {
-                    if (savedState === 'open') {
-                        submenu.classList.remove("d-none");
-                    } else {
-                        submenu.classList.add("d-none");
-                    }
+                // Lấy trạng thái của submenu từ localStorage
+                let managerState = localStorage.getItem('managerSubmenuState');
+                let analystState = localStorage.getItem('analystSubmenuState');
+
+                if (managerState === 'open') {
+                    managerSubmenu.classList.remove("d-none");
+                } else {
+                    managerSubmenu.classList.add("d-none");
                 }
+
+                if (analystState === 'open') {
+                    analystSubmenu.classList.remove("d-none");
+                } else {
+                    analystSubmenu.classList.add("d-none");
+                }
+
+                // Đánh dấu các mục đang được chọn
+                let path = window.location.pathname;
+                let navLinks = document.querySelectorAll(".nav-link");
+
+                navLinks.forEach(link => {
+                    if (link.getAttribute("href") === path) {
+                        link.classList.add("active");
+                    }
+                });
             });
 
 
-            document.addEventListener("DOMContentLoaded", function () {
-            // Lấy đường dẫn hiện tại
-            let path = window.location.pathname;
-
-            // Lấy danh sách tất cả các mục trên sidebar
-            let navLinks = document.querySelectorAll(".nav-link");
-
-            navLinks.forEach(link => {
-            if (link.getAttribute("href") === path) {
-            link.classList.add("active");
-        }
-        });
-        });
 
 
 
-
-    function toggleSidebar() {
+            function toggleSidebar() {
             let sidebar = document.getElementById("sidebar");
             let content = document.getElementById("content");
             sidebar.classList.toggle("collapsed");
@@ -222,11 +228,24 @@
                 <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
             </a>
         </li>
+        <!-- Analyst -->
         <li class="nav-item">
-            <a class="nav-link" th:href="@{/analyst/page}" id="analyst">
-                <i class="bi bi-bar-chart" ></i> <span>Analyst</span>
+            <a class="nav-link" href="#" onclick="toggleSubmenu('analystSubmenu');saveState()">
+                <i class="bi bi-bar-chart"></i> <span>Analyst</span>
             </a>
+            <ul id="analystSubmenu" class="nav flex-column ps-3 d-none">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/analyst/page}"><i class="bi bi-people submenu-icon"></i>
+                        <span>Interviews & Offers</span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/analyst/page/job}"><i class="bi bi-building submenu-icon"></i>
+                        <span>Skills in Job</span></a>
+                </li>
+            </ul>
         </li>
+
+
     </ul>
     <h5 class="main-detail">Notifications</h5>
     <ul class="nav flex-column">
