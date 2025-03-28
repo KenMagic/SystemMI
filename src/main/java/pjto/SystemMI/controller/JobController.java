@@ -11,20 +11,17 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import pjto.SystemMI.model.Job;
-import pjto.SystemMI.model.JobSkill;
-import pjto.SystemMI.model.Skill;
-import pjto.SystemMI.model.User;
-import pjto.SystemMI.repository.JobRepository;
-import pjto.SystemMI.repository.JobSkillRepository;
-import pjto.SystemMI.repository.SkillRepository;
-import pjto.SystemMI.repository.UserRepository;
+import org.springframework.web.multipart.MultipartFile;
+import pjto.SystemMI.model.*;
+import pjto.SystemMI.repository.*;
 import pjto.SystemMI.service.JobService;
 import pjto.SystemMI.service.SkillService;
+import pjto.SystemMI.util.JobExcelImportUtil;
 import pjto.SystemMI.util.JobExcelUtil;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -37,14 +34,24 @@ import java.util.Optional;
 @Controller
 @RequestMapping("/job")
 public class JobController {
-    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    //List Status
     List<String> status;
+
+    //Service and repository
     @Autowired
     private JobService jobService;
     @Autowired
     private JobRepository jobRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private BenefitRepository benefitRepository;
+    @Autowired
+    private SkillRepository skillRepository;
+    @Autowired
+    private JobSkillRepository jobSkillRepository;
+    @Autowired
+    private JobBenefitRepository jobBenefitRepository;
 
     @PostConstruct
     public void initData()
@@ -76,7 +83,6 @@ public class JobController {
         // Get total jobs count
         int totalJobs = jobService.countTotalJobs();
         int totalPages = (int) Math.ceil((double) totalJobs / size);
-        System.out.println(totalJobs+" "+totalPages);
         // Add attributes for Thymeleaf
         model.addAttribute("jobs", jobs);
         model.addAttribute("currentPage", page);
@@ -91,21 +97,27 @@ public class JobController {
 
     @GetMapping("/job-detail/{id}")
     public String viewJobDetail(@PathVariable("id") Long id, Model model) {
+        //Check
         Job job = jobService.viewJob(id).orElseThrow(() -> new RuntimeException("Job not found"));
         model.addAttribute("job", job);
+
+        //Take postedby name
         User postedByUser = userRepository.findById(job.getPostedBy()).orElse(null);
         String postedBy = postedByUser.getUsername();
 
+        //Take Date
         LocalDate today = LocalDate.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         String todayStr = today.format(formatter);
         String createdDateStr = job.getCreatedDate().format(formatter);
         String lastUpdatedDateStr = job.getLastUpdatedDate().format(formatter);
 
+        //Load attribute
         model.addAttribute("isCreatedToday", createdDateStr.equals(todayStr));
         model.addAttribute("isUpdatedToday", lastUpdatedDateStr.equals(todayStr));
         model.addAttribute("postedBy", postedByUser);
         model.addAttribute("skills", jobSkillRepository.findByJobId(id));
+        model.addAttribute("benefits", jobBenefitRepository.findByJobId(id));
         model.addAttribute("tittle", "Job Detail");
         model.addAttribute("content", "job_detail");
         return "home-layout";
@@ -116,37 +128,58 @@ public class JobController {
 
     @GetMapping("/add-job")
     public String showAddJobForm(Model model) {
-        model.addAttribute("listSkills", skillService.findAll());
+        //List Skills
+        List<Skill> skills = skillService.findAll();
+        skills.sort(Comparator.comparing(Skill::getName));
+
+        //List Benefits
+        List<Benefit> benefits = benefitRepository.findAll();
+        benefits.sort(Comparator.comparing(Benefit::getName));
+
+        //Load Attribute
+        model.addAttribute("listSkills", skills);
+        model.addAttribute("listBenefits", benefits);
         model.addAttribute("job", new Job());
         model.addAttribute("tittle", "Add Job");
         model.addAttribute("content", "job_add");
         return "home-layout";
     }
-    @Autowired
-    private SkillRepository skillRepository;
+
     @PostMapping("/add-job")
     public String addJob(@ModelAttribute("job") Job job,
                          @RequestParam("skillIds") List<Long> skillIds,
+                         @RequestParam("benefitIds") List<Long> benefitIds,
                          @RequestParam("salaryRangeFrom") Long salaryRangeFrom,
                          @RequestParam(name = "salaryRangeTo" , required=false) Long salaryRangeTo ) {
+        //Skills
         List<Skill> selectedSkills = skillRepository.findAllById(skillIds);
         job.setSkills(selectedSkills);
+
+        //Benefits
+        List<Benefit> selectedBenefits = benefitRepository.findAllById(benefitIds);
+        job.setBenefits(selectedBenefits);
+
+        //Posted by
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         Optional<User> userOptional = userRepository.findByUsername(username);
         User user = userOptional.get();
         job.setPostedBy(user.getId());
+
+        //Salary
         String salaryRange = salaryRangeTo != null
                 ? salaryRangeFrom + " VND - " + salaryRangeTo + " VND"
                 : salaryRangeFrom + " VND";
         job.setSalaryRange(salaryRange);
+
+        //Time
         job.setCreatedDate(LocalDate.now());
         job.setLastUpdatedDate(LocalDate.now());
+
         jobService.addJob(job);
         return "redirect:/job/view-jobs";
     }
-    @Autowired
-    private JobSkillRepository jobSkillRepository;
+
     @GetMapping("/job-edit/{id}")
     public String showEditJobForm(@PathVariable("id") Long id, Model model) {
         Job job = jobService.viewJob(id).orElseThrow(() -> new RuntimeException("Job not found"));
@@ -156,34 +189,57 @@ public class JobController {
         List<Long> skillIdsOfJob = jobSkills.stream()
                 .map(jobSkill -> jobSkill.getSkill().getId())
                 .toList();
-        System.out.println("Job ID: " + job.getId());
-        System.out.println("Skills of Job: " + skillIdsOfJob);
+
+        //Load Benefit
+        List<JobBenefit> jobBenefits = jobBenefitRepository.findByJobId(job.getId());
+        List<Long> benefitIdsOfJob = jobBenefits.stream()
+                .map(jobBenefit -> jobBenefit.getBenefit().getId())
+                .toList();
 
         //Load Salary
         String salary = job.getSalaryRange();
+        salary = salary.replaceAll(",","");
         salary = salary.substring(0, salary.lastIndexOf("VND")-1);
         String[] salaryParts = salary.split(" VND - ");
 
-        //Load Attribute
-        model.addAttribute("job", job);
-        model.addAttribute("tittle", "Edit Job");
+        //Posted By
         User postedByUser = userRepository.findById(job.getPostedBy()).orElse(null);
         String postedBy = postedByUser.getUsername();
+
+        //Check Time
         LocalDate today = LocalDate.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         String todayStr = today.format(formatter);
         String createdDateStr = job.getCreatedDate().format(formatter);
         String lastUpdatedDateStr = job.getLastUpdatedDate().format(formatter);
 
+
+        //Load Attribute
+        model.addAttribute("job", job);
+        model.addAttribute("tittle", "Edit Job");
         model.addAttribute("isCreatedToday", createdDateStr.equals(todayStr));
         model.addAttribute("isUpdatedToday", lastUpdatedDateStr.equals(todayStr));
         model.addAttribute("postedBy", postedByUser);
         model.addAttribute("content", "job_edit");
         model.addAttribute("salaryFrom", salaryParts[0]);
         model.addAttribute("salaryTo", salaryParts[1]);
-        model.addAttribute("skillIdsOfJob", skillIdsOfJob); // List of skill IDs
-        model.addAttribute("skills", skillRepository.findAll()); // All skills
 
+        //List Skills
+        List<Skill> sortedSkills = skillRepository.findAll()
+                .stream()
+                .sorted(Comparator.comparing(Skill::getName))
+                .toList();
+
+        model.addAttribute("skills", sortedSkills);
+        model.addAttribute("skillIdsOfJob", skillIdsOfJob);
+
+        //List Benefits
+        List<Benefit> sortedBenefits = benefitRepository.findAll()
+                .stream()
+                .sorted(Comparator.comparing(Benefit::getName))
+                .toList();
+        model.addAttribute("benefits", sortedBenefits);
+        model.addAttribute("benefitIdsOfJob", benefitIdsOfJob);
         return "home-layout";
     }
 
@@ -191,18 +247,21 @@ public class JobController {
     public String updateJob(
             @ModelAttribute("job") Job job,
             @RequestParam(value = "selectedSkills", required = false) List<Long> selectedSkillIds,
+            @RequestParam(value = "selectedBenefits", required = false) List<Long> selectedBenefitIds,
             @RequestParam("salaryFrom") Long salaryRangeFrom,
             @RequestParam(name = "salaryTo" , required=false) Long salaryRangeTo) {
 
         if (job.getId() == null) {
             throw new RuntimeException("Job ID is required for updating!");
         }
+        // Editedby
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         Optional<User> userOptional = userRepository.findByUsername(username);
         User user = userOptional.get();
         job.setPostedBy(user.getId());
 
+        //salary
         String salaryRange = salaryRangeTo != null
                 ? salaryRangeFrom + " VND - " + salaryRangeTo + " VND"
                 : salaryRangeFrom + " VND";
@@ -211,6 +270,7 @@ public class JobController {
         jobService.editJob(job.getId(), job);
         // Update job skills
         jobService.updateJobSkills(job.getId(), selectedSkillIds);
+        jobService.updateJobBenefits(job.getId(), selectedBenefitIds);
         return "redirect:/job/view-jobs";
     }
 
@@ -238,4 +298,31 @@ public class JobController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+    @PostMapping("/import")
+    public String importJobs(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            System.out.println("File is empty");
+            return "redirect:/job/view-jobs?error=File is empty!";
+        }
+        // Postedby
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        Optional<User> userOptional = userRepository.findByUsername(username);
+        User user = userOptional.get();
+
+        try (InputStream inputStream = file.getInputStream()) {
+            List<Job> jobs = JobExcelImportUtil.importJobList(inputStream, skillRepository, benefitRepository);
+            System.out.println(jobs.size());
+            for (Job job : jobs) {
+                job.setPostedBy(user.getId());
+                job.setCreatedDate(LocalDate.now());
+                job.setLastUpdatedDate(LocalDate.now());
+                jobService.addJob(job);
+            }
+            return "redirect:/job/view-jobs?success=Jobs imported!";
+        } catch (IOException e) {
+            return "redirect:/job/view-jobs?error=Import failed!";
+        }
+    }
+
 }

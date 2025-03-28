@@ -17,14 +17,22 @@
                 </select>
             </div>
             <div class="col-md-1">
-                <button type="submit" class="btn btn-primary">Search</button>
+                <button type="submit" class="btn btn-primary" style="width:95px">Search</button>
             </div>
+            <div class="col-md-1"></div>
             <div sec:authorize="!hasRole('INTERVIEWER')" class="col-md-1">
-                <a href="/job/add-job" class="btn btn-success">Add New</a>
+                <a href="/job/add-job" class="btn btn-success" style="width:95px">Add New</a>
             </div>
-            <div sec:authorize="!hasRole('INTERVIEWER')" class="col-md-1">
-                <a href="/job/export" class="btn btn-success">Export</a>
+            <div class="col-md-1"></div>
+            <div class="col-md-1">
+                <a href="/job/export" class="btn btn-success" style="width:95px">Export</a>
             </div>
+
+        </form>
+        <form th:action="@{/job/import}" method="post" enctype="multipart/form-data" id="importForm">
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+            <input type="file" name="file" id="fileInput" class="d-none" required>
+            <button type="button" class="btn btn-success" id="importButton" style="width:95px">Import</button>
         </form>
 
         <!-- Candidate Table -->
@@ -32,13 +40,13 @@
             <table class="table table-bordered table-hover">
                 <thead class="table-light">
                 <tr>
-                    <th class="col-md-2">Job Title</th>
+                    <th class="col-md-3">Job Title</th>
                     <th class="col-md-3">Required Skills</th>
                     <th class="col-md-1">Start Date</th>
                     <th class="col-md-1">End Date</th>
                     <th class="col-md-1">Level</th>
                     <th class="col-md-1">Status</th>
-                    <th th:class="${#authorization.expression('hasRole(''INTERVIEWER'')')} ? 'col-md-1' : 'col-md-3'">
+                    <th th:class="${#authorization.expression('hasRole(''INTERVIEWER'')')} ? 'col-md-1' : 'col-md-2'">
                         Action
                     </th>
                 </tr>
@@ -69,15 +77,15 @@
                     <td>
                         <!-- View Button -->
                         <a th:href="@{/job/job-detail/{id}(id=${job.id})}"
-                           class="btn btn-sm btn-info">👁️ View</a>
+                           class="btn btn-sm btn-info">👁️</a>
 
                         <!-- Edit Button -->
                         <a sec:authorize="!hasRole('INTERVIEWER')" th:href="@{/job/job-edit/{id}(id=${job.id})}"
-                           class="btn btn-sm btn-warning">✏️ Edit</a>
+                           class="btn btn-sm btn-warning">✏️</a>
 
                         <!-- Delete Button -->
                         <a sec:authorize="!hasRole('INTERVIEWER')" th:href="@{/job/delete/{id}(id=${job.id})}" class="btn btn-sm btn-danger delete-btn"
-                        >🗑️ Delete</a>
+                        >🗑️</a>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(jobs)}">
@@ -122,4 +130,21 @@
 
 
     </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const importForm = document.getElementById("importForm");
+            const fileInput = document.getElementById("fileInput");
+            const importButton = document.getElementById("importButton");
+
+            importButton.addEventListener("click", function() {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener("change", function() {
+                if (fileInput.files.length > 0) {
+                    importForm.submit();
+                }
+            });
+        });
+    </script>
 </div>
