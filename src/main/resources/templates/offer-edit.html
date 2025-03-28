@@ -1,6 +1,7 @@
 <div th:fragment="content">
   <div id="infor" class="row">
-    <form id="offerForm" th:action="@{/offers/edit}" th:object="${offer}" method="post">
+    <form id="offerForm" th:action="@{/offers/edit-offer}" th:object="${offer}" method="post">
+      <input type="hidden" th:field="*{id}">
       <div class="row">
         <!-- Cột bên trái -->
         <div class="col-md-6">
@@ -32,7 +33,7 @@
             <select th:field="*{approver}" required class="form-control">
               <option value="">Select an Approver</option>
               <option th:each="approver : ${approvers}"
-                      th:value="${approver.id}"
+                      th:value="${approver.fullName}"
                       th:text="${approver.fullName}">
               </option>
             </select>
@@ -103,7 +104,7 @@
             <select th:field="*{recruiterOwner}" class="form-control">
               <option value="">Select Recruiter Owner</option>
               <option th:each="recruiter : ${recruiters}"
-                      th:value="${recruiter.id}"
+                      th:value="${recruiter.fullName}"
                       th:text="${recruiter.fullName}">
               </option>
             </select>

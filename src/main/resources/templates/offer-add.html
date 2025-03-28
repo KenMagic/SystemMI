@@ -9,7 +9,7 @@
                         <select th:field="*{candidateName}" required class="form-control">
                             <option value="">Select Candidate</option>
                             <option th:each="candidate : ${candidates}"
-                                    th:value="${candidate.candidatesID}"
+                                    th:value="${candidate.fullName}"
                                     th:text="${candidate.fullName}">
                             </option>
                         </select>
@@ -38,7 +38,7 @@
                         <select th:field="*{approver}" required class="form-control">
                             <option value="">Select an Approver</option>
                             <option th:each="approver : ${approvers}"
-                                    th:value="${approver.id}"
+                                    th:value="${approver.fullName}"
                                     th:text="${approver.fullName}">
                             </option>
                         </select>
@@ -109,7 +109,7 @@
                         <select th:field="*{recruiterOwner}" class="form-control">
                             <option value="">Select Recruiter Owner</option>
                             <option th:each="recruiter : ${recruiters}"
-                                    th:value="${recruiter.id}"
+                                    th:value="${recruiter.fullName}"
                                     th:text="${recruiter.fullName}">
                             </option>
                         </select>
