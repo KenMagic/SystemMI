@@ -43,8 +43,6 @@ public class Job {
 
     private String workingAddress;
 
-    private String benefits;
-
     private String status;
     @ManyToMany
     @JoinTable(
@@ -63,6 +61,26 @@ public class Job {
     public void setTransientSkills(List<Skill> transientSkills) {
         this.transientSkills = transientSkills;
     }
+
+    @ManyToMany
+    @JoinTable(
+            name = "job_benefit",
+            joinColumns = @JoinColumn(name = "job_id"),
+            inverseJoinColumns = @JoinColumn(name = "benefit_id")
+    )
+    private List<Benefit> benefits;
+
+    @Transient
+    private List<Benefit> transientBenefits; // Temporary list for response
+
+    public List<Benefit> getTransientBenefits() {
+        return transientBenefits;
+    }
+
+    public void setTransientBenefits(List<Benefit> transientBenefits) {
+        this.transientBenefits = transientBenefits;
+    }
+
 
     @OneToMany(mappedBy = "job", cascade = CascadeType.ALL)
     private List<Candidate> candidates;

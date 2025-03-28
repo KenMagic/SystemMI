@@ -1,130 +1,150 @@
 <div th:fragment="content">
-<div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center">
-    <h2>Create Job</h2>
-    <a href="/job/view-jobs" class="btn btn-outline-secondary">← Job List</a>
-  </div>
-  <!-- Error Message Box -->
-  <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
-    <span th:text="${errorMessage}"></span>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
+  <div class="container mt-4">
+    <div class="d-flex justify-content-end">
+      <a href="/job/view-jobs" class="btn btn-outline-primary">← Job List</a>
+    </div>
 
-  <form action="/job/add-job" method="post" class="mt-4 needs-validation" id="jobForm" novalidate>
-    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <!-- Error Message Box -->
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <span th:text="${errorMessage}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
 
-    <div class="mb-4 p-3 border rounded">
-      <h5 class="border-bottom pb-2">I. Job Information</h5>
-      <div class="row g-3">
-        <div class="col-md-6">
-          <label class="form-label" for="title">Job Title</label>
-          <input type="text" id="title" name="title" class="form-control" required>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label" for="description">Job Description</label>
-          <textarea id="description" name="description" class="form-control" required></textarea>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label" for="startDate">Start Date</label>
-          <input type="date" id="startDate" name="startDate" class="form-control" required>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label" for="endDate">End Date</label>
-          <input type="date" id="endDate" name="endDate" class="form-control">
-        </div>
-        <div class="col-md-6">
-          <label class="form-label" for="level">Level</label>
-          <select id="level" name="level" class="form-select">
-            <option value="Junior">Junior</option>
-            <option value="Mid">Mid</option>
-            <option value="Senior">Senior</option>
-          </select>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label">Salary Range</label>
-          <div class="row">
-            <div class="col-md-6">
-              <div class="row align-items-center g-0">
-                <label class="form-label col-md-2" for="salaryFrom">From</label>
-                <div class="col-md-7">
-                  <input type="number" id="salaryFrom" name="salaryRangeFrom" min="0" class="form-control" required>
+    <form action="/job/add-job" method="post" class="mt-4 needs-validation" id="jobForm" novalidate>
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+      <div class="mb-4 p-3 border rounded">
+        <h5 class="border-bottom pb-2">I. Job Information</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="title">Job Title <span class="text-danger">*</span></label>
+            <input type="text" id="title" name="title" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="description">Job Description <span class="text-danger">*</span></label>
+            <input id="description" name="description" class="form-control" required></input>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="startDate">Start Date <span class="text-danger">*</span></label>
+            <input type="date" id="startDate" name="startDate" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="endDate">End Date</label>
+            <input type="date" id="endDate" name="endDate" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="level">Level <span class="text-danger">*</span></label>
+            <select id="level" name="level" class="form-select" required>
+              <option value="Junior">Junior</option>
+              <option value="Mid">Mid</option>
+              <option value="Senior">Senior</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Salary Range <span class="text-danger">*</span></label>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="row align-items-center g-0">
+                  <label class="form-label col-md-3" for="salaryFrom">From <span class="text-danger">*</span></label>
+                  <div class="col-md-7">
+                    <input type="number" id="salaryFrom" name="salaryRangeFrom" min="0" class="form-control" required>
+                  </div>
+                  <label class="form-label col-md-2" for="salaryFrom" style="text-align: center">VND</label>
                 </div>
-                <label class="form-label col-md-1" for="salaryFrom"></label>
-                <label class="form-label col-md-2" for="salaryFrom">VND</label>
               </div>
-            </div>
-            <div class="col-md-6">
-              <div class="row align-items-center g-0">
-                <label class="form-label col-md-2" for="salaryTo">To</label>
-                <div class="col-md-7">
-                  <input type="number" id="salaryTo" name="salaryRangeTo" min="0" class="form-control">
+              <div class="col-md-6">
+                <div class="row align-items-center g-0">
+                  <label class="form-label col-md-2" for="salaryTo">To</label>
+                  <div class="col-md-7">
+                    <input type="number" id="salaryTo" name="salaryRangeTo" min="0" class="form-control">
+                  </div>
+                  <label class="form-label col-md-2" for="salaryTo" style="text-align: center">VND</label>
+                  <label class="form-label col-md-1"></label>
                 </div>
-                <label class="form-label col-md-1" for="salaryFrom"></label>
-                <label class="form-label col-md-2" for="salaryTo">VND</label>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="col-md-6">
-          <label class="form-label" for="benefits">Benefits</label>
-          <input type="text" id="benefits" name="benefits" class="form-control" required>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label" for="workingAddress">Working Address</label>
-          <input type="text" id="workingAddress" name="workingAddress" class="form-control" required>
+          <div class="col-md-6">
+            <label class="form-label" for="benefits">Benefits <span class="text-danger">*</span></label>
+            <input type="text" id="benefits" name="benefits" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="workingAddress">Working Address <span class="text-danger">*</span></label>
+            <input type="text" id="workingAddress" name="workingAddress" class="form-control" required>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="mb-4 p-3 border rounded">
-      <h5 class="border-bottom pb-2">II. Required Skills</h5>
-      <label class="form-label" for="skills">Select Skills</label>
-      <select id="skills" name="skillIds" class="form-select" multiple>
-        <option th:each="skill : ${listSkills}" th:value="${skill.id}" th:text="${skill.name}"></option>
-      </select>
-      <small>Hold Ctrl to select multiple skills</small>
-    </div>
+      <div class="mb-4 p-3 border rounded">
+        <h5 class="border-bottom pb-2">II. Benefits</h5>
+        <label class="form-label" for="benefits">Select Benefits <span class="text-danger">*</span></label>
+        <div class="row g-1">
+          <div th:each="benefit : ${listBenefits}" class="col-md-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="benefitIds" th:value="${benefit.id}" id="benefit-[[${benefit.id}]]">
+              <label class="form-check-label" th:for="'benefit-' + ${benefit.id}" th:text="${benefit.name}"></label>
+            </div>
+          </div>
+        </div>
+      </div>
 
-    <div class="d-flex justify-content-between">
-      <button type="submit" class="btn btn-primary">Add Job</button>
-      <a href="/job/view-jobs" class="btn btn-secondary">Cancel</a>
-    </div>
-  </form>
-</div>
+      <div class="mb-4 p-3 border rounded">
+        <h5 class="border-bottom pb-2">III. Required Skills</h5>
+        <label class="form-label" for="skills">Select Skills <span class="text-danger">*</span></label>
+        <div class="row g-1">
+          <div th:each="skill : ${listSkills}" class="col-md-2">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="skillIds" th:value="${skill.id}" id="skill-[[${skill.id}]]">
+              <label class="form-check-label" th:for="'skill-' + ${skill.id}" th:text="${skill.name}"></label>
+            </div>
+          </div>
+        </div>
+      </div>
 
-<script>
-  (() => {
-    'use strict'
-    const forms = document.querySelectorAll('.needs-validation')
-    Array.from(forms).forEach(form => {
-      form.addEventListener('submit', event => {
-        if (!form.checkValidity()) {
-          event.preventDefault()
-          event.stopPropagation()
-        }
-        form.classList.add('was-validated')
-      }, false)
-    })
-  })();
-</script>
+      <div class="d-flex justify-content-between">
+        <button type="submit" class="btn btn-primary">Add Job</button>
+        <a href="/job/view-jobs" class="btn btn-danger">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    (() => {
+      'use strict'
+
+      const forms = document.querySelectorAll('.needs-validation')
+
+      Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+          let isValid = form.checkValidity(); // Default validity check
+          let startDate = document.getElementById("startDate");
+          let endDate = document.getElementById("endDate");
+
+          // Check if End Date is before Start Date
+          if (startDate.value && endDate.value && startDate.value > endDate.value) {
+            endDate.setCustomValidity("End Date cannot be before Start Date.");
+            isValid = false;
+          } else {
+            endDate.setCustomValidity(""); // Reset validity if correct
+          }
+
+          if (!isValid) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+
+          form.classList.add('was-validated');
+        }, false);
+      });
+    })();
+  </script>
   <script>
     document.addEventListener("DOMContentLoaded", function() {
       let today = new Date();
       today.setDate(today.getDate()); // Ensure only dates after today
       let minDate = today.toISOString().split("T")[0]; // Format as YYYY-MM-DD
       document.getElementById("startDate").setAttribute("min", minDate);
-    });
-  </script>
-  <script>
-    document.getElementById("jobForm").addEventListener("submit", function (event) {
-      let startDate = document.getElementById("startDate").value;
-      let endDate = document.getElementById("endDate").value;
-
-      if (startDate && endDate && startDate > endDate) {
-        alert("Start Date cannot be after End Date.");
-        event.preventDefault();
-      }
     });
   </script>
 </div>

@@ -109,8 +109,10 @@ public class JobExcelUtil {
 
                 row.createCell(8).setCellValue(job.getLevel()); // Level
                 row.createCell(9).setCellValue(job.getWorkingAddress()); // Address
-                row.createCell(10).setCellValue(job.getBenefits()); // Benefits
-
+                row.createCell(10).setCellValue(
+                        job.getBenefits() != null ? String.join(", ", job.getBenefits().stream()
+                                .map(benefit -> benefit.getName()).toList()) : ""
+                );
                 // Skills
                 row.createCell(11).setCellValue(
                         job.getSkills() != null ? String.join(", ", job.getSkills().stream()

@@ -15,4 +15,5 @@ public interface JobService {
     Job findJobById(Long id);
     int countTotalJobs();
     void updateJobTime();
+    void updateJobBenefits(Long jobId, List<Long> benefitIds);
 }
