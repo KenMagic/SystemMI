@@ -1,4 +1,7 @@
 <div th:fragment="content">
+    <div class="d-flex justify-content-end">
+        <a href="/job/view-jobs" class="btn btn-outline-primary">← Job List</a>
+    </div>
     <div class="container mt-4">
         <div style="font-style: italic;font-size: 12px;text-align: right">
             Created
@@ -9,9 +12,9 @@
             <label th:unless="${isUpdatedToday}" th:text="|on ${job.lastUpdatedDate}|"></label>        </div>
 
         <!-- Error Message Box -->
-        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
-            <span th:text="${errorMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <div id="errorMessageBox" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
+            <span id="errorMessageText"></span>
+            <button type="button" class="btn-close" onclick="hideErrorMessage()" aria-label="Close"></button>
         </div>
 
         <form th:action="@{/job/update}" th:object="${job}" method="post" class="mt-4 needs-validation" id="jobForm" novalidate>
@@ -22,24 +25,24 @@
                 <h5 class="border-bottom pb-2">I. Job Information</h5>
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label"><strong>Job Title</strong></label>
+                        <label class="form-label"><strong>Job Title </strong><span class="text-danger">*</span></label>
                         <input type="text" th:field="*{title}" class="form-control" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label"><strong>Description</strong></label>
-                        <textarea th:field="*{description}" class="form-control"></textarea>
+                        <label class="form-label"><strong>Description </strong><span class="text-danger">*</span></label>
+                        <input th:field="*{description}" class="form-control"></input>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label"><strong>Start Date</strong></label>
+                    <div class="col-md-3">
+                        <label class="form-label"><strong>Start Date </strong><span class="text-danger">*</span></label>
                         <input type="date" id="startDate" th:field="*{startDate}"
                                class="form-control" required th:attr="data-original-start=${startDate}">
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label"><strong>End Date</strong></label>
-                        <input type="date" th:field="*{endDate}" class="form-control" required>
+                    <div class="col-md-3">
+                        <label class="form-label"><strong>End Date </strong><span class="text-danger">*</span></label>
+                        <input type="date" id="endDate" th:field="*{endDate}" class="form-control" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label"><strong>Level</strong></label>
+                        <label class="form-label"><strong>Level </strong><span class="text-danger">*</span></label>
                         <select th:field="*{level}" class="form-select">
                             <option value="Junior">Junior</option>
                             <option value="Fresher">Fresher</option>
@@ -52,13 +55,13 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="row">
-                                    <div class="col-md-2">From</div>
+                                    <div class="col-md-3">From <span class="text-danger">*</span></div>
                                     <div class="col-md-7">
                                         <input type="number" name="salaryFrom" class="form-control"
                                                th:value="${salaryFrom}" required>
                                     </div>
                                     <div class="col-md-2">VND</div>
-                                    <div class="col-md-1"></div>
+                                    <div class="col-md-0"></div>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -75,21 +78,33 @@
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label"><strong>Working Address</strong></label>
+                        <label class="form-label"><strong>Working Address </strong><span class="text-danger">*</span></label>
                         <input type="text" th:field="*{workingAddress}" class="form-control" required>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label"><strong>Benefits</strong></label>
-                        <input type="text" th:field="*{benefits}" class="form-control"
-                               placeholder="Comma-separated (e.g., Travel, Lunch)">
+
+                    <div class="col-md-12">
+                        <label class="form-label"><strong>Benefits </strong><span class="text-danger">*</span></label>
+                        <div class="row g-1">
+                            <div th:each="benefit : ${benefits}" class="col-md-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="selectedBenefits" th:value="${benefit.id}"
+                                           th:checked="${#lists.contains(benefitIdsOfJob, benefit.id)}" id="benefit-[[${benefit.id}]]">
+                                    <label class="form-check-label" th:for="'benefit-' + ${benefit.id}" th:text="${benefit.name}"></label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label"><strong>Skills</strong></label>
-                        <div th:each="skill : ${skills}">
-                            <input type="checkbox" name="selectedSkills" th:value="${skill.id}"
-                                   th:checked="${#lists.contains(skillIdsOfJob, skill.id)}"/>
-                            <label th:text="${skill.name}"></label>
+                    <div class="col-md-12">
+                        <label class="form-label"><strong>Skills </strong><span class="text-danger">*</span></label>
+                        <div class="row g-1">
+                            <div th:each="skill : ${skills}" class="col-md-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="selectedSkills" th:value="${skill.id}"
+                                           th:checked="${#lists.contains(skillIdsOfJob, skill.id)}" id="skill-[[${skill.id}]]">
+                                    <label class="form-check-label" th:for="'skill-' + ${skill.id}" th:text="${skill.name}"></label>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -97,50 +112,68 @@
 
             <div class="d-flex justify-content-between">
                 <button type="submit" class="btn btn-primary">Save</button>
-                <a href="/job/view-jobs" class="btn btn-secondary">Cancel</a>
+                <a href="/job/view-jobs" class="btn btn-danger">Cancel</a>
             </div>
         </form>
     </div>
-
     <script>
         (() => {
             'use strict'
+
             const forms = document.querySelectorAll('.needs-validation')
+
             Array.from(forms).forEach(form => {
                 form.addEventListener('submit', event => {
-                    if (!form.checkValidity()) {
-                        event.preventDefault()
-                        event.stopPropagation()
+                    let isValid = form.checkValidity(); // Default validity check
+                    let startDate = document.getElementById("startDate");
+                    let endDate = document.getElementById("endDate");
+
+                    // Check if End Date is before Start Date
+                    if (startDate.value && endDate.value && startDate.value > endDate.value) {
+                        endDate.setCustomValidity("End Date cannot be before Start Date.");
+                        isValid = false;
+                    } else {
+                        endDate.setCustomValidity(""); // Reset validity if correct
                     }
-                    form.classList.add('was-validated')
-                }, false)
-            })
+
+                    if (!isValid) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+
+                    form.classList.add('was-validated');
+                }, false);
+            });
         })();
     </script>
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
             let startDateInput = document.getElementById("startDate");
+            let endDateInput = document.getElementById("endDate");
             let originalStartDate = startDateInput.getAttribute("data-original-start");
 
-            startDateInput.addEventListener("change", function() {
+            // Prevent Start Date from being set before today if modified
+            startDateInput.addEventListener("change", function () {
                 if (startDateInput.value !== originalStartDate) {
                     let today = new Date().toISOString().split("T")[0];
                     startDateInput.setAttribute("min", today);
                     console.log("Start date changed! Min date set to today.");
                 }
-            });
+            }););
         });
-    </script>
 
-    <script>
-        document.getElementById("jobForm").addEventListener("submit", function (event) {
-            let startDate = document.getElementById("startDate").value;
-            let endDate = document.getElementById("endDate").value;
+        // Function to show error messages dynamically
+        function showErrorMessage(message) {
+            let errorMessageBox = document.getElementById("errorMessageBox");
+            let errorMessageText = document.getElementById("errorMessageText");
 
-            if (startDate && endDate && startDate > endDate) {
-                alert("Start Date cannot be after End Date.");
-                event.preventDefault();
-            }
-        });
+            errorMessageText.textContent = message;
+            errorMessageBox.classList.remove("d-none"); // Show the error message
+        }
+
+        // Function to hide error messages when closing the alert box
+        function hideErrorMessage() {
+            document.getElementById("errorMessageBox").classList.add("d-none");
+        }
     </script>
 </div>
