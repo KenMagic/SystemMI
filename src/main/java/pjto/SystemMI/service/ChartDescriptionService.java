@@ -18,10 +18,10 @@ public class ChartDescriptionService {
 
         String chartType = (String) requestData.get("chartType");
         String chartData = requestData.get("chartData").toString();
-        System.out.println("📊 Loại biểu đồ: " + chartType);
-        System.out.println("📊 Dữ liệu biểu đồ: " + chartData);
+        System.out.println(" Loại biểu đồ: " + chartType);
+        System.out.println(" Dữ liệu biểu đồ: " + chartData);
 
-        System.out.println("🚀 Gọi API AI để lấy mô tả...");
+        System.out.println(" Gọi API AI để lấy mô tả...");
 
         String prompt = String.format("Đây là biểu đồ %s từ IMS: %s. Viết mô tả và đánh giá  dưới 200 chữ.", chartType, chartData);
 
@@ -33,14 +33,14 @@ public class ChartDescriptionService {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, headers);
 
-        System.out.println("📡 Gửi request tới Gemini API...");
+        System.out.println(" Gửi request tới Gemini API...");
 
         ResponseEntity<Map> response = restTemplate.exchange(GEMINI_API_URL, HttpMethod.POST, request, Map.class);
 
-        System.out.println("✅ Đã nhận phản hồi từ API!");
-        System.out.println("📦 Response body: " + response.getBody());
+        System.out.println(" Đã nhận phản hồi từ API!");
+        System.out.println("Response body: " + response.getBody());
 
-        return extractDescription(response.getBody()); // 🔥 Trích xuất mô tả chính xác
+        return extractDescription(response.getBody()); //  Trích xuất mô tả chính xác
     }
 
     private String extractDescription(Map responseBody) {
@@ -64,7 +64,7 @@ public class ChartDescriptionService {
             return (String) parts.get(0).getOrDefault("text", "Không thể tạo nhận xét.");
 
         } catch (Exception e) {
-            System.out.println("❌ Lỗi khi trích xuất mô tả: " + e.getMessage());
+            System.out.println("Lỗi khi trích xuất mô tả: " + e.getMessage());
             return "Không thể tạo nhận xét.";
         }
     }
