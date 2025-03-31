@@ -11,6 +11,7 @@
             background-color: #fafafa;
             color: #333;
         }
+
         .chart3 {
             background-color: ghostwhite;
             text-align: center;
@@ -32,6 +33,8 @@
             padding: 20px;
             border: 10px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+
         }
     </style>
     <style>
@@ -97,7 +100,7 @@
 
             <div class="chart3">
                 <h3>Analyst and Review Skill In Job</h3>
-                <div>
+                <div class="chart-detail">
                     <div class="container-chart3" style="margin-bottom: 50px">
                         <canvas id="skillChart"></canvas>
                     </div>
@@ -106,16 +109,37 @@
                     <p id="chart-comment" class="loading-text">Đang tạo nhận xét...</p>
 
                 </div>
+                <div class="chart-compare">
+                    <div class="container-compare-chart" style="margin-bottom: 50px">
+                        <canvas id="skillChart-double-dataset"></canvas>
+                    </div>
+
+                    <h1>Đánh giá của hệ thống (AI)</h1>
+                    <p id="chart-compare-reviews" class="loading-text-compare">Đang tạo nhận xét...</p>
+
+                </div>
 
 
             </div>
         </div>
 
         <div class="detail-each">
-            <h2>Detailed Analysis</h2>
+            <h3>Detailed Analysis</h3>
             <p>Chi tiết phân tích dữ liệu...</p>
+            <div>Thời điểm 1</div>
+            <label for="startDate1">Ngày bắt đầu (Time 1):</label>
+            <input type="date" id="startDate1">
+            <label for="endDate1">Ngày kết thúc (Time 1):</label>
+            <input type="date" id="endDate1">
+            <div>Thời điểm 2</div>
+            <label for="startDate2">Ngày bắt đầu (Time 2):</label>
+            <input type="date" id="startDate2">
+            <label for="endDate2">Ngày kết thúc (Time 2):</label>
+            <input type="date" id="endDate2">
+            <button onclick="createCompare()">Tạo biểu đồ so sánh</button>
         </div>
     </div>
+    <!--tạo biểu đồ -->
 
     <script>
         renderCharBar()
@@ -183,7 +207,7 @@
 
         }
     </script>
-
+    <!--tạo đnahs giá bằng API AI-->
     <script>
         async function generateChartDescription(chartData, chartType) {
             const apiUrl = "http://localhost:9090/api/describe"; // API Spring Boot
@@ -210,4 +234,101 @@
             }
         }
     </script>
+    <!--tạo biểu đồ so sánh -->
+
+    <script>
+        function renderChartLine(data1, data2) {
+            const allSkills = new Set([...Object.keys(data1), ...Object.keys(data2)]);
+            const skillLabels = Array.from(allSkills);
+
+            const skillValuesTime1 = skillLabels.map(skill => data1[skill] || 0);
+            const skillValuesTime2 = skillLabels.map(skill => data2[skill] || 0);
+
+            const data = {
+                labels: skillLabels,
+                datasets: [
+                    {
+                        label: "Time 1",
+                        data: skillValuesTime1,
+                        fill: false,
+                        borderColor: "red",
+                        backgroundColor: "rgba(255, 0, 0, 0.5)",
+                        tension: 0.1
+                    },
+                    {
+                        label: "Time 2",
+                        data: skillValuesTime2,
+                        fill: false,
+                        borderColor: "blue",
+                        backgroundColor: "rgba(0, 0, 255, 0.5)",
+                        tension: 0.1
+                    }
+                ]
+            };
+
+            const config = {
+                type: 'line',
+                data: data,
+                options: {
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                    plugins: {
+                        tooltip: {
+                            position: 'average'
+                        }
+                    }
+                }
+            };
+
+            const ctx = document.getElementById('skillChart-double-dataset').getContext('2d');
+            window.myChart = new Chart(ctx, config);
+        }
+
+        function setTooltipPosition(position) {
+            window.myChart.options.plugins.tooltip.position = position;
+            window.myChart.update();
+        }
+    </script>
+
+
+    <script>
+        async function createCompare() {
+            const startDate1 = document.getElementById("startDate1").value;
+            const endDate1 = document.getElementById("endDate1").value;
+            const startDate2 = document.getElementById("startDate2").value;
+            const endDate2 = document.getElementById("endDate2").value;
+            if (!startDate1 || !endDate1) {
+                alert("Vui lòng nhập cả ngày bắt đầu và ngày kết thúc.");
+                return;
+            }
+
+            try {
+                const response1 = await fetch(`/api/get/list-job/from-to?startDate=${startDate1}&endDate=${endDate1}`);
+                if (!response1.ok) throw new Error("Lỗi khi lấy dữ liệu");
+                const data1 = await response1.json();
+
+                if (!startDate2 || !endDate2) {
+                    alert("Vui lòng nhập cả ngày bắt đầu và ngày kết thúc.");
+                    return;
+                }
+
+
+                const response2 = await fetch(`/api/get/list-job/from-to?startDate=${startDate2}&endDate=${endDate2}`);
+                if (!response2.ok) throw new Error("Lỗi khi lấy dữ liệu");
+                const data2 = await response2.json();
+
+
+                renderChartLine(data1, data2);
+
+            } catch (error) {
+                console.error("Lỗi:", error);
+                alert("Đã xảy ra lỗi khi lấy dữ liệu!");
+            }
+
+        }
+    </script>
+
+
 </div>
