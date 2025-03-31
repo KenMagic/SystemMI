@@ -59,7 +59,7 @@ public class ApiController {
     }
 
     //Truyen vao LocalDate startdate va enddate vi Job khong dung LocalDateTime, chi dung LocalDate
-    @GetMapping("/number-of-jobs-of-skills-in-a-period-of-time")
+    @GetMapping("/get/list-job/from-to")
     public Map<String, Integer> getNumberofJobsOfSkillsInPeriodOfTime(
             @RequestParam LocalDate startDate,
             @RequestParam LocalDate endDate) {
