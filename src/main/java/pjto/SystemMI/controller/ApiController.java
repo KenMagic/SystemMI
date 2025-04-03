@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Skill;
 import pjto.SystemMI.repository.JobSkillRepository;
+import pjto.SystemMI.service.ChartComparisonService;
 import pjto.SystemMI.service.ChartDescriptionService;
 import pjto.SystemMI.service.InterviewScheduleService;
 import pjto.SystemMI.service.JobSkillService;
@@ -22,7 +23,7 @@ public class ApiController {
     private final JobSkillService jobSkillService;
     private final ChartDescriptionService chartDescriptionService;
     private final InterviewScheduleService interviewScheduleService;
-
+ private final ChartComparisonService chartComparisonService;
 
     @Autowired
     public ApiController(JobSkillRepository jobSkillRepository,
@@ -32,6 +33,7 @@ public class ApiController {
         this.jobSkillService = jobSkillService;
         this.chartDescriptionService = chartDescriptionService;
         this.interviewScheduleService = interviewScheduleService;
+        this.chartComparisonService = new ChartComparisonService();
     }
 
     @PostMapping("/describe")
@@ -78,5 +80,15 @@ public class ApiController {
 
         );
     }
+    @PostMapping("/compare")
+    public ResponseEntity<String> getChartComparison(@RequestBody Map<String, Object> requestData) {
+        System.out.println("📥 Request Data: " + requestData);
 
+        Map<String, Object> requestData1 = (Map<String, Object>) requestData.get("chartData1");
+        Map<String, Object> requestData2 = (Map<String, Object>) requestData.get("chartData2");
+
+        String description = chartComparisonService.compareCharts(requestData1, requestData2);
+
+        return ResponseEntity.ok(description);
+    }
 }
