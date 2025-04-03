@@ -37,6 +37,11 @@
                     <label>Contract Period</label>
                     <p class="form-control" th:text="${offer.contractStart} + ' to ' + ${offer.contractEnd}"></p>
                 </div>
+
+                <div class="mb-3">
+                    <label>Status</label>
+                    <p class="form-control" th:text="${offer.status}"></p>
+                </div>
             </div>
 
             <!-- Cột bên phải -->
