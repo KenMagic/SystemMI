@@ -1,11 +1,17 @@
 <div th:fragment="content">
+    <style>
+        .form-label::after {
+            content: " *";
+            color: red;
+        }
+    </style>
     <div id="infor" class="row">
         <form id="offerForm" th:action="@{/offers}" th:object="${offer}" method="post">
             <div class="row">
                 <!-- Cột bên trái -->
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <label>Candidate *</label>
+                        <label class="form-label">Candidate</label>
                         <select th:field="*{candidateName}" required class="form-control">
                             <option value="">Select Candidate</option>
                             <option th:each="candidate : ${candidates}"
@@ -16,12 +22,12 @@
                     </div>
 
                     <div class="mb-3">
-                        <label>Email *</label>
+                        <label class="form-label">Email</label>
                         <input type="email" th:field="*{email}" class="form-control" required>
                     </div>
 
                     <div class="mb-3">
-                        <label>Position *</label>
+                        <label class="form-label">Position</label>
                         <select th:field="*{position}" required class="form-control">
                             <option value="">Select a Position</option>
                             <option value="Backend Developer">Backend Developer</option>
@@ -34,7 +40,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label>Approver *</label>
+                        <label class="form-label">Approver</label>
                         <select th:field="*{approver}" required class="form-control">
                             <option value="">Select an Approver</option>
                             <option th:each="approver : ${approvers}"
@@ -45,17 +51,17 @@
                     </div>
 
                     <div class="mb-3">
-                        <label>Interview Info</label>
+                        <label class="form-label">Interview Info</label>
                         <input type="text" th:field="*{interviewInfo}" class="form-control">
                     </div>
 
                     <div class="mb-3">
-                        <label>Basic Salary *</label>
+                        <label class="form-label">Basic Salary</label>
                         <input type="number" th:field="*{basicSalary}" required min="0" class="form-control">
                     </div>
 
                     <div class="mb-3">
-                        <label>Contract Period *</label>
+                        <label class="form-label">Contract Period</label>
                         <div class="d-flex gap-2">
                             <input type="date" id="contractStart" th:field="*{contractStart}" required class="form-control">
                             <input type="date" id="contractEnd" th:field="*{contractEnd}" required class="form-control">
@@ -67,7 +73,7 @@
                 <!-- Cột bên phải -->
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <label>Type of Contract *</label>
+                        <label class="form-label">Type of Contract</label>
                         <select th:field="*{contractType}" required class="form-control">
                             <option value="">Select a Type of Contract</option>
                             <option value="Trial 2 months">Trial 2 months</option>
@@ -79,7 +85,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label>Level *</label>
+                        <label class="form-label">Level</label>
                         <select th:field="*{level}" required class="form-control">
                             <option value="">Select a Level</option>
                             <option value="Fresher">Fresher</option>
@@ -92,7 +98,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label>Department *</label>
+                        <label class="form-label">Department</label>
                         <select th:field="*{department}" required class="form-control">
                             <option value="">Select a Department</option>
                             <option value="IT">IT</option>
@@ -105,7 +111,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label>Recruiter Owner</label>
+                        <label class="form-label">Recruiter Owner</label>
                         <select th:field="*{recruiterOwner}" class="form-control">
                             <option value="">Select Recruiter Owner</option>
                             <option th:each="recruiter : ${recruiters}"
@@ -116,7 +122,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label>Due Date *</label>
+                        <label class="form-label">Due Date</label>
                         <input type="date" id="dueDate" th:field="*{dueDate}" required class="form-control">
                         <small id="dueDateError" class="text-danger"></small>
                     </div>
