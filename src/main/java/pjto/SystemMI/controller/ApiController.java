@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Skill;
 import pjto.SystemMI.repository.JobSkillRepository;
 import pjto.SystemMI.service.ChartDescriptionService;
+import pjto.SystemMI.service.InterviewScheduleService;
 import pjto.SystemMI.service.JobSkillService;
 
 import java.time.LocalDate;
@@ -17,18 +18,21 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api")
 public class ApiController {
+
     private final JobSkillRepository jobSkillRepository;
     private final JobSkillService jobSkillService;
     private final ChartDescriptionService chartDescriptionService;
+    private final InterviewScheduleService interviewScheduleService;
 
 
     @Autowired
     public ApiController(JobSkillRepository jobSkillRepository,
                          JobSkillService jobSkillService,
-                         ChartDescriptionService chartDescriptionService) {
+                         ChartDescriptionService chartDescriptionService, InterviewScheduleService interviewScheduleService) {
         this.jobSkillRepository = jobSkillRepository;
         this.jobSkillService = jobSkillService;
         this.chartDescriptionService = chartDescriptionService;
+        this.interviewScheduleService = interviewScheduleService;
     }
 
     @PostMapping("/describe")
@@ -45,12 +49,7 @@ public class ApiController {
 
     @GetMapping("/chart-data")
     public Map<String, Integer> getChartData() {
-        return Map.of(
-                "Pass", 39,
-                "Fail", 22,
-                "Waiting", 17
-
-        );
+        return interviewScheduleService.getInterviewResultsForChart();
     }
 
     @GetMapping("/number-of-jobs-of-skills")
@@ -75,8 +74,8 @@ public class ApiController {
     @GetMapping("/chart-data-offer")
     public Map<String, Integer> getChartDataOffer() {
         return Map.of(
-                "Acceptable", 25,
-                "Unacceptable", 14
+                "Accepted", 25,
+                "Rejected", 14
 
         );
     }
