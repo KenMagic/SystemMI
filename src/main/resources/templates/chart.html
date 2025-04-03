@@ -1,16 +1,16 @@
 <div class="body-chart1" th:fragment="chart">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 
     <style>
         .body-chart1 {
-            justify-items:center;
+            justify-items: center;
+            padding: 10px;
             font-family: 'Poppins', sans-serif;
             text-align: center;
             color: white;
-
         }
+
         .chart-container {
             width: 100%;
             height: 100%;
@@ -18,11 +18,13 @@
             padding: 0px;
             display: none;
         }
+
         #myPieChart {
             max-width: 100%;
             max-height: 100%;
             height: 350px;
         }
+
         .toggle-container {
             display: flex;
             background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
@@ -35,6 +37,7 @@
             align-items: center;
             border-radius: 50px;
         }
+
         .toggle-btn {
             flex: 1;
             text-align: center;
@@ -46,6 +49,7 @@
             position: relative;
             z-index: 2;
         }
+
         .toggle-indicator {
             position: absolute;
             width: 48%;
@@ -58,11 +62,12 @@
             transform: translateY(-50%);
             border-radius: 50px;
         }
+
         .active {
             color: #bc1888 !important;
         }
     </style>
-    <!-- hiệu ứng của button -->
+
     <script>
         function toggleChart(type) {
             const indicator = document.querySelector('.toggle-indicator');
@@ -79,9 +84,11 @@
             document.querySelector(`.toggle-btn:nth-child(${type === 'interviews' ? 2 : 3})`).classList.add('active');
         }
     </script>
+
     <div class="chart-container">
         <canvas id="myPieChart"></canvas>
     </div>
+
     <div class="toggle-container">
         <div class="toggle-indicator"></div>
         <div class="toggle-btn active"
@@ -105,12 +112,14 @@
                     let labels = Object.keys(data);
                     console.log("Dữ liệu API nhận được:", data);
                     const labelColors = {
-                        "Pass": "#4CAF50",         // Xanh lá
-                        "Fail": "#F44336",         // Đỏ
+                        "Passed": "#4CAF50",         // Xanh lá
+                        "Failed": "#F44336",         // Đỏ
                         "Waiting": "#FFC107",      // Vàng
-                        "Acceptable": "#2196F3",   // Xanh dương
-                        "Unacceptable": "#9E9E9E" // Xám
+                        "Accepted": "#2196F3",   // Xanh dương
+                        "Rejected": "#9E9E9E",  // Xám
+                        "Cancelled": "#9E9E9E"   // Xám
                     };
+
                     // Gán màu sắc dựa theo nhãn
                     let backgroundColors = labels.map(label => labelColors[label] || "#CCCCCC");
                     renderChart(data, labelText, backgroundColors);
@@ -128,19 +137,19 @@
                 let values = Object.values(chartData);
                 chartData = {labels: labels, data: values};
             }
-            // Xóa biểu đồ cũ trước khi tạo mới, nhớ phải có để k bị lỗi khi chuyển nút
+
+            // Xóa biểu đồ cũ trước khi tạo mới, tránh lỗi khi chuyển nút
             if (chartInstance) {
                 chartInstance.destroy();
                 console.log("⚠️ Xóa biểu đồ cũ");
-
             }
+
             let ctx = document.getElementById('myPieChart').getContext('2d');
             let total = chartData.data.reduce((acc, val) => acc + val, 0);
-            //  plugin hiển thị text ở giữa biểu đồ
+
+            // Plugin hiển thị text ở giữa biểu đồ
             const centerText = {
-
                 id: 'centerText',
-
                 beforeDraw: function (chart) {
                     console.log("Vẽ lại biểu đồ");
 
@@ -158,19 +167,16 @@
                     ctx.fillText(total, textX, textYNumber);
                     ctx.font = (height / 280).toFixed(2) + "em sans-serif";
                     ctx.fillText(labelText, textX, textYLabel);
-                    console.log(labelText)
-                    console.log(total)
                     ctx.save();
                 }
             };
+
             if (Chart.registry.plugins.get('centerText')) {
                 Chart.unregister(centerText);
             }
-
-
             Chart.register(centerText);
 
-            // Vẽ hình nè
+            // Vẽ biểu đồ
             chartInstance = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
@@ -204,7 +210,7 @@
                                 // Đảo trạng thái ẩn/hiện
                                 meta.data[index].hidden = !meta.data[index].hidden;
 
-                                // Cập nhật lại tổng mới chỉ tính phần còn lại
+                                // Cập nhật lại tổng mới chỉ tính phần không bị ẩn
                                 let dataset = ci.data.datasets[0];
                                 let newTotal = dataset.data.reduce((acc, val, i) => {
                                     return meta.data[i].hidden ? acc : acc + val;
@@ -221,11 +227,10 @@
                                 let legendItems = legend.legendItems;
                                 legendItems[index].hidden = meta.data[index].hidden;
 
+                                // Cập nhật lại tổng và biểu đồ
                                 ci.update();
                             }
                         },
-
-
                         datalabels: {
                             color: 'white',
                             font: {size: 14, weight: 'bold'},
@@ -250,7 +255,9 @@
                 plugins: [ChartDataLabels]  // **Thêm plugin vào đây để đảm bảo nó hoạt động**
             });
         }
-        // Gọi API khi tải trang (mặc định là "Interviews")
+
+        // Gọi API khi tải trang (mặc định là "INTERVIEWS")
         fetchChartData('/api/chart-data', "INTERVIEWS");
     </script>
 </div>
+

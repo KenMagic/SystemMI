@@ -8,7 +8,9 @@ import pjto.SystemMI.model.InterviewSchedule;
 import pjto.SystemMI.repository.InterviewScheduleRepository;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -96,4 +98,29 @@ public class InterviewScheduleService {
     public List<InterviewSchedule> findTodayOpenInterviewSchedules() {
         return repository.findByScheduleDateAndStatus(LocalDate.now(), "Open");
     }
+
+    public Map<String, Integer> getInterviewResultsForChart() {
+        List<InterviewSchedule> schedules = repository.findAll();  // Lấy tất cả lịch phỏng vấn
+        Map<String, Integer> resultMap = new HashMap<>();
+
+        // Duyệt qua danh sách lịch phỏng vấn để tính số lượng theo từng kết quả
+        for (InterviewSchedule schedule : schedules) {
+            String result = schedule.getResult();
+            String status = schedule.getStatus();
+
+            // Nếu chưa có kết quả, kiểm tra trạng thái
+            if (result == null || result.isEmpty()) {
+                if ("Cancelled".equals(status)) {
+                    result = "Cancelled";  // Nếu trạng thái là "Cancelled", hiển thị "Cancelled"
+                } else {
+                    result = "Waiting";  // Nếu chưa có kết quả và không bị hủy, hiển thị "Waiting"
+                }
+            }
+
+            resultMap.put(result, resultMap.getOrDefault(result, 0) + 1);
+        }
+
+        return resultMap;  // Trả về kết quả cho biểu đồ
+    }
+
 }
