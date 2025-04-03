@@ -23,7 +23,7 @@ public class ChartDescriptionService {
 
         System.out.println(" Gọi API AI để lấy mô tả...");
 
-        String prompt = String.format("Đây là biểu đồ %s từ IMS: %s. Viết mô tả và đánh giá  dưới 200 chữ.", chartType, chartData);
+        String prompt = String.format("Đây là biểu đồ %s từ IMS: %s. Viết mô tả và đánh giá  dưới 200 chữ.Viết thành 1 đoạn văn, không cần ghi chú category.", chartType, chartData);
 
         Map<String, Object> requestBody = Map.of(
                 "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt))))
