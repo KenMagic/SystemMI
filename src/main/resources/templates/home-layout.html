@@ -213,6 +213,24 @@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 </head>
 <body>
+<script src="https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/1.2.0-beta.6/libs/oversea/index.js"></script>
+<script>
+    new CozeWebSDK.WebChatClient({
+        config: {
+            bot_id: '7489340549876170753',
+        },
+        componentProps: {
+            title: 'Coze',
+        },
+        auth: {
+            type: 'token',
+            token: 'pat_6OJ28ty3xAdgMF9wesLZf0WuBHFmq2wPfqxARc1YGo9U6NFscENtfJZcDYPV5j1J',
+            onRefreshToken: function () {
+                return 'pat_********'
+            }
+        }
+    });
+</script>
 <nav class="header">
     <button class="btn btn-light" onclick="toggleSidebar()">☰</button>
     <a th:href="@{/profile/infor-page}" class="profile">
