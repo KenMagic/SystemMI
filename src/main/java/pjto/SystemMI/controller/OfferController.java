@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.Offer;
 import pjto.SystemMI.model.Role;
+import pjto.SystemMI.model.User;
 import pjto.SystemMI.service.CandidateService;
 import pjto.SystemMI.service.InterviewScheduleService;
 import pjto.SystemMI.service.OfferService;
@@ -100,28 +101,36 @@ public class OfferController {
         if (offer.isPresent()) {
             Offer existingOffer = offer.get();
             model.addAttribute("offer", existingOffer);
-            model.addAttribute("candidates", candidateService.getCandidates());
+            model.addAttribute("interviewNote", existingOffer.getInterviewSchedule() != null ?
+                    existingOffer.getInterviewSchedule().getNote() : "No Note Available");
             model.addAttribute("approvers", userService.findByRole(Role.MANAGER));
             model.addAttribute("recruiters", userService.findByRole(Role.RECRUITER));
             model.addAttribute("contractTypes", offerService.getContractTypes());
-            model.addAttribute("recruiters", offerService.getRecruiters());
             model.addAttribute("content", "offer-edit");
             model.addAttribute("tittle", "Edit Offer");
+            List<User> l = userService.findByRole(Role.MANAGER);
+            System.out.println(l);
+            System.out.println(userService.findByRole(Role.RECRUITER));
             return "home-layout";
+
         } else {
             model.addAttribute("error", "Offer not found!");
             return "redirect:/offers";
         }
     }
 
-    @PostMapping("/edit/{id}")
-    public String updateOffer(@PathVariable Long id, @ModelAttribute Offer offer, Model model) {
+    @PostMapping ("/edit-offer")
+    public String updateOffer( @ModelAttribute Offer offerEdit, Model model) {
         try {
-            offerService.updateOffer(id, offer);
-            return "redirect:/offers";
+            offerService.updateOffer(offerEdit.getId(), offerEdit);
+            model.addAttribute("content", "offer-edit");
+            model.addAttribute("approvers", userService.findByRole(Role.MANAGER));
+            model.addAttribute("recruiters", userService.findByRole(Role.RECRUITER));
+            model.addAttribute("contractTypes", offerService.getContractTypes());
+            return "home-layout";
         } catch (Exception e) {
             model.addAttribute("error", "Failed to update offer: " + e.getMessage());
-            model.addAttribute("offer", offer);
+            model.addAttribute("offer", offerEdit);
             return "home-layout";
         }
     }
