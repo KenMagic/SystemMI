@@ -101,7 +101,8 @@ public class OfferController {
         if (offer.isPresent()) {
             Offer existingOffer = offer.get();
             model.addAttribute("offer", existingOffer);
-            //model.addAttribute("candidates", candidateService.getCandidates());
+            model.addAttribute("interviewNote", existingOffer.getInterviewSchedule() != null ?
+                    existingOffer.getInterviewSchedule().getNote() : "No Note Available");
             model.addAttribute("approvers", userService.findByRole(Role.MANAGER));
             model.addAttribute("recruiters", userService.findByRole(Role.RECRUITER));
             model.addAttribute("contractTypes", offerService.getContractTypes());
