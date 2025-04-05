@@ -44,4 +44,5 @@ public class Skill {
     public void setCandidateSkills(List<CandidateSkill> candidateSkills) {
         this.candidateSkills = candidateSkills;
     }
+
 }
