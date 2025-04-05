@@ -2,12 +2,8 @@ package pjto.SystemMI.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import pjto.SystemMI.model.Job;
-import pjto.SystemMI.model.Skill;
-import pjto.SystemMI.model.JobSkill;
-import pjto.SystemMI.repository.JobRepository;
-import pjto.SystemMI.repository.JobSkillRepository;
-import pjto.SystemMI.repository.SkillRepository;
+import pjto.SystemMI.model.*;
+import pjto.SystemMI.repository.*;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -18,11 +14,15 @@ import java.util.stream.Collectors;
 public class JobServiceImpl implements JobService {
     private final JobRepository jobRepository;
     private final JobSkillRepository jobSkillRepository;
+    private final JobBenefitRepository jobBenefitRepository;
+    @Autowired
+    private BenefitRepository benefitRepository;
 
     @Autowired
-    public JobServiceImpl(JobRepository jobRepository, JobSkillRepository jobSkillRepository) {
+    public JobServiceImpl(JobRepository jobRepository, JobSkillRepository jobSkillRepository, JobBenefitRepository jobBenefitRepository) {
         this.jobRepository = jobRepository;
         this.jobSkillRepository = jobSkillRepository;
+        this.jobBenefitRepository = jobBenefitRepository;
     }
 
 
@@ -49,6 +49,7 @@ public class JobServiceImpl implements JobService {
             job.setLevel(jobDetails.getLevel());
             job.setWorkingAddress(jobDetails.getWorkingAddress());
             job.setBenefits(jobDetails.getBenefits());
+            job.setLastUpdatedDate(jobDetails.getLastUpdatedDate());
             return jobRepository.save(job);
         }).orElseThrow(() -> new RuntimeException("Job not found"));
     }
@@ -135,5 +136,23 @@ public class JobServiceImpl implements JobService {
             if(job.getLastUpdatedDate()==null) job.setLastUpdatedDate(now);
         }
         jobRepository.saveAll(jobs);
+    }
+
+
+    @Override
+    public void updateJobBenefits(Long jobId, List<Long> benefitIds) {
+        jobBenefitRepository.deleteByJobId(jobId);
+
+        if (benefitIds != null) {  // Prevent NullPointerException
+            for (Long benefitId : benefitIds) {
+                Benefit benefit = benefitRepository.findById(benefitId)
+                        .orElseThrow(() -> new RuntimeException("Benefit not found"));
+
+                JobBenefit jobBenefit = new JobBenefit();
+                jobBenefit.setJob(this.findJobById(jobId));  // Associate with the job
+                jobBenefit.setBenefit(benefit);
+                jobBenefitRepository.save(jobBenefit);
+            }
+        }
     }
 }

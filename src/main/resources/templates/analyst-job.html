@@ -1,0 +1,511 @@
+<div th:fragment="content">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <style>
+        .analyst-ui-page {
+            display: grid;
+            gap: 5px;
+            background-color: #fafafa;
+            color: #333;
+        }
+
+        .chart3 {
+            background-color: ghostwhite;
+            text-align: center;
+            align-items: center;
+            align-content: center;
+        }
+
+        .container-chart3 {
+            width: 100%;
+            padding: 0% 10% 0% 10%;
+            display: flex;
+            align-items: center;
+        }
+
+
+        #skillChart {
+            width: 90%;
+            height: 90%;
+        }
+
+        .chartcomment {
+            padding: 0% 10% 0% 10%;
+        }
+
+        #chart-comment {
+            font-size: 18px;
+            font-weight: bold;
+            color: #555;
+            background-color: #f7f7f7;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #ddd;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            animation: typing 2s steps(30) 1s forwards, fadeIn 1s ease-out;
+        }
+
+        #compare-chart-comment {
+            font-size: 18px;
+            font-weight: bold;
+            color: #555;
+            background-color: #f7f7f7;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #ddd;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            animation: typing 2s steps(30) 1s forwards, fadeIn 1s ease-out;
+        }
+
+        /* Hiệu ứng gõ chữ */
+        @keyframes typing {
+            from {
+                width: 0;
+            }
+            to {
+                width: 100%;
+            }
+        }
+
+        /* Hiệu ứng làm mờ khi hiển thị */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Thêm một số hiệu ứng loading */
+        .loading-text {
+            color: #3498db;
+            font-style: italic;
+        }
+
+        /* Màu sắc khi có lỗi */
+        .error {
+            color: #e74c3c;
+        }
+
+        .detail-each {
+            background-color: #f8f9fa; /* Light gray background */
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .detail-each div {
+            font-weight: bold;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .detail-each label {
+            display: block;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .detail-each input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .detail-each button {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background-color: #e6683c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .detail-each button:hover {
+            background-color: #e6683c;
+        }
+        .button {
+            background-color: #e6683c;
+            color: white; /* White text */
+            font-size: 16px; /* Readable font size */
+            border: none; /* Remove default border */
+            border-radius: 8px; /* Rounded corners */
+            padding: 12px 20px; /* Spacing inside button */
+            cursor: pointer; /* Change cursor to pointer */
+            transition: all 0.3s ease-in-out; /* Smooth hover effect */
+            box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.1); /* Light shadow for depth */
+            text-align: center;
+        }
+
+        .button:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+            box-shadow: 4px 6px 12px rgba(0, 0, 0, 0.15); /* Stronger shadow */
+        }
+
+        .button:active {
+            transform: scale(0.98); /* Slight shrink effect on click */
+        }
+
+    </style>
+
+    <div class="analyst-ui-page">
+        <div class="present-general">
+            <br>
+            <div class="chart3">
+                <h3>Analyst and Review Skill In Job</h3>
+                <div class="chart-detail">
+                    <div class="container-chart3" style="margin-bottom: 50px">
+                        <canvas id="skillChart"></canvas>
+                    </div>
+                    <div class="chartcomment">
+                        <div class="row">
+                            <h3 class="col-md-6">System Evaluation (AI)</h3>
+                            <div class="col-md-3"></div>
+                            <button class="col-md-3 button" id="generate-description">Generate Chart Description</button>
+                        </div>
+                        <p id="chart-comment" class="loading-text" style="display: none;">Đang tạo nhận xét...</p>
+
+                    </div>
+                </div>
+            </div>
+            <br>
+
+            <div class="row chart3" style="margin-top: 50px">
+                <div class="chart-compare col-md-9">
+                    <h3>Analyst and Review Skill in Job Over Two Time Periods</h3>
+                    <div class="container-compare-chart" style="margin-bottom: 50px">
+                        <canvas id="skillChart-double-dataset"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-1"></div>
+                <div class="detail-each col-md-2">
+                    <button class="button" id="toggleDates">Select Time Periods ▼</button>
+                    <div id="dateInputs" style="display: none;">
+                        <div>Time Period 1</div>
+                        <label for="startDate1">Start Date:</label>
+                        <input type="date" id="startDate1">
+                        <label for="endDate1">End Date:</label>
+                        <input type="date" id="endDate1">
+
+                        <div>Time Period 2</div>
+                        <label for="startDate2">Start Date:</label>
+                        <input type="date" id="startDate2">
+                        <label for="endDate2">End Date:</label>
+                        <input type="date" id="endDate2">
+
+                        <button onclick="createCompare()">Generate Chart</button>
+                    </div>
+                </div>
+
+                <div style="padding: 0% 10% 0% 10%">
+                    <div class="row compare-description" style="margin-top: 50px">
+                        <h3 class="col-md-6">System Evaluation (AI)</h3>
+                        <div class="col-md-3"></div>
+                        <button class="col-md-3 button" id="generate-comparison">Generate Chart Comparison</button>
+                    </div>
+                    <p id="compare-chart-comment" class="loading-text" style="display: none;">Đang tạo nhận xét...</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script>document.getElementById("toggleDates").addEventListener("click", function() {
+        const dateInputs = document.getElementById("dateInputs");
+        const isHidden = dateInputs.style.display === "none" || dateInputs.style.display === "";
+
+        dateInputs.style.display = isHidden ? "block" : "none";
+        this.innerText = isHidden ? "Hide Time Periods ▲" : "Select Time Periods ▼";
+    });
+    </script>
+    <!--tạo biểu đồ -->
+
+    <script>
+        renderCharBar()
+
+        async function renderCharBar() {
+            try {
+                const response = await fetch('/api/number-of-jobs-of-skills');
+
+                if (!response.ok) {
+                    throw new Error(`Lỗi HTTP! Status: ${response.status}`);
+                }
+
+                const skillStats = await response.json();
+
+                function getColor(value) {
+                    if (value >= 10) return "rgba(39, 174, 96, 0.8)";
+                    if (value >= 5) return "rgba(243, 156, 18, 0.8)";
+                    return "rgba(231, 76, 60, 0.8)";
+                }
+
+                const skillLabels = Object.keys(skillStats);
+                const skillValues = Object.values(skillStats);
+                const skillColors = skillValues.map(getColor);
+
+                const data = {
+                    labels: skillLabels,
+                    datasets: [{
+                        label: "Số lượng job yêu cầu",
+                        data: skillValues,
+                        backgroundColor: skillColors,
+                        borderColor: "rgba(0, 0, 0, 0.3)",
+                        borderWidth: 1.5,
+                        barThickness: 30
+                    }]
+                };
+
+                const config = {
+                    type: 'bar',
+                    data: data,
+                    options: {
+                        plugins: {
+                            legend: {display: false}
+                        },
+                        scales: {
+                            x: {ticks: {color: "#333", font: {weight: "bold"}}},
+                            y: {beginAtZero: true}
+                        }
+                    }
+                };
+
+
+                const ctx3 = document.getElementById('skillChart').getContext('2d');
+                new Chart(ctx3, config);
+
+                // 🔹 Save skillStats globally so it can be used later on button click
+                window.skillStats = skillStats;
+
+            } catch (error) {
+                console.error("Lỗi khi tải dữ liệu:", error);
+                document.getElementById("chart-comment").innerText = "Không thể tải dữ liệu.";
+            }
+        }
+
+        // 🔹 Handle button click to generate description
+        document.getElementById("generate-description").addEventListener("click", async function () {
+            const commentElement = document.getElementById("chart-comment");
+            const button = this; // The clicked button
+
+            if (commentElement.getAttribute("data-generated") !== "true") {
+                // First time: Generate and show
+                commentElement.style.display = "block";
+                commentElement.innerText = "Đang tạo nhận xét...";
+                button.innerText = "Hide Chart Description";
+
+                if (window.skillStats) {
+                    await generateChartDescription(window.skillStats, "cột");
+                    commentElement.setAttribute("data-generated", "true"); // Mark as generated
+                } else {
+                    console.error("Dữ liệu chưa tải xong!");
+                    commentElement.innerText = "Dữ liệu chưa sẵn sàng!";
+                }
+            } else {
+                // Toggle show/hide without regenerating
+                commentElement.style.animation = "none"; // Disable animation
+                const isHidden = commentElement.style.display === "none";
+                commentElement.style.display = isHidden ? "block" : "none";
+                button.innerText = isHidden ? "Hide Chart Description" : "Show Chart Description";
+            }
+        });
+
+
+    </script>
+    <!--tạo đnahs giá bằng API AI-->
+    <script>
+        async function generateChartDescription(chartData, chartType) {
+            const apiUrl = "http://localhost:9090/api/describe"; // API Spring Boot
+            const requestData = {chartType, chartData};
+            const token = document.querySelector("meta[name='_csrf']").getAttribute("content");
+            const header = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+            try {
+                // Gọi API backend để lấy mô tả từ Redis hoặc AI
+                const response = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        [header]: token
+                    },
+                    body: JSON.stringify(requestData),
+                });
+
+                const result = await response.text();
+                console.log("Mô tả biểu đồ:", result);
+                document.getElementById("chart-comment").innerText = result;
+            } catch (error) {
+                console.error("Lỗi khi lấy mô tả biểu đồ:", error);
+                document.getElementById("chart-comment").innerText = "Không thể tạo nhận xét.";
+            }
+        }
+    </script>
+    <!--tạo biểu đồ so sánh -->
+
+    <script>
+        let skillChartInstance = null; // Global variable to track chart instance
+
+        function renderChartLine(data1, data2) {
+            // Destroy previous chart if it exists
+            if (skillChartInstance) {
+                skillChartInstance.destroy();
+            }
+
+            // Prepare labels and datasets
+            const allSkills = new Set([...Object.keys(data1), ...Object.keys(data2)]);
+            const skillLabels = Array.from(allSkills);
+
+            const skillValuesTime1 = skillLabels.map(skill => data1[skill] || 0);
+            const skillValuesTime2 = skillLabels.map(skill => data2[skill] || 0);
+
+            const data = {
+                labels: skillLabels,
+                datasets: [
+                    {
+                        label: "Time 1",
+                        data: skillValuesTime1,
+                        fill: false,
+                        borderColor: "red",
+                        backgroundColor: "rgba(255, 0, 0, 0.5)",
+                        tension: 0.1
+                    },
+                    {
+                        label: "Time 2",
+                        data: skillValuesTime2,
+                        fill: false,
+                        borderColor: "blue",
+                        backgroundColor: "rgba(0, 0, 255, 0.5)",
+                        tension: 0.1
+                    }
+                ]
+            };
+
+            const config = {
+                type: 'bar',
+                data: data,
+                options: {
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                    plugins: {
+                        tooltip: {
+                            position: 'average'
+                        },
+                        title: {
+                            display: true,
+                            text: '',
+
+                        }
+                    },
+                }
+            };
+
+            const ctx = document.getElementById('skillChart-double-dataset').getContext('2d');
+
+            // Return the new Chart instance
+            return new Chart(ctx, config);
+        }
+
+        async function createCompare() {
+            const startDate1 = document.getElementById("startDate1").value;
+            const endDate1 = document.getElementById("endDate1").value;
+            const startDate2 = document.getElementById("startDate2").value;
+            const endDate2 = document.getElementById("endDate2").value;
+
+            if (!startDate1 || !endDate1 || !startDate2 || !endDate2) {
+                alert("Vui lòng nhập cả ngày bắt đầu và ngày kết thúc.");
+                return;
+            }
+
+            try {
+                const response1 = await fetch(`/api/get/list-job/from-to?startDate=${startDate1}&endDate=${endDate1}`);
+                if (!response1.ok) throw new Error("Lỗi khi lấy dữ liệu");
+                const data1 = await response1.json();
+
+                const response2 = await fetch(`/api/get/list-job/from-to?startDate=${startDate2}&endDate=${endDate2}`);
+                if (!response2.ok) throw new Error("Lỗi khi lấy dữ liệu");
+                const data2 = await response2.json();
+
+                // Lưu dữ liệu vào biến toàn cục
+                window.skillStats1 = data1;
+                window.skillStats2 = data2;
+
+                // Vẽ biểu đồ
+                skillChartInstance = renderChartLine(data1, data2);
+
+            } catch (error) {
+                console.error("Lỗi:", error);
+                alert("Đã xảy ra lỗi khi lấy dữ liệu!");
+            }
+        }
+
+        document.getElementById("generate-comparison").addEventListener("click", async function () {
+            const compareCommentElement = document.getElementById("compare-chart-comment");
+            const button = this; // The clicked button
+
+            if (compareCommentElement.getAttribute("compare-generated")!== "true") {
+                compareCommentElement.style.display = "block";
+                compareCommentElement.innerText = "Đang tạo nhận xét...";
+                button.innerText = "Hide Chart Comparison";
+
+                if (window.skillStats1 && window.skillStats2) {
+                    await generateChartComparison(window.skillStats1, "cột", window.skillStats2, "cột",document.getElementById("startDate1").value,document.getElementById("endDate1").value,document.getElementById("startDate2").value,document.getElementById("endDate2").value);
+                    compareCommentElement.setAttribute("compare-generated", "true");
+                } else {
+                    console.error("Dữ liệu chưa tải xong!");
+                    compareCommentElement.innerText = "Dữ liệu chưa sẵn sàng!";
+                }
+            } else {
+                compareCommentElement.style.animation = "none";
+                const isHidden = compareCommentElement.style.display === "none";
+                compareCommentElement.style.display = isHidden ? "block" : "none";
+                button.innerText = isHidden ? "Hide Chart Comparison" : "Show Chart Comparison";
+            }
+        });
+
+    </script>
+    <script>
+        async function generateChartComparison(chartData1, chartType1, chartData2, chartType2, startTime1, endTime1, startTime2, endTime2) {
+            const apiUrl = "http://localhost:9090/api/compare";
+            const requestData = {
+                chartData1: {chartType: chartType1, chartData: chartData1, startTime: startTime1, endTime: endTime1},
+                chartData2: {chartType: chartType2, chartData: chartData2,startTime:startTime2,endTime: endTime2}
+            };
+
+            const token = document.querySelector("meta[name='_csrf']").getAttribute("content");
+            const header = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        [header]: token
+                    },
+                    body: JSON.stringify(requestData),
+                });
+
+                const result = await response.text();
+                console.log("Mô tả so sánh biểu đồ:", result);
+                document.getElementById("compare-chart-comment").innerText = result;
+            } catch (error) {
+                console.error("Lỗi khi lấy mô tả so sánh biểu đồ:", error);
+                document.getElementById("compare-chart-comment").innerText = "Không thể tạo nhận xét.";
+            }
+        }
+
+    </script>
+
+</div>

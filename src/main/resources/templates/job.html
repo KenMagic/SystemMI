@@ -2,12 +2,10 @@
     <div class="container mt-4">
 
         <!-- Search & Filter -->
-        <form th:action="@{/job/view-jobs}" method="get" class="row g-2 mb-3">
-            <div class="col-md-3">
-                <input type="text" name="search" class="form-control" placeholder="Search..."
-                       th:value="${search}">
-            </div>
-            <div class="col-md-3">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <form th:action="@{/job/view-jobs}" method="get" class="d-flex align-items-center gap-2">
+                <input type="text" name="search" class="form-control" placeholder="Search..." th:value="${search}">
+
                 <select name="status" class="form-select">
                     <option value="">All Status</option>
                     <option th:each="status : ${statuses}"
@@ -15,30 +13,37 @@
                             th:text="${status}"
                             th:selected="${status == selectedStatus}"></option>
                 </select>
-            </div>
-            <div class="col-md-1">
-                <button type="submit" class="btn btn-primary">Search</button>
-            </div>
-            <div class="col-md-1">
-                <a href="/job/add-job" class="btn btn-success">Add New</a>
-            </div>
-            <div class="col-md-1">
-                <a href="/job/export" class="btn btn-success">Export</a>
-            </div>
-        </form>
+
+                <button type="submit" class="btn btn-primary" style="width: 100px">Search</button>
+
+                <div sec:authorize="!hasRole('INTERVIEWER')">
+                    <a href="/job/add-job" class="btn btn-success" style="width: 100px">Add New</a>
+                </div>
+
+                <a href="/job/export" class="btn btn-success" style="width: 100px">Export</a>
+            </form>
+
+            <form th:action="@{/job/import}" method="post" enctype="multipart/form-data" id="importForm" class="d-flex align-items-center gap-2">
+                <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+                <input type="file" name="file" id="fileInput" class="d-none" required>
+                <button type="button" class="btn btn-success" id="importButton" style="width: 100px">Import</button>
+            </form>
+        </div>
 
         <!-- Candidate Table -->
         <div class="table-responsive row">
             <table class="table table-bordered table-hover">
                 <thead class="table-light">
                 <tr>
-                    <th class="col-md-2">Job Title</th>
+                    <th class="col-md-3">Job Title</th>
                     <th class="col-md-3">Required Skills</th>
                     <th class="col-md-1">Start Date</th>
                     <th class="col-md-1">End Date</th>
                     <th class="col-md-1">Level</th>
                     <th class="col-md-1">Status</th>
-                    <th class="col-md-3">Action</th>
+                    <th th:class="${#authorization.expression('hasRole(''INTERVIEWER'')')} ? 'col-md-1' : 'col-md-2'">
+                        Action
+                    </th>
                 </tr>
                 </thead>
                 <tbody>
@@ -46,8 +51,8 @@
                     <td th:text="${job.title} ?: 'N/A'"></td>
                     <td>
                            <span th:each="skill : ${job.skills}"
-                                class="badge bg-info text-black m-1"
-                                th:text="${skill.name}">
+                                 class="badge bg-info text-black m-1"
+                                 th:text="${skill.name}">
                            </span>
                     </td>
 
@@ -67,15 +72,16 @@
                     <td>
                         <!-- View Button -->
                         <a th:href="@{/job/job-detail/{id}(id=${job.id})}"
-                           class="btn btn-sm btn-info">👁️ View</a>
+                           class="btn btn-sm btn-info">👁️</a>
 
                         <!-- Edit Button -->
-                        <a th:href="@{/job/job-edit/{id}(id=${job.id})}"
-                           class="btn btn-sm btn-warning">✏️ Edit</a>
+                        <a sec:authorize="!hasRole('INTERVIEWER')" th:href="@{/job/job-edit/{id}(id=${job.id})}"
+                           class="btn btn-sm btn-warning">✏️</a>
 
                         <!-- Delete Button -->
-                        <a th:href="@{/job/delete/{id}(id=${job.id})}" class="btn btn-sm btn-danger delete-btn"
-                        >🗑️ Delete</a>
+                        <a sec:authorize="!hasRole('INTERVIEWER')" th:href="@{/job/delete/{id}(id=${job.id})}"
+                           class="btn btn-sm btn-danger delete-btn"
+                        >🗑️</a>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(jobs)}">
@@ -90,12 +96,14 @@
             <ul class="pagination justify-content-center">
                 <!-- First Page -->
                 <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                    <a class="page-link" th:href="@{/job/view-jobs(page=1, search=${search}, status=${selectedStatus})}">First</a>
+                    <a class="page-link"
+                       th:href="@{/job/view-jobs(page=1, search=${search}, status=${selectedStatus})}">First</a>
                 </li>
 
                 <!-- Previous Page -->
                 <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                    <a class="page-link" th:href="@{/job/view-jobs(page=${currentPage - 1}, search=${search}, status=${selectedStatus})}">«</a>
+                    <a class="page-link"
+                       th:href="@{/job/view-jobs(page=${currentPage - 1}, search=${search}, status=${selectedStatus})}">«</a>
                 </li>
 
                 <!-- Dynamic Page Numbers (Max 3 pages) -->
@@ -103,21 +111,42 @@
                         currentPage > 2 ? currentPage - 1 : 1,
                         currentPage < totalPages - 1 ? currentPage + 1 : totalPages)}"
                     class="page-item" th:classappend="${currentPage == i} ? 'active'">
-                    <a class="page-link" th:href="@{/job/view-jobs(page=${i}, search=${search}, status=${selectedStatus})}" th:text="${i}"></a>
+                    <a class="page-link"
+                       th:href="@{/job/view-jobs(page=${i}, search=${search}, status=${selectedStatus})}"
+                       th:text="${i}"></a>
                 </li>
 
                 <!-- Next Page -->
                 <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
-                    <a class="page-link" th:href="@{/job/view-jobs(page=${currentPage + 1}, search=${search}, status=${selectedStatus})}">»</a>
+                    <a class="page-link"
+                       th:href="@{/job/view-jobs(page=${currentPage + 1}, search=${search}, status=${selectedStatus})}">»</a>
                 </li>
 
                 <!-- Last Page -->
                 <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
-                    <a class="page-link" th:href="@{/job/view-jobs(page=${totalPages}, search=${search}, status=${selectedStatus})}">Last</a>
+                    <a class="page-link"
+                       th:href="@{/job/view-jobs(page=${totalPages}, search=${search}, status=${selectedStatus})}">Last</a>
                 </li>
             </ul>
         </nav>
 
 
     </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const importForm = document.getElementById("importForm");
+            const fileInput = document.getElementById("fileInput");
+            const importButton = document.getElementById("importButton");
+
+            importButton.addEventListener("click", function () {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener("change", function () {
+                if (fileInput.files.length > 0) {
+                    importForm.submit();
+                }
+            });
+        });
+    </script>
 </div>

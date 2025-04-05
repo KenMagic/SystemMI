@@ -417,4 +417,15 @@ public class CandidateController {
         model.addAttribute("content", content);
         model.addAttribute("tittle", tittle);
     }
+
+
+    @GetMapping("/phone/{phoneNumber}")
+    public ResponseEntity<Candidate> getCandidateByPhone(@PathVariable String phoneNumber) {
+        Candidate candidate = candidateService.getCandidateByPhoneNumber(phoneNumber);
+        if (candidate != null) {
+            return ResponseEntity.ok(candidate);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }

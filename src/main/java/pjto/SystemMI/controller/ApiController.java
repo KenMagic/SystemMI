@@ -1,23 +1,94 @@
 package pjto.SystemMI.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import pjto.SystemMI.model.Skill;
+import pjto.SystemMI.repository.JobSkillRepository;
+import pjto.SystemMI.service.ChartComparisonService;
+import pjto.SystemMI.service.ChartDescriptionService;
+import pjto.SystemMI.service.InterviewScheduleService;
+import pjto.SystemMI.service.JobSkillService;
 
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api")
 public class ApiController {
+    private final JobSkillRepository jobSkillRepository;
+    private final JobSkillService jobSkillService;
+    private final ChartDescriptionService chartDescriptionService;
+    private final InterviewScheduleService interviewScheduleService;
+ private final ChartComparisonService chartComparisonService;
 
- // Tạo endpoint REST API chung
+    @Autowired
+    public ApiController(JobSkillRepository jobSkillRepository,
+                         JobSkillService jobSkillService,
+                         ChartDescriptionService chartDescriptionService, InterviewScheduleService interviewScheduleService) {
+        this.jobSkillRepository = jobSkillRepository;
+        this.jobSkillService = jobSkillService;
+        this.chartDescriptionService = chartDescriptionService;
+        this.interviewScheduleService = interviewScheduleService;
+        this.chartComparisonService = new ChartComparisonService();
+    }
+
+    @PostMapping("/describe")
+    public ResponseEntity<String> getChartDescription(@RequestBody Map<String, Object> requestData) {
+        System.out.println("📥 Request Data: " + requestData);
+
+        String description = chartDescriptionService.getChartDescription(requestData);
+
+        return ResponseEntity.ok(description);
+    }
+
+
+    // Tạo endpoint REST API chung
 
     @GetMapping("/chart-data")
     public Map<String, Integer> getChartData() {
+        return interviewScheduleService.getInterviewResultsForChart();
+    }
+    
+    @GetMapping("/number-of-jobs-of-skills")
+    public Map<String, Integer> getNumberofJobsOfSkills() {
+        return jobSkillService.countJobsPerSkill();
+    }
+
+    //Truyen vao LocalDate startdate va enddate vi Job khong dung LocalDateTime, chi dung LocalDate
+    @GetMapping("/get/list-job/from-to")
+    public Map<String, Integer> getNumberofJobsOfSkillsInPeriodOfTime(
+            @RequestParam LocalDate startDate,
+            @RequestParam LocalDate endDate) {
+        return jobSkillService.countJobsPerSkillInAPeriodOfTime(startDate, endDate);
+    }
+
+    //Truyen vao List<long> skillId
+    @GetMapping("/count-jobs-matching-skills")
+    public Long getCountOfJobsMatchingSkills(@RequestParam List<Long> skillIds) {
+        return jobSkillService.countJobsBySkillSet(skillIds,skillIds.size());
+    }
+
+    @GetMapping("/chart-data-offer")
+    public Map<String, Integer> getChartDataOffer() {
         return Map.of(
-                "Java", 40,
-                "Python", 25,
-                "JavaScript", 20,
-                "C++", 20
+                "Accepted", 25,
+                "Rejected", 14
+
         );
+    }
+    @PostMapping("/compare")
+    public ResponseEntity<String> getChartComparison(@RequestBody Map<String, Object> requestData) {
+        System.out.println("📥 Request Data: " + requestData);
+
+        Map<String, Object> requestData1 = (Map<String, Object>) requestData.get("chartData1");
+        Map<String, Object> requestData2 = (Map<String, Object>) requestData.get("chartData2");
+
+        String description = chartComparisonService.compareCharts(requestData1, requestData2);
+
+        return ResponseEntity.ok(description);
     }
 }

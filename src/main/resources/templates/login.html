@@ -3,8 +3,8 @@
 
 <head>
 
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
     <style media="screen">
         *,
@@ -22,13 +22,10 @@
             background-repeat: no-repeat; /* Không lặp lại hình ảnh */
             margin: 0;
             height: 100vh; /* Đảm bảo body chiếm toàn bộ chiều cao màn hình */
-
-
         }
 
-
         form {
-            height: 520px;
+            height: 490px;
             width: 450px;
             background-color: rgba(255, 255, 255, 0.13);
             position: absolute;
@@ -82,7 +79,7 @@
         }
 
         button {
-            margin-top: 50px;
+            margin-top: 30px;
             width: 100%;
             background-color: #ffffff;
             color: #080710;
@@ -94,17 +91,16 @@
         }
 
         .social {
-  justify-content: center;
+            justify-content: center;
             margin-top: 30px;
             display: flex;
         }
 
         .social div {
-            background: red;
             width: 150px;
             border-radius: 3px;
             padding: 5px 10px 10px 5px;
-            background-color: rgba(255, 255, 255, 0.27);
+            background: rgba(255, 255, 255, 0.27);
             color: #eaf0fb;
             text-align: center;
         }
@@ -123,37 +119,35 @@
             align-content: center;
         }
 
+        .forget-password-link {
+            display: block;
+            text-decoration: none;
+            font-size: 14px;
+            margin-top: 5px;
+        }
     </style>
 </head>
 <body>
 
 <div>
-
-
     <div class="background">
         <div class="shape"></div>
         <div class="shape"></div>
     </div>
 
-    <form th:action="@{/login}" method="post">
+    <form method="post" th:action="@{/login}">
         <h3>IMS Recruitment</h3>
 
         <label for="username">Username</label>
-        <input type="text" placeholder="Email or Phone" id="username" name="username" required>
+        <input id="username" name="username" placeholder="Email or Username" required type="text">
 
         <label for="password">Password</label>
-        <input type="password" placeholder="Password" id="password" name="password" required>
+        <input id="password" name="password" placeholder="Password" required type="password">
+
+        <a th:href="@{/forgot-password}" class="forget-password-link">Forgot password?</a>
 
         <button type="submit">Log In</button>
-
-        <div class="social">
-            <div class="go"><i class="fab fa-google"></i> <a th:href="@{/forgot-password}">Forgot password?</a></div>
-            <div class="fb"><i class="fab fa-facebook"></i> Facebook</div>
-        </div>
     </form>
-
-
 </div>
-
 </body>
 </html>

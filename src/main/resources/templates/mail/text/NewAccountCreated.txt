@@ -1,0 +1,13 @@
+Dear [(${fullname})],
+
+Your account on IMS has just been created on [(${#temporals.format(currentDate, 'dd/MMM/yyyy HH:mm')})]. To log in, please use the following credential:
+
+Username: [(${username})]
+Password: [(${password})]
+
+For security reasons, we recommend changing your password upon first login. Please note that you can also use your email to login.
+
+If you have any questions or need assistance, feel free to reach out to our support team.
+
+Best Regards,
+IMS Team

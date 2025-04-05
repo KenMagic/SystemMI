@@ -2,13 +2,38 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/>
-    <title>Take action on Job offer</title>
+    <title>Reminder To Take Action On Job Offer From IMS</title>
 </head>
 
-<!-- TODO: Complete this (UC30, EM02)  -->
+<!-- TODO: Check if anything needs to be fixed/modified  -->
 <body>
 <div>
+    <p>Dear <span th:text="${recipientFullname}"></span>,</p>
+    <p>This email is from the IMS.</p>
+    <p>You have a job offer that requires your action:</p>
+    <ul>
+        <li>
+            <strong>Candidate</strong>: <span th:text="${candidateName}"></span>
+        </li>
 
+        <li>
+            <strong>Position</strong>: <span th:text="${position}"></span>
+        </li>
+
+        <li>
+            <strong>Due date</strong>: before <span th:text="${dueDate}"></span>
+        </li>
+
+        <li>
+            <strong>Offer link to take action</strong>: <span th:text="link">here</span>
+        </li>
+    </ul>
+    <p>If you have any questions or need assistance, feel free to reach out to our support team.</p>
+    <p>Thank you for your time, and we wish you a productive day.</p>
+    <p>
+        <span style="font-style: italic">Best Regards,</span>
+        <br><strong>IMS Team</strong>
+    </p>
 </div>
 </body>
 </html>

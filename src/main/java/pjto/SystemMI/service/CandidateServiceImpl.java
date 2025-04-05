@@ -58,4 +58,8 @@ public class CandidateServiceImpl implements CandidateService {
     public boolean existEmail(String email) {
         return candidateRepository.findByEmail(email)!=null;
     }
+
+    public Candidate getCandidateByPhoneNumber(String phoneNumber) {
+        return candidateRepository.findByPhone(phoneNumber);
+    }
 }

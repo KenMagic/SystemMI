@@ -12,6 +12,7 @@ import pjto.SystemMI.model.Role;
 import pjto.SystemMI.model.Status;
 import pjto.SystemMI.model.User;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -47,4 +48,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("select u.id from User u where u.phone = ?1")
     Long getIdByPhone(String phone);
+
+    List<User> findByRole(Role role);
 }

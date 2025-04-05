@@ -43,6 +43,8 @@ public class EmailScheduleService {
 
                 //Update status to invited
                 is.setStatus("Invited");
+
+                interviewScheduleService.save(is);
             }
         }
     }

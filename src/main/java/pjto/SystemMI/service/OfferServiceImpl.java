@@ -23,11 +23,6 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
-    public Offer getOfferById(Long id) {
-        return offerRepository.findById(id).orElse(null);
-    }
-
-    @Override
     public Offer createOffer(Offer offer) {
         offer.setStatus("Waiting for approval");
         return offerRepository.save(offer);
@@ -42,8 +37,29 @@ public class OfferServiceImpl implements OfferService {
             existingOffer.setDepartment(offer.getDepartment());
             existingOffer.setNotes(offer.getNotes());
             existingOffer.setStatus(offer.getStatus());
+
+            existingOffer.setContractStart(offer.getContractStart());
+            existingOffer.setContractEnd(offer.getContractEnd());
+            existingOffer.setDueDate(offer.getDueDate());
+
             return offerRepository.save(existingOffer);
         }).orElse(null);
+    }
+
+
+    @Override
+    public List<String> getApprovers() {
+        return List.of("Manager", "Director", "HR Head");
+    }
+
+    @Override
+    public List<String> getContractTypes() {
+        return List.of("Permanent", "Contract", "Internship");
+    }
+
+    @Override
+    public List<String> getRecruiters() {
+        return List.of("John Doe", "Jane Smith", "Emily Johnson");
     }
 
     @Override
@@ -59,5 +75,20 @@ public class OfferServiceImpl implements OfferService {
     @Override
     public List<Offer> getPendingOffers() {
         return offerRepository.findByStatus("Waiting for approval");
+    }
+
+    public List<Offer> searchOffers(String search, String status) {
+        if ((search == null || search.isBlank()) && (status == null || status.isBlank())) {
+            return offerRepository.findAll();
+        } else if (search == null || search.isBlank()) {
+            return offerRepository.findByStatus(status);
+        } else if (status == null || status.isBlank()) {
+            return offerRepository.findByCandidateNameContainingIgnoreCase(search);
+        }
+        return offerRepository.findByCandidateNameContainingIgnoreCaseAndStatus(search, status);
+    }
+
+    public List<String> getAllStatuses() {
+        return offerRepository.findDistinctStatuses();
     }
 }

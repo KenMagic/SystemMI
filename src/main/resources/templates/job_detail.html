@@ -1,7 +1,12 @@
 <div th:fragment="content">
     <div class="container mt-4">
         <div style="font-style: italic;font-size: 12px;text-align: right">
-            Created on <label th:text="${job.createdDate}"></label>, last edited on <label th:text="${job.lastUpdatedDate}"></label>
+            Created
+            <label th:if="${isCreatedToday}" th:text="'today'"></label>
+            <label th:unless="${isCreatedToday}" th:text="|on ${job.createdDate}|"></label>,
+            last edited by <label th:text="${postedBy.username}"></label>
+            <label th:if="${isUpdatedToday}" th:text="'today'"></label>
+            <label th:unless="${isUpdatedToday}" th:text="|on ${job.lastUpdatedDate}|"></label>
         </div>
         <div class="mb-4 p-3 border rounded">
             <h5 class="border-bottom pb-2">I. Job Information</h5>
@@ -32,7 +37,9 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label"><strong>Benefits</strong></label>
-                    <input type="text" class="form-control" th:value="${job.benefits}" readonly>
+                    <div class="border p-2 rounded bg-light">
+                        <span th:each="jobBenefit : ${benefits}" class="badge bg-info me-1" th:text="${jobBenefit.benefit.name}"></span>
+                    </div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label"><strong>Level</strong></label>
@@ -52,8 +59,8 @@
         </div>
 
         <div class="d-flex justify-content-between">
-            <a th:href="@{/job/job-edit/{id}(id=${job.id})}" class="btn btn-primary">Edit</a>
-            <a href="/job/view-jobs" class="btn btn-secondary">Back</a>
+            <a sec:authorize="!hasRole('INTERVIEWER')" th:href="@{/job/job-edit/{id}(id=${job.id})}" class="btn btn-primary" style="width: 100px">Edit</a>
+            <a href="/job/view-jobs" class="btn btn-outline-primary" style="width: 100px">Back</a>
         </div>
     </div>
 </div>

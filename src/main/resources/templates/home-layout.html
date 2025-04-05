@@ -10,9 +10,61 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
 
     <!---xử lí logout -->
+        <script>
 
-    <script>
-        function toggleSidebar() {
+            function clearLocalStorage() {
+
+                localStorage.clear();
+            }
+
+
+            // Lưu trạng thái của submenu khi mở hoặc đóng
+            function saveState() {
+                // Lưu trạng thái của cả hai submenu (manager và analyst)
+                let managerSubmenu = document.getElementById("managerSubmenu");
+                let analystSubmenu = document.getElementById("analystSubmenu");
+
+                localStorage.setItem('managerSubmenuState', managerSubmenu.classList.contains("d-none") ? 'closed' : 'open');
+                localStorage.setItem('analystSubmenuState', analystSubmenu.classList.contains("d-none") ? 'closed' : 'open');
+            }
+
+            // Khôi phục trạng thái của submenu khi trang được tải lại
+            document.addEventListener("DOMContentLoaded", function () {
+                let managerSubmenu = document.getElementById("managerSubmenu");
+                let analystSubmenu = document.getElementById("analystSubmenu");
+
+                // Lấy trạng thái của submenu từ localStorage
+                let managerState = localStorage.getItem('managerSubmenuState');
+                let analystState = localStorage.getItem('analystSubmenuState');
+
+                if (managerState === 'open') {
+                    managerSubmenu.classList.remove("d-none");
+                } else {
+                    managerSubmenu.classList.add("d-none");
+                }
+
+                if (analystState === 'open') {
+                    analystSubmenu.classList.remove("d-none");
+                } else {
+                    analystSubmenu.classList.add("d-none");
+                }
+
+                // Đánh dấu các mục đang được chọn
+                let path = window.location.pathname;
+                let navLinks = document.querySelectorAll(".nav-link");
+
+                navLinks.forEach(link => {
+                    if (link.getAttribute("href") === path) {
+                        link.classList.add("active");
+                    }
+                });
+            });
+
+
+
+
+
+            function toggleSidebar() {
             let sidebar = document.getElementById("sidebar");
             let content = document.getElementById("content");
             sidebar.classList.toggle("collapsed");
@@ -133,7 +185,26 @@
 
         .logout:hover {
             background: #c1223e;
+
+
         }
+
+            .nav-link.active {
+                background: #e6683c !important; /* Màu nền khi active */
+                color: white !important; /* Màu chữ khi active */
+                font-weight: bold;
+                border-radius: 5px;
+
+            }
+
+            /* Bỏ hover nếu mục đang active */
+            .nav-link.active:hover {
+                background: #e6683c !important;
+                color: white !important;
+            }
+
+
+
     </style>
     <!-- Bootstrap JS (with Popper for tooltips, modals, etc.) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -141,6 +212,24 @@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 </head>
 <body>
+<script src="https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/1.2.0-beta.6/libs/oversea/index.js"></script>
+<script>
+    new CozeWebSDK.WebChatClient({
+        config: {
+            bot_id: '7489340549876170753',
+        },
+        componentProps: {
+            title: 'Coze',
+        },
+        auth: {
+            type: 'token',
+            token: 'pat_6OJ28ty3xAdgMF9wesLZf0WuBHFmq2wPfqxARc1YGo9U6NFscENtfJZcDYPV5j1J',
+            onRefreshToken: function () {
+                return 'pat_********'
+            }
+        }
+    });
+</script>
 <nav class="header">
     <button class="btn btn-light" onclick="toggleSidebar()">☰</button>
     <a th:href="@{/profile/infor-page}" class="profile">
@@ -156,11 +245,24 @@
                 <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
             </a>
         </li>
+        <!-- Analyst -->
         <li class="nav-item">
-            <a class="nav-link" th:href="@{/analyst/page}">
-                <i class="bi bi-bar-chart" ></i> <span>Analyst</span>
+            <a class="nav-link" href="#" onclick="toggleSubmenu('analystSubmenu');saveState()">
+                <i class="bi bi-bar-chart"></i> <span>Analyst</span>
             </a>
+            <ul id="analystSubmenu" class="nav flex-column ps-3 d-none">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/analyst/page}"><i class="bi bi-people submenu-icon"></i>
+                        <span>Interviews & Offers</span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/analyst/page/job}"><i class="bi bi-building submenu-icon"></i>
+                        <span>Skills in Job</span></a>
+                </li>
+            </ul>
         </li>
+
+
     </ul>
     <h5 class="main-detail">Notifications</h5>
     <ul class="nav flex-column">
@@ -173,7 +275,7 @@
     <h5 class="main-detail">Manager</h5>
     <ul class="nav flex-column">
         <li class="nav-item">
-            <a class="nav-link" href="#" onclick="toggleSubmenu('managerSubmenu')">
+            <a class="nav-link" href="#" onclick="toggleSubmenu('managerSubmenu');saveState()">
                 <i class="bi bi-person"></i> <span>Manager</span>
             </a>
             <ul id="managerSubmenu" class="nav flex-column ps-3 d-none">
@@ -193,24 +295,24 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="/job/view-jobs">
+            <a class="nav-link" th:href="@{/job/view-jobs}">
                 <i class="bi bi-briefcase"></i> <span>Job</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="/interviews">
                 <i class="bi bi-calendar-check"></i> <span>Schedule</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="/offers">
                 <i class="bi bi-file-earmark-text"></i> <span>Offer</span>
             </a>
         </li>
     </ul>
 
     <!-- Form logout -->
-    <form th:action="@{/logout}" method="post">
+    <form th:action="@{/logout}" method="post" onsubmit="clearLocalStorage()">
         <button type="submit" class="logout">
             <i class="bi bi-box-arrow-right"></i> Log Out
         </button>

@@ -19,6 +19,19 @@ public class AnalystController {
         return "home-layout";
     }
 
+    @GetMapping("/api/ai")
+    public String apiAI(Model model) {
+
+        model.addAttribute("content", "testAI");
+        return "home-layout";
+    }
+    @GetMapping("/page/job")
+    public String comePageJob(Model model) {
+        model.addAttribute("tittle", "Analyst Skill");
+
+        model.addAttribute("content", "analyst-job");
+        return "home-layout";
+    }
 
     @GetMapping("/page")
     public String comePage(Model model) {

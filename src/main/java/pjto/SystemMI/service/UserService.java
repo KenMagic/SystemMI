@@ -39,4 +39,6 @@ public interface UserService {
     Optional<User> findByUsername(String username);
 
     String getUsernameByEmail(String email);
+
+    List<User> findByRole(Role role);
 }
