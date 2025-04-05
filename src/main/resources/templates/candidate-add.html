@@ -128,26 +128,40 @@
 
     <!-- Section: Additional Information -->
     <div class="mb-4 p-3 border rounded">
-      <div class="row g-3">
-        <div class="col-md-6">
+      <div class="row">
+        <!-- Skills Section -->
+        <div class="col-12">
           <h5 class="border-bottom pb-2">III. Skills</h5>
           <label class="form-label">Select Skills</label>
-          <div class="skills-container p-2" style="min-height: 100%;">
-            <div class="form-check" th:each="skill : ${skills}">
-              <input class="form-check-input" type="checkbox" th:value="${skill.id}" name="selectedSkill" id="skill-[[${skill.id}]]">
-              <label class="form-check-label" th:for="'skill-' + ${skill.id}" th:text="${skill.name}"></label>
+
+          <!-- Search Bar for Skills -->
+          <input type="text" id="skillSearch" class="form-control mb-2" placeholder="Search skills..." oninput="filterSkills()">
+
+          <!-- Skill List with Horizontal Scroll -->
+          <div class="skills-container p-2 border rounded" style="max-height: 200px; overflow-x: auto; white-space: nowrap;">
+            <div class="skill-item p-1" th:each="skill : ${skills}" th:id="'skillItem-' + ${skill.id}" style="display: inline-block;">
+              <input class="form-check-input skill-checkbox" type="checkbox" th:value="${skill.id}" name="selectedSkill"
+                     id="skill-[[${skill.id}]]"
+                     th:checked="${existSkill != null and #lists.contains(existSkill, skill)}">
+              <label class="form-check-label skill-label" th:for="'skill-' + ${skill.id}" th:text="${skill.name}"></label>
             </div>
           </div>
         </div>
-        <div class="col-md-6 d-flex flex-column">
+
+
+
+
+        <!-- Note Section Below -->
+        <div class="col-12 mt-3">
           <h5 class="border-bottom pb-2">IV. Additional Information</h5>
           <label class="form-label">Note</label>
-          <textarea th:field="*{note}" class="form-control flex-grow-1"></textarea>
+          <textarea th:field="*{note}" class="form-control" rows="3"></textarea>
         </div>
       </div>
     </div>
+
     <div class="col-12 text-center mt-4">
-      <button type="submit" class="btn btn-primary">Create</button>
+      <button type="submit" class="btn btn-primary">Submit</button>
     </div>
   </form>
   <!-- Submit & Cancel -->
@@ -183,14 +197,28 @@
       selectElement.value = loggedInUserId;
     });
   });
-  window.onload = function() {
-    const skillsContainer = document.querySelector('.skills-container');
-    const additionalInfo = document.querySelector('.col-md-6.d-flex.flex-column');
+  function filterSkills() {
+    let searchValue = document.getElementById("skillSearch").value.toLowerCase();
+    let skillItems = document.querySelectorAll(".skill-item");
 
-    if (skillsContainer && additionalInfo) {
-      additionalInfo.style.minHeight = skillsContainer.offsetHeight + 'px';
-    }
-  };
+    skillItems.forEach(skill => {
+      let label = skill.querySelector(".skill-label");
+      if (label) {
+        let skillName = label.textContent.trim().toLowerCase();
+        skill.style.display = skillName.includes(searchValue) ? "inline-block" : "none";
+      }
+    });
+  }
+
+
+  // window.onload = function() {
+  //   const skillsContainer = document.querySelector('.skills-container');
+  //   const additionalInfo = document.querySelector('.col-md-6.d-flex.flex-column');
+  //
+  //   if (skillsContainer && additionalInfo) {
+  //     additionalInfo.style.minHeight = skillsContainer.offsetHeight + 'px';
+  //   }
+  // };
 
 </script>
 </div>

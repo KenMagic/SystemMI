@@ -6,6 +6,7 @@ import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import pjto.SystemMI.validation.UniqueEmail;
 import pjto.SystemMI.validation.UniquePhone;
+import pjto.SystemMI.validation.WorkAge;
 
 import java.util.Date;
 import java.util.List;
@@ -52,6 +53,7 @@ public class Candidate {
     @NotNull(message = "Date of Birth is required")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     @Past(message = "Date of Birth must be in the past")
+    @WorkAge
     private Date dateOfBirth;
 
     @Column(nullable = false)
@@ -262,5 +264,9 @@ public class Candidate {
 
     public List<InterviewSchedule> getInterviewSchedules() {
         return interviewSchedules;
+    }
+
+    public Job getJob() {
+        return job;
     }
 }

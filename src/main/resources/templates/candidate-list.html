@@ -17,12 +17,22 @@
                         th:selected="${status == selectedStatus}"></option>
             </select>
         </div>
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-primary">Search</button>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i>
+            </button>
         </div>
         <div class="col-md-2 text-end">
-            <a href="/candidate/new" class="btn btn-success">Add New</a>
+            <a href="/candidate/new" class="btn btn-success">
+                <i class="bi bi-person-plus"></i>
+            </a>
         </div>
+        <div class="col-md-1 text-end">
+            <a href="/candidate/export" class="btn btn-success">
+                <i class="bi bi-file-earmark-spreadsheet"></i>
+            </a>
+        </div>
+
     </form>
 
     <!-- Candidate Table -->
@@ -52,19 +62,25 @@
                 <td>
                     <!-- View button (always visible) -->
                     <a th:href="@{/candidate/{id}(id=${candidate.candidatesID})}"
-                       class="btn btn-sm btn-info">👁️</a>
+                       class="btn btn-sm btn-info">
+                        <i class="bi bi-eye"></i>
+                    </a>
 
                     <!-- Edit button (only visible for roles other than Interviewer) -->
                     <a sec:authorize="!hasRole('INTERVIEWER')"
                        th:href="@{/candidate/edit/{id}(id=${candidate.candidatesID})}"
-                       class="btn btn-sm btn-warning">✏️</a>
+                       class="btn btn-sm btn-warning">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
 
                     <!-- Delete button (only visible for roles other than Interviewer and when status is Open) -->
                     <a sec:authorize="!hasRole('INTERVIEWER')"
                        th:if="${candidate.status == 'Open'}"
                        href="#" class="btn btn-sm btn-danger"
                        data-bs-toggle="modal" data-bs-target="#confirmDelModal"
-                       th:attr="data-id=${candidate.candidatesID}">🗑️</a>
+                       th:attr="data-id=${candidate.candidatesID}">
+                        <i class="bi bi-trash"></i>
+                    </a>
                 </td>
 
 
@@ -128,7 +144,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="confirmDelLabel">Confirm Ban</h5>
+                    <h5 class="modal-title" id="confirmDelLabel">Confirm Delete</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">

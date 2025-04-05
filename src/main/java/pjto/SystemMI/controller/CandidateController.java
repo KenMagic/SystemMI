@@ -10,6 +10,7 @@ import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,7 +31,9 @@ import pjto.SystemMI.service.CandidateService;
 import pjto.SystemMI.service.CandidateSkillService;
 import pjto.SystemMI.service.SkillService;
 import pjto.SystemMI.service.UserService;
+import pjto.SystemMI.util.CandidateExcelUtil;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -175,7 +178,9 @@ public class CandidateController {
                 .collect(Collectors.toList());
         model.addAttribute("recruiters", recruiters);
         model.addAttribute("candidate", candidate);
-        model.addAttribute("skills", skillService.findAll());
+        List<Skill> skills = skillService.findAll();
+        model.addAttribute("skills", skills);
+
         loadLayout(model, "Candidate List > Add new candidate", "candidate-add");
         return home;
     }
@@ -326,6 +331,43 @@ public class CandidateController {
             throw new RuntimeException("File not found: " + filename);
         }
     }
+
+    @GetMapping("/reset/{id}")
+    public String reset(@PathVariable long id, RedirectAttributes redirectAttributes)
+    {
+        Candidate curr = candidateService.getCandidate(id);
+        if (curr.getStatus().equals("Open")
+                || curr.getStatus().equals("Waiting for interview")
+                || curr.getStatus().equals("Waiting for response"))
+        {
+            redirectAttributes.addFlashAttribute("errorMessage", "Cannot reset candidate " + curr.getFullName());
+            return "redirect:/candidate/candidate-list";
+        }
+        curr.setStatus("Open");
+        candidateService.updateCandidate(curr);
+        redirectAttributes.addFlashAttribute("successMessage", "Reset Successful "+curr.getFullName());
+        return "redirect:/candidate/candidate-list";
+    }
+
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportCandidatesToExcel() {
+        try {
+            List<Candidate> candidateList = candidateService.getCandidates(); // Fetch all candidates
+            ByteArrayInputStream inStream = CandidateExcelUtil.exportCandidateList(candidateList);
+
+            byte[] excelData = inStream.readAllBytes();
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Disposition", "attachment; filename=candidate_list.xlsx");
+            headers.add("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+            return new ResponseEntity<>(excelData, headers, HttpStatus.OK);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
 
     private String saveResumeFile(MultipartFile resume) {
         if (resume.isEmpty()) {
