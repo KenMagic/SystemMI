@@ -2,6 +2,7 @@ package pjto.SystemMI.service;
 
 import pjto.SystemMI.model.Offer;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,4 +20,5 @@ public interface OfferService {
 
     List<Offer> searchOffers(String search, String status);
     List<String> getAllStatuses();
+    List<Offer> findOffersByDueDate(LocalDate dueDate);
 }

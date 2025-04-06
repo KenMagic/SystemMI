@@ -21,4 +21,6 @@ public interface OfferRepository extends JpaRepository<Offer, Long> {
     @Query("SELECT o FROM Offer o WHERE o.contractStart >= :startDate AND o.contractEnd <= :endDate")
     List<Offer> findOffersBetweenDates(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 
+    @Query("select o from Offer o where o.dueDate = ?1")
+    List<Offer> findOffersByDueDate(LocalDate dueDate);
 }
