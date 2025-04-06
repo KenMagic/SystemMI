@@ -1,71 +1,62 @@
 <!DOCTYPE html>
 
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:sec="http://www.thymeleaf.org/extras/spring-security" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-
     <meta charset="UTF-8">
-    <title>Dashboard</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-
+    <title>IMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <!---xử lí logout -->
-        <script>
+    <script>
+        function clearLocalStorage() {
+            localStorage.clear();
+        }
 
-            function clearLocalStorage() {
+        // Lưu trạng thái của submenu khi mở hoặc đóng
+        function saveState() {
+            // Lưu trạng thái của cả hai submenu (manager và analyst)
+            let managerSubmenu = document.getElementById("managerSubmenu");
+            let analystSubmenu = document.getElementById("analystSubmenu");
 
-                localStorage.clear();
+            localStorage.setItem('managerSubmenuState', managerSubmenu.classList.contains("d-none") ? 'closed' : 'open');
+            localStorage.setItem('analystSubmenuState', analystSubmenu.classList.contains("d-none") ? 'closed' : 'open');
+        }
+
+        // Khôi phục trạng thái của submenu khi trang được tải lại
+        document.addEventListener("DOMContentLoaded", function () {
+            let managerSubmenu = document.getElementById("managerSubmenu");
+            let analystSubmenu = document.getElementById("analystSubmenu");
+
+            // Lấy trạng thái của submenu từ localStorage
+            let managerState = localStorage.getItem('managerSubmenuState');
+            let analystState = localStorage.getItem('analystSubmenuState');
+
+            if (managerState === 'open') {
+                managerSubmenu.classList.remove("d-none");
+            } else {
+                managerSubmenu.classList.add("d-none");
             }
 
-
-            // Lưu trạng thái của submenu khi mở hoặc đóng
-            function saveState() {
-                // Lưu trạng thái của cả hai submenu (manager và analyst)
-                let managerSubmenu = document.getElementById("managerSubmenu");
-                let analystSubmenu = document.getElementById("analystSubmenu");
-
-                localStorage.setItem('managerSubmenuState', managerSubmenu.classList.contains("d-none") ? 'closed' : 'open');
-                localStorage.setItem('analystSubmenuState', analystSubmenu.classList.contains("d-none") ? 'closed' : 'open');
+            if (analystState === 'open') {
+                analystSubmenu.classList.remove("d-none");
+            } else {
+                analystSubmenu.classList.add("d-none");
             }
 
-            // Khôi phục trạng thái của submenu khi trang được tải lại
-            document.addEventListener("DOMContentLoaded", function () {
-                let managerSubmenu = document.getElementById("managerSubmenu");
-                let analystSubmenu = document.getElementById("analystSubmenu");
+            // Đánh dấu các mục đang được chọn
+            let path = window.location.pathname;
+            let navLinks = document.querySelectorAll(".nav-link");
 
-                // Lấy trạng thái của submenu từ localStorage
-                let managerState = localStorage.getItem('managerSubmenuState');
-                let analystState = localStorage.getItem('analystSubmenuState');
-
-                if (managerState === 'open') {
-                    managerSubmenu.classList.remove("d-none");
-                } else {
-                    managerSubmenu.classList.add("d-none");
+            navLinks.forEach(link => {
+                if (link.getAttribute("href") === path) {
+                    link.classList.add("active");
                 }
-
-                if (analystState === 'open') {
-                    analystSubmenu.classList.remove("d-none");
-                } else {
-                    analystSubmenu.classList.add("d-none");
-                }
-
-                // Đánh dấu các mục đang được chọn
-                let path = window.location.pathname;
-                let navLinks = document.querySelectorAll(".nav-link");
-
-                navLinks.forEach(link => {
-                    if (link.getAttribute("href") === path) {
-                        link.classList.add("active");
-                    }
-                });
             });
+        });
 
-
-
-
-
-            function toggleSidebar() {
+        function toggleSidebar() {
             let sidebar = document.getElementById("sidebar");
             let content = document.getElementById("content");
             sidebar.classList.toggle("collapsed");
@@ -79,6 +70,11 @@
         function toggleSubmenu(id) {
             let submenu = document.getElementById(id);
             submenu.classList.toggle("d-none");
+        }
+
+        function unloadProfileIcon() {
+            document.getElementById("profileIcon").style.display = 'none';
+            document.getElementById("profileImage").style.display = 'inline-block'
         }
     </script>
     <style>
@@ -130,8 +126,19 @@
         }
 
         .profile i {
-            font-size: 30px;
+            font-size: 40px;
+            display: inline-block;
             color: white; /* Hiển thị profile icon màu trắng trên header gradient */
+        }
+
+        .profile img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            display: none;
+            border: 2px solid white;
+            background-color: white;
         }
 
         .nav-link {
@@ -190,20 +197,19 @@
 
         }
 
-            .nav-link.active {
-                background: #e6683c !important; /* Màu nền khi active */
-                color: white !important; /* Màu chữ khi active */
-                font-weight: bold;
-                border-radius: 5px;
+        .nav-link.active {
+            background: #e6683c !important; /* Màu nền khi active */
+            color: white !important; /* Màu chữ khi active */
+            font-weight: bold;
+            border-radius: 5px;
 
-            }
+        }
 
-            /* Bỏ hover nếu mục đang active */
-            .nav-link.active:hover {
-                background: #e6683c !important;
-                color: white !important;
-            }
-
+        /* Bỏ hover nếu mục đang active */
+        .nav-link.active:hover {
+            background: #e6683c !important;
+            color: white !important;
+        }
 
 
     </style>
@@ -239,25 +245,31 @@
 </script>
 <nav class="header">
     <button class="btn btn-light" onclick="toggleSidebar()">☰</button>
-    <a th:href="@{/profile/infor-page}" class="profile">
-        <i class="bi bi-person-circle"></i>
+
+    <a class="profile" th:href="@{/profile/infor-page}">
+        <i class="bi bi-person-circle" id="profileIcon"></i>
+
+        <img alt="profile image" id="profileImage"
+             th:src="@{'http://localhost:9090/profile/api/image'}" onload="unloadProfileIcon()"/>
     </a>
 </nav>
 
-<nav id="sidebar" class="sidebar">
+<nav class="sidebar" id="sidebar">
     <h5 class="main-detail">Main Items</h5>
     <ul class="nav flex-column">
+        <!-- Dashboard -->
         <li class="nav-item">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="/dashboard">
                 <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
             </a>
         </li>
+
         <!-- Analyst -->
         <li class="nav-item">
             <a class="nav-link" href="#" onclick="toggleSubmenu('analystSubmenu');saveState()">
                 <i class="bi bi-bar-chart"></i> <span>Analyst</span>
             </a>
-            <ul id="analystSubmenu" class="nav flex-column ps-3 d-none">
+            <ul class="nav flex-column ps-3 d-none" id="analystSubmenu">
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/analyst/page}"><i class="bi bi-people submenu-icon"></i>
                         <span>Interviews & Offers</span></a>
@@ -286,7 +298,7 @@
             <a class="nav-link" href="#" onclick="toggleSubmenu('managerSubmenu');saveState()">
                 <i class="bi bi-person"></i> <span>Manager</span>
             </a>
-            <ul id="managerSubmenu" class="nav flex-column ps-3 d-none">
+            <ul class="nav flex-column ps-3 d-none" id="managerSubmenu">
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/admin/view/list-users}"><i class="bi bi-people submenu-icon"></i>
                         <span>Employees</span></a>
@@ -322,15 +334,15 @@
     </ul>
 
     <!-- Form logout -->
-    <form th:action="@{/logout}" method="post" onsubmit="clearLocalStorage()">
-        <button type="submit" class="logout">
+    <form method="post" onsubmit="clearLocalStorage()" th:action="@{/logout}">
+        <button class="logout" type="submit">
             <i class="bi bi-box-arrow-right"></i> Log Out
         </button>
     </form>
 
 </nav>
 
-<div id="content" class="content" style="overflow-y: auto; padding-right: 5px">
+<div class="content" id="content" style="overflow-y: auto; padding-right: 5px">
     <h2 class="page-title" th:text="${tittle}"></h2>
     <div th:if="${content != null and content != ''}">
         <div th:insert="~{${content} :: content}"></div>

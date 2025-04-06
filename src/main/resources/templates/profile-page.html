@@ -261,6 +261,7 @@
         function loadUserImage() {
             let img = document.getElementById("previewImage");
             img.src = "http://localhost:9090/profile/api/image";
+            document.getElementById("profileImage").src = document.getElementById("profileImage").src;
         }
 
         loadUserImage();
