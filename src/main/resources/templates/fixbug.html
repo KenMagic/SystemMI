@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+
+    <style>
+        .switch-with-label {
+            position: relative;
+            display: inline-block;
+            width: 70px;
+            height: 30px;
+        }
+
+        .switch-with-label input {
+            display: none;
+        }
+
+        .slider-label {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            border-radius: 30px;
+            transition: background-color 0.3s;
+            font-size: 12px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-label::before {
+            content: "INACTIVE";
+            transition: 0.3s;
+        }
+
+        .switch-with-label input:checked + .slider-label {
+            background: linear-gradient(45deg, #fcb045, #ff416c);
+        }
+
+        .switch-with-label input:checked + .slider-label::before {
+            content: "ACTIVE";
+        }
+    </style>
+
+
+
+    <div id="list-user" class="container-fluid">
+        <div class="row mb-3 align-items-center d-flex w-100">
+            <!-- Ô tìm kiếm (chiếm 70%) -->
+            <div class="col-9 d-flex" style="gap: 10px;">
+                <input type="text" id="filter-list-user" class="form-control rounded px-3"
+                       placeholder="Search Username" onkeyup="loadUsers(0)"
+                       style="border: none; background: #efefef;">
+                <select id="filter-list-role" class="form-select rounded px-3"
+                        style="border: none; background: #efefef;">
+                    <option value="">Role</option>
+                    <option value="ADMIN">ADMIN</option>
+                    <option value="RECRUITER">RECRUITER</option>
+                    <option value="INTERVIEWER">INTERVIEWER</option>
+                    <option value="INTERVIEWER">MANAGER</option>
+
+                </select>
+                <button class="btn rounded" onclick="searchUser(0)"
+                        style="width: 40px; height: 40px; background: linear-gradient(45deg, #833ab4, #fd1d1d); color: white; border: none;">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+
+            <!-- Ô nút Add User (chiếm 30%) -->
+        </div>
+
+        <span id="total-pages" th:text="${totalPages}" style="display: none;"></span>
+
+        <div id="user-table-form-out-side" class="table-responsive" style="border-radius: 10px; overflow-x: auto;">
+            <table class="table table-hover text-start w-100">
+                <thead style="background: #f1f1f1;">
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone No.</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody id="user-table">
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.username}"></td>
+                    <td>
+                        <a th:href="'mailto:' + ${user.email}" th:text="${user.email}" class="email-link"></a>
+                    </td>
+                    <td th:text="${user.phone}"></td>
+                    <td th:text="${user.role}"></td>
+                    <td>
+                        <label class="switch-with-label">
+                            <input type="checkbox" class="status-toggle"
+                                   th:checked="${user.status == T(pjto.SystemMI.model.Status).Activate}"
+                                   th:attr="data-id=${user.id}"
+                                   onchange="toggleStatus(this)">
+                            <span class="slider-label"></span>
+                        </label>
+                    </td>
+
+
+                    <td>
+                        <button class="btn rounded" onclick="viewUser(this)" th:attr="data-id=${user.id}"
+                                style="min-width: 40px; background: #e0e0e0; border: none;">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button class="btn rounded" onclick="editUser(this)" th:attr="data-id=${user.id}"
+                                style="min-width: 40px; background: #ffc107; border: none;">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="no-results" class="alert alert-warning text-center mt-3" style="display: none;">
+            No users found!
+        </div>
+    </div>
+
+
+    <script>
+        let urlParams = new URLSearchParams(window.location.search);
+        let searchQuery = urlParams.get("search") || "";
+        let searchRole = urlParams.get("role") || "";
+        document.addEventListener("DOMContentLoaded", function () {
+
+            document.getElementById("filter-list-user").value = searchQuery;
+            document.getElementById("filter-list-role").value = searchRole;
+            let totalPages = parseInt(document.getElementById("total-pages")?.textContent) || 0;
+            let table = document.getElementById("user-table-form-out-side");
+            let noResults = document.getElementById("no-results");
+            if (!noResults) {
+                noResults = document.createElement("div");
+                noResults.id = "no-results";
+                noResults.textContent = "No users found.";
+                noResults.style.display = "none";
+                noResults.style.textAlign = "center";
+                noResults.style.fontSize = "1.2rem";
+                noResults.style.fontWeight = "bold";
+                table.parentNode.insertBefore(noResults, table); // Thêm vào trước bảng
+            }
+            if (totalPages === 0) {
+                table.style.display = "none";
+                noResults.style.display = "block";
+            } else {
+                table.style.display = "block";
+                noResults.style.display = "none";
+            }
+        });
+
+        function searchUser(page) {
+            let name = document.getElementById("filter-list-user").value.trim();
+            let role = document.getElementById("filter-list-role").value;
+            let param = new URLSearchParams({
+                page: page,
+                search: name,
+                role: role
+            });
+            window.location.href = '/admin/view/list-users?' + param.toString();
+        }
+
+        function changePage(offset) {
+            let currentPage = parseInt(document.getElementById("page-info").querySelector("span").textContent) - 1;
+            let newTotalPages = parseInt(document.getElementById("total-pages")?.textContent || "1");
+            let newPage = currentPage + offset;
+            if (newPage >= 0 && newPage < newTotalPages) {
+
+                let param = new URLSearchParams({
+                    page: newPage,
+                    search: searchQuery,
+                    role: searchRole
+                });
+                window.location.href = '/admin/view/list-users?' + param.toString();
+            }
+        }
+    </script>
+
+    <!-- hàm đổi trạng thái của người user account-->
+
+    <script>
+
+        function toggleStatus(element) {
+            const userId = element.getAttribute("data-id");
+            const newStatus = element.checked ? "Activate" : "Deactivate"; // Lấy trạng thái mới từ checkbox
+            let csrfToken = document.querySelector("meta[name='_csrf']").getAttribute("content");
+            let csrfHeader = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+
+            // Gửi yêu cầu PUT đến API với trạng thái và userId
+            fetch(`/admin/api/change/${userId}/status?status=${newStatus}`, {
+                method: 'PUT',
+                headers: {
+                    [csrfHeader]: csrfToken,  // CSRF token
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data === "Status updated successfully!") {
+                        alert("Cập nhật trạng thái thành công!");
+                    } else {
+                        alert("Không tìm thấy người dùng.");
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert("Có lỗi xảy ra khi cập nhật trạng thái!");
+                });
+        }
+
+    </script>
+
+    <!-- điều hướng -->
+    <script>
+        function viewUser(button) {
+            window.location.href = `/admin/view/user/${button.getAttribute("data-id")}`;
+        }
+
+        function editUser(button) {
+            window.location.href = `/admin/edit/user/${button.getAttribute("data-id")}`;
+        }
+
+        function addUser() {
+            window.location.href = "/admin/create/user-account";
+        }
+    </script>
+
+
+
+</body>
+</html>

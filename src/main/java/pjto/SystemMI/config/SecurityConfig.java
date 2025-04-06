@@ -49,7 +49,7 @@ public class SecurityConfig {
                         .deleteCookies("JSESSIONID")
                         .permitAll()
                 ).exceptionHandling(ex -> ex.accessDeniedHandler((request, response, accessDeniedException) -> {
-                    System.out.println("🚨 Access Denied: " + accessDeniedException.getMessage());
+                    System.out.println(" Access Denied: " + accessDeniedException.getMessage());
                     response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền truy cập!");
                 }));
         System.out.println("SecurityConfig đã load!");

@@ -12,6 +12,8 @@ import java.util.Optional;
 public interface UserService {
     void save(User user);
 
+    boolean changeUserStatus(Long userId, Status status);
+
     void registerUser(User user);
 
     List<User> findAll();
