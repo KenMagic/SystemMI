@@ -143,7 +143,7 @@ public class ExcelUtil {
 
     //Handle resizing columns instead of using autoSizeColumn. While autoSizeColumn is convenient, it's also slow
     //and the result is not really satisfactory as it does not fit the content well.
-    private static void autoSizeColumn(Sheet sheet, int columnIndex, int headerLength) {
+    public static void autoSizeColumn(Sheet sheet, int columnIndex, int headerLength) {
         int maxNumCharactersInColumns = headerLength + 5; //+5 to account for filter
 
         for (int i = sheet.getFirstRowNum(); i <= sheet.getLastRowNum(); i++) {
