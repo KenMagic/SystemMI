@@ -25,8 +25,8 @@ public class EmailScheduleService {
 
     //Trigger at 8:00 AM everyday
     //free online cron generator: https://www.freeformatter.com/cron-expression-generator-quartz.html
-    //@Scheduled(cron = "0 0 8 * * ?")
-    @Scheduled(cron = "30 * * ? * *") //Test schedule every minute
+    @Scheduled(cron = "0 0 8 * * ?")
+    //@Scheduled(cron = "30 * * ? * *") //Test schedule every minute
     private void onSchedule() {
         doWork();
     }
@@ -68,7 +68,6 @@ public class EmailScheduleService {
                 for (InterviewSchedule is : interviewList) {
                     //TODO: change this if needed
                     emailService.sendInterviewScheduleReminderEmail(is.getInterviewerEmail(), is.getInterviewer(), is);
-
 //                    //Update status to invited
 //                    is.setStatus("Invited");
 //                    interviewScheduleService.save(is);
