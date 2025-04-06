@@ -101,7 +101,7 @@
     <script>
 
         const userId = window.location.pathname.split("/").pop();
-
+        console.log(userId)
     </script>
     <script>
         function saveChange() {
@@ -154,7 +154,7 @@
                 });
         }
 
-        function showError(data){
+        function showError(data) {
 
 
             if (data.email) {
@@ -163,18 +163,14 @@
             if (data.phone) {
                 document.getElementById("phoneError").innerText = data.phone;
             }
-            if(data.age){
+            if (data.age) {
                 document.getElementById("ageError").innerText = data.age;
 
 
             }
 
 
-
         }
-
-
-
 
 
     </script>

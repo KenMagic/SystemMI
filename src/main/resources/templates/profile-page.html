@@ -47,6 +47,8 @@
                         <div class="col">
                             <label class="form-label">Birthday</label>
                             <input type="date" class="form-control" id="birthday" name="birthday" required>
+                            <div id="ageError" class="text-danger"></div>
+
                         </div>
                         <div class="col">
                             <label class="form-label">Age</label>
@@ -65,10 +67,14 @@
                         <div class="col">
                             <label class="form-label">Email</label>
                             <input type="email" class="form-control" id="email" name="email" required>
+                            <div id="emailError" class="text-danger"></div>
+
                         </div>
                         <div class="col">
                             <label class="form-label">Phone</label>
                             <input type="text" class="form-control" id="phone" name="phone" required>
+                            <div id="phoneError" class="text-danger"></div>
+
                         </div>
                     </div>
                     <div class="row mb-3">
@@ -137,9 +143,10 @@
             transition: all 0.3s ease;
 
         }
-     .content{
-         background-color: white;
-     }
+
+        .content {
+            background-color: white;
+        }
 
         .btn-edit {
             background-color: #f0f0f0;
@@ -159,13 +166,14 @@
         .btn {
             border-radius: 30px;
         }
-        .card{
+
+        .card {
             border: none;
 
         }
     </style>
 
-
+    <!--hàm lưu thay đổi saveChange() và xóa error text-->
     <script>
         function saveChange() {
             let csrfToken = document.querySelector("meta[name='_csrf']").getAttribute("content");
@@ -192,29 +200,35 @@
                     [csrfHeader]: csrfToken
                 },
                 body: JSON.stringify(user)
-            }).then(response => {
-                if (response.ok) {
-                    response.text()
-                        .then(updatedUser => {
-                            let fileInput = document.getElementById("fileInput");
-                            if (fileInput.files.length > 0) {
-                                uploadImage();
-                                deleteCurrent();
-                            }
+            })
+                .then(response => response.json())
+                .then(data => {  // Xóa thông báo lỗi cũ trước khi kiểm tra lỗi mới
+                    document.getElementById("emailError").innerText = "";
+                    document.getElementById("phoneError").innerText = "";
+                    document.getElementById("ageError").innerText = "";
+                    document.getElementById("age").value = calculateAge(document.getElementById("birthday").value);
 
-                            alert(updatedUser);
-                        })
-                        .catch(error => {
-                            console.error("Error updating profile:", error);
-                            alert("Failed to update profile.");
-                        });
-                } else {
-                    alert("Failed to update profile.");
-                }
-            });
+
+                    if (data.message) {
+                        let fileInput = document.getElementById("fileInput");
+                        if (fileInput.files.length > 0) {
+                            uploadImage();
+                            deleteCurrent();
+                        }
+                        alert(data.message);
+                    } else {
+                        showError(data)
+                    }
+                })
+                .catch(error => {
+                    console.error("Lỗi cập nhật:", error);
+                    alert("Có lỗi xảy ra khi cập nhật thông tin!");
+                });
         }
     </script>
 
+
+    <!-- hàm up load câph nhập ảnh mới uploadImage()-->
     <script>
         function uploadImage() {
             let fileInput = document.getElementById("fileInput");
@@ -253,6 +267,7 @@
 
     </script>
 
+    <!-- hàm hủy thay đổi nếu có cancelChanges() -->
     <script>
         function cancelChanges() {
             fetch('http://localhost:9090/profile/api/infor')
@@ -264,16 +279,16 @@
                 })
                 .then(user => {
                     // Reset lại giá trị input về dữ liệu từ API
-                    document.getElementById("fullName").value = user.fullName || '';
-                    document.getElementById("created").value = user.created || '';
-                    document.getElementById("birthday").value = user.dateOfBirth || '';
+                    document.getElementById("fullName").value = user.fullName || 'N/A';
+                    document.getElementById("created").value = user.created || 'N/A';
+                    document.getElementById("birthday").value = user.dateOfBirth || 'N/A';
                     document.getElementById("age").value = calculateAge(user.dateOfBirth);
-                    document.getElementById("email").value = user.email || '';
-                    document.getElementById("phone").value = user.phone || '';
-                    document.getElementById("address").value = user.address || '';
-                    document.getElementById("department").value = user.department || '';
-                    document.getElementById("role").value = user.role || '';
-                    document.getElementById("note").value = user.note || '';
+                    document.getElementById("email").value = user.email || 'N/A';
+                    document.getElementById("phone").value = user.phone || 'N/A';
+                    document.getElementById("address").value = user.address || 'N/A';
+                    document.getElementById("department").value = user.department || 'N/A';
+                    document.getElementById("role").value = user.role || 'N/A';
+                    document.getElementById("note").value = user.note || 'N/A';
                     document.getElementById("gender").value = user.gender || 'Other';
                 })
                 .catch(error => console.error("Error loading profile:", error));
@@ -313,7 +328,11 @@
                 .catch(error => console.error("Error loading profile:", error));
         });
 
-        // Hàm tính tuổi từ ngày sinh
+
+    </script>
+
+    <!-- Hàm tính tuổi từ ngày sinh calculateAge()  -->
+    <script>
         function calculateAge(birthday) {
             if (!birthday) return '';
             const birthDate = new Date(birthday);
@@ -326,7 +345,8 @@
             return age;
         }
     </script>
-    <!-- hàm Xử lí ảnh khi tải ảnh lên  thì sẽ hiển thị nhưng chưa lưu vào data base -->
+
+    <!--  Xử lí ảnh khi tải ảnh lên  thì sẽ hiển thị nhưng chưa lưu vào data base -->
     <script>
         document.getElementById("fileInput").addEventListener("change", function (event) {
             let file = event.target.files[0]; // Lấy file ảnh người dùng chọn
@@ -352,14 +372,28 @@
         function deleteCurrent() {
             let fileInput = document.getElementById("fileInput");
             let cancelBtn = document.getElementById("cancelImageBtn");
-            console.log('alo chạy ')
-            fileInput.value = ""; // Xóa file đã chọn
+            fileInput.value = "";
             cancelBtn.classList.add("d-none");
             loadUserImage();// Ẩn nút Cancel
         }
-
-
     </script>
 
+
+    <!-- hàm hiển thị lỗi của chương chình nếu có -->
+    <script>
+        function showError(data) {
+            if (data.email) {
+                document.getElementById("emailError").innerText = data.email;
+            }
+            if (data.phone) {
+                document.getElementById("phoneError").innerText = data.phone;
+            }
+            if (data.age) {
+                document.getElementById("ageError").innerText = data.age;
+
+
+            }
+        }
+    </script>
 
 </div>

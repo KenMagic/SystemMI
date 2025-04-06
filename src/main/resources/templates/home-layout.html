@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta name="_csrf" th:content="${_csrf.token}"/>
@@ -214,12 +215,15 @@
 <body>
 <script src="https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/1.2.0-beta.6/libs/oversea/index.js"></script>
 <script>
+    const userIdRandom = "user_" + Math.random().toString(36).substr(2, 9);  // tạo một user_id ngẫu nhiên
+    localStorage.setItem('user_id', userIdRandom);
     new CozeWebSDK.WebChatClient({
         config: {
             bot_id: '7489340549876170753',
         },
         componentProps: {
-            title: 'Coze',
+            title: 'Chat bot AI MSI',
+
         },
         auth: {
             type: 'token',
@@ -227,6 +231,9 @@
             onRefreshToken: function () {
                 return 'pat_********'
             }
+        },
+        session: {
+            user_id: localStorage.getItem('user_id'), // dùng user_id duy nhất cho mỗi người dùng
         }
     });
 </script>
@@ -274,6 +281,7 @@
     </ul>
     <h5 class="main-detail">Manager</h5>
     <ul class="nav flex-column">
+        <div sec:authorize="hasRole('ROLE_ADMIN')">
         <li class="nav-item">
             <a class="nav-link" href="#" onclick="toggleSubmenu('managerSubmenu');saveState()">
                 <i class="bi bi-person"></i> <span>Manager</span>
@@ -289,6 +297,8 @@
                 </li>
             </ul>
         </li>
+        </div>
+
         <li class="nav-item">
             <a class="nav-link" href="/candidate/candidate-list">
                 <i class="bi bi-person-lines-fill"></i> <span>Candidate</span>
