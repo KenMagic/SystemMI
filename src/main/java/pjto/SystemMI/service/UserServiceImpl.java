@@ -35,6 +35,17 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public boolean changeUserStatus(Long userId, Status status) {
+        var user = userRepository.findById(userId);
+        if (user.isPresent()) {
+            user.get().setStatus(status);
+            userRepository.save(user.get());
+            return true;
+        }
+        return false;
+    }
+
+    @Override
     public void registerUser(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);

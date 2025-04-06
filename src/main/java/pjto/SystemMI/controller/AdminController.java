@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import pjto.SystemMI.model.Role;
+import pjto.SystemMI.model.Status;
 import pjto.SystemMI.model.User;
 import pjto.SystemMI.model.UserImage;
 import pjto.SystemMI.repository.UserImageRepository;
@@ -27,6 +28,7 @@ import java.time.Period;
 import java.util.*;
 
 @Controller
+
 @RequestMapping("/admin")
 public class AdminController {
     private EmailService emailService;
@@ -43,9 +45,30 @@ public class AdminController {
     }
 
     @GetMapping("/test1")
-    public String test(Model model) {
+    public String listUsersfix(@RequestParam(required = false) String search,
+                            @RequestParam(required = false) String role,
+                            @RequestParam(defaultValue = "0") int page,
+                            Model model) {
+        Role roleEnum = null;
+        if (role != null && !role.isEmpty()) {
+            try {
+                roleEnum = Role.valueOf(role); // Chuyển String thành Enum
+            } catch (IllegalArgumentException e) {
+                model.addAttribute("error", "Invalid role: " + role);
+                roleEnum = null; // Hoặc xử lý khác tùy vào yêu cầu của bạn
+            }
+        }
+        Pageable pageable = PageRequest.of(page, 8);
+        Page<User> users = userService.findUsers(search, roleEnum, pageable);
 
-        return "test-char-bar";
+        model.addAttribute("tittle", "User List");
+        model.addAttribute("users", users.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", users.getTotalPages());
+        model.addAttribute("content", "user-view-list");
+        model.addAttribute("search", search);
+        model.addAttribute("role", roleEnum);
+        return "fixbug";
     }
 
     @GetMapping("/home")
@@ -103,6 +126,24 @@ public class AdminController {
         User userDTO = new User(user.getUsername(), user.getRole(), user.getFullName(), user.getEmail(), user.getCreated(), user.getStatus(), user.getDateOfBirth(), user.getPhone(), user.getAddress(), user.getDepartment(), user.getGender(), user.getNote());
 
         return ResponseEntity.ok(userDTO);
+    }
+
+    @PutMapping("/api/change/{userId}/status")
+    public ResponseEntity<Map<String, Object>> changeStatus(@PathVariable Long userId, @RequestParam String status) {
+        System.out.println("oke vô rồi ");
+        Map<String, Object> response = new HashMap<>();
+
+        boolean updated = userService.changeUserStatus(userId, Status.valueOf(status));
+
+        if (updated) {
+            response.put("status", "success");
+            response.put("message", "Status updated successfully!");
+            return ResponseEntity.ok(response);
+        } else {
+            response.put("status", "error");
+            response.put("message", "User not found!");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
     }
 
 
