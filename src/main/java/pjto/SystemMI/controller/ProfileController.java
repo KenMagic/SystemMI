@@ -17,6 +17,10 @@ import pjto.SystemMI.service.UserService;
 
 import java.io.IOException;
 import java.security.Principal;
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 @RequestMapping("/profile")
@@ -41,8 +45,6 @@ public class ProfileController {
     }
 
 
-
-
     @GetMapping("/infor-page")
     public String test(Model model) {
         model.addAttribute("tittle", "Profile");
@@ -50,8 +52,6 @@ public class ProfileController {
         model.addAttribute("content", "profile-page");
         return "home-layout";
     }
-
-
 
 
     @GetMapping("/api/image")
@@ -101,11 +101,43 @@ public class ProfileController {
 
     @PostMapping("/api/edit-infor")
     @ResponseBody
-    public ResponseEntity<String> updateUser(@RequestBody User user,Principal principal ) {
+    public ResponseEntity<?> updateUser(@RequestBody User user, Principal principal) {
         Optional<User> existingUserOpt = userRepository.findByUsername(principal.getName());
         System.out.println();
         if (existingUserOpt.isPresent()) {
             User existingUser = existingUserOpt.get();
+
+            // check lỗi trả về nếu có thì thêm vào list s
+            Map<String, String> errors = new HashMap<>();
+            Long idemail = userService.getIdByEmailExsist(user.getEmail());
+            if (idemail != null && !idemail.equals(existingUser.getId())) {
+                errors.put("email", "Email đã tồn tại!");
+            } else if (!user.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+                errors.put("email", "Email không đúng định dạng!");
+            }
+            // Kiểm tra số điện thoại đã tồn tại
+            Long idphone = userService.getIdByPhone(user.getPhone());
+            if (idphone != null && !idphone.equals(existingUser.getId())) {
+                errors.put("phone", "Số điện thoại đã tồn tại!");
+            } else if (!user.getPhone().matches("\\d{10,15}")) {
+                errors.put("phone", "Số điện thoại phải có từ 10 đến 15 chữ số!");
+            }
+            LocalDate today = LocalDate.now();
+            LocalDate birthDate = user.getDateOfBirth();
+            if (birthDate != null && Period.between(birthDate, today).getYears() < 18) {
+                errors.put("age", "Bạn phải trên 18 tuổi!");
+            }
+            if (birthDate != null && Period.between(birthDate, today).getYears() > 100) {
+                errors.put("age", "tuổi của bạn không hợp lệ");
+            }
+
+
+            // nếu có error khác null thì ngừng update
+            if (!errors.isEmpty()) {
+                return ResponseEntity.badRequest().body(errors);
+            }
+
+
             if (user.getFullName() != null) existingUser.setFullName(user.getFullName());
             if (user.getDateOfBirth() != null) existingUser.setDateOfBirth(user.getDateOfBirth());
             existingUser.setPhone(user.getPhone());
@@ -113,10 +145,17 @@ public class ProfileController {
             existingUser.setAddress(user.getAddress());
             if (user.getGender() != null) existingUser.setGender(user.getGender());
             existingUser.setNote(user.getNote());
-            userService.save(existingUser);
-            return ResponseEntity.ok("Cập nhật thành công!");
-        }
-        return ResponseEntity.badRequest().body("Không tìm thấy người dùng!");
+            try {
+                userService.save(existingUser);
+                return ResponseEntity.ok(Map.of("message", "Cập nhật thành công!"));
+            } catch (Exception e) {
+                            return ResponseEntity.badRequest().body(Map.of("messageE", e));
+
+            }
+
+
+        }                 return ResponseEntity.badRequest().body(Map.of("messageE", "có lỗi khi cập nhật "));
+
     }
 }
 
