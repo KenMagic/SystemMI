@@ -59,7 +59,18 @@
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
             animation: typing 2s steps(30) 1s forwards, fadeIn 1s ease-out;
         }
-
+        #single-chart-comment {
+            font-size: 18px;
+            font-weight: bold;
+            color: #555;
+            background-color: #f7f7f7;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #ddd;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            animation: typing 2s steps(30) 1s forwards, fadeIn 1s ease-out;
+        }
         /* Hiệu ứng gõ chữ */
         @keyframes typing {
             from {
@@ -138,6 +149,7 @@
         .detail-each button:hover {
             background-color: #e6683c;
         }
+
         .button {
             background-color: #e6683c;
             color: white; /* White text */
@@ -175,7 +187,8 @@
                         <div class="row">
                             <h3 class="col-md-6">System Evaluation (AI)</h3>
                             <div class="col-md-3"></div>
-                            <button class="col-md-3 button" id="generate-description">Generate Chart Description</button>
+                            <button class="col-md-3 button" id="generate-description">Generate Chart Description
+                            </button>
                         </div>
                         <p id="chart-comment" class="loading-text" style="display: none;">Đang tạo nhận xét...</p>
 
@@ -221,15 +234,52 @@
                 </div>
             </div>
 
+            <div class="row chart3" style="margin-top: 50px">
+                <div class="chart-single col-md-9">
+                    <h3>Analyst and Review Skill in Job at a Time Periods</h3>
+                    <div class="container-compare-chart" style="margin-bottom: 50px">
+                        <canvas id="skillChart-single-dataset"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-1"></div>
+                <div class="detail-each col-md-2">
+                    <button class="button" id="toggleSingleDates">Select Time Periods ▼</button>
+                    <div id="singleDateInputs" style="display: none;">
+                        <div>Time Period</div>
+                        <label for="singleStartDate1">Start Date:</label>
+                        <input type="date" id="singleStartDate1">
+                        <label for="singleEndDate1">End Date:</label>
+                        <input type="date" id="singleEndDate1">
+                        <button onclick="createSingle()">Generate Chart</button>
+                    </div>
+                </div>
+
+                <div style="padding: 0% 10% 0% 10%">
+                    <div class="row single-description" style="margin-top: 50px">
+                        <h3 class="col-md-6">System Evaluation (AI)</h3>
+                        <div class="col-md-3"></div>
+                        <button class="col-md-3 button" id="generate-single">Generate Chart Comment</button>
+                    </div>
+                    <p id="single-chart-comment" class="loading-text" style="display: none;">Đang tạo nhận xét...</p>
+                </div>
+            </div>
         </div>
     </div>
-    <script>document.getElementById("toggleDates").addEventListener("click", function() {
-        const dateInputs = document.getElementById("dateInputs");
-        const isHidden = dateInputs.style.display === "none" || dateInputs.style.display === "";
+    <script>
+        document.getElementById("toggleDates").addEventListener("click", function () {
+            const dateInputs = document.getElementById("dateInputs");
+            const isHidden = dateInputs.style.display === "none" || dateInputs.style.display === "";
 
-        dateInputs.style.display = isHidden ? "block" : "none";
-        this.innerText = isHidden ? "Hide Time Periods ▲" : "Select Time Periods ▼";
-    });
+            dateInputs.style.display = isHidden ? "block" : "none";
+            this.innerText = isHidden ? "Hide Time Periods ▲" : "Select Time Periods ▼";
+        });
+        document.getElementById("toggleSingleDates").addEventListener("click", function () {
+            const dateInputs = document.getElementById("singleDateInputs");
+            const isHidden = dateInputs.style.display === "none" || dateInputs.style.display === "";
+
+            dateInputs.style.display = isHidden ? "block" : "none";
+            this.innerText = isHidden ? "Hide Time Periods ▲" : "Select Time Periods ▼";
+        });
     </script>
     <!--tạo biểu đồ -->
 
@@ -455,13 +505,13 @@
             const compareCommentElement = document.getElementById("compare-chart-comment");
             const button = this; // The clicked button
 
-            if (compareCommentElement.getAttribute("compare-generated")!== "true") {
+            if (compareCommentElement.getAttribute("compare-generated") !== "true") {
                 compareCommentElement.style.display = "block";
                 compareCommentElement.innerText = "Đang tạo nhận xét...";
                 button.innerText = "Hide Chart Comparison";
 
                 if (window.skillStats1 && window.skillStats2) {
-                    await generateChartComparison(window.skillStats1, "cột", window.skillStats2, "cột",document.getElementById("startDate1").value,document.getElementById("endDate1").value,document.getElementById("startDate2").value,document.getElementById("endDate2").value);
+                    await generateChartComparison(window.skillStats1, "cột", window.skillStats2, "cột", document.getElementById("startDate1").value, document.getElementById("endDate1").value, document.getElementById("startDate2").value, document.getElementById("endDate2").value);
                     compareCommentElement.setAttribute("compare-generated", "true");
                 } else {
                     console.error("Dữ liệu chưa tải xong!");
@@ -507,5 +557,140 @@
         }
 
     </script>
+    <script>
+        function renderChartSingle(data) {
+            // Destroy previous chart if it exists
+            if (skillChartInstance) {
+                skillChartInstance.destroy();
+            }
 
+            // Prepare labels and dataset
+            const skillLabels = Object.keys(data);
+            const skillValues = skillLabels.map(skill => data[skill]);
+
+            const chartData = {
+                labels: skillLabels,
+                datasets: [
+                    {
+                        label: "Selected Time Period",
+                        data: skillValues,
+                        fill: false,
+                        borderColor: "green",
+                        backgroundColor: "rgba(0, 255, 0, 0.5)",
+                        tension: 0.1
+                    }
+                ]
+            };
+
+            const config = {
+                type: 'bar',
+                data: chartData,
+                options: {
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                    plugins: {
+                        tooltip: {
+                            position: 'average'
+                        },
+                        title: {
+                            display: true,
+                            text: '',
+                        }
+                    },
+                }
+            };
+
+            const ctx = document.getElementById('skillChart-single-dataset').getContext('2d');
+
+            // Return the new Chart instance
+            return new Chart(ctx, config);
+        }
+        async function createSingle() {
+            const startDate = document.getElementById("singleStartDate1").value;
+            const endDate = document.getElementById("singleEndDate1").value;
+
+            if (!startDate || !endDate) {
+                alert("Vui lòng nhập cả ngày bắt đầu và ngày kết thúc.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/get/list-job/from-to?startDate=${startDate}&endDate=${endDate}`);
+                if (!response.ok) throw new Error("Lỗi khi lấy dữ liệu");
+                const data = await response.json();
+
+                // Lưu dữ liệu vào biến toàn cục (nếu cần)
+                window.skillStatsSingle = data;
+
+                // Vẽ biểu đồ (giả sử bạn có hàm renderChartSingle)
+                skillChartInstance = renderChartSingle(data);
+
+            } catch (error) {
+                console.error("Lỗi:", error);
+                alert("Đã xảy ra lỗi khi lấy dữ liệu!");
+            }
+        }
+
+        document.getElementById("generate-single").addEventListener("click", async function () {
+            const singleCommentElement = document.getElementById("single-chart-comment");
+            const button = this;
+
+            if (singleCommentElement.getAttribute("comment-generated") !== "true") {
+                singleCommentElement.style.display = "block";
+                singleCommentElement.innerText = "Đang tạo nhận xét...";
+                button.innerText = "Hide Chart Description";
+
+                if (window.skillStatsSingle) {
+                    await generateChartSingle(
+                        window.skillStatsSingle,
+                        "cột", // You can change this to any chart type you want
+                        document.getElementById("singleStartDate1").value,
+                        document.getElementById("singleEndDate1").value
+                    );
+                    singleCommentElement.setAttribute("comment-generated", "true");
+                } else {
+                    console.error("Dữ liệu chưa tải xong!");
+                    singleCommentElement.innerText = "Dữ liệu chưa sẵn sàng!";
+                }
+            } else {
+                singleCommentElement.style.animation = "none";
+                const isHidden = singleCommentElement.style.display === "none";
+                singleCommentElement.style.display = isHidden ? "block" : "none";
+                button.innerText = isHidden ? "Hide Chart Description" : "Show Chart Description";
+            }
+        });
+        async function generateChartSingle(chartData, chartType, startTime, endTime) {
+            const apiUrl = "http://localhost:9090/api/single";
+            const requestData = {
+                chartData:{
+                chartType: chartType,
+                chartData: chartData,
+                startTime: startTime,
+                endTime: endTime}
+            };
+
+            const token = document.querySelector("meta[name='_csrf']").getAttribute("content");
+            const header = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        [header]: token
+                    },
+                    body: JSON.stringify(requestData),
+                });
+
+                const result = await response.text();
+                console.log("Mô tả biểu đồ:", result);
+                document.getElementById("single-chart-comment").innerText = result;
+            } catch (error) {
+                console.error("Lỗi khi lấy mô tả biểu đồ:", error);
+                document.getElementById("single-chart-comment").innerText = "Không thể tạo nhận xét.";
+            }
+        }
+    </script>
 </div>
