@@ -5,10 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Skill;
 import pjto.SystemMI.repository.JobSkillRepository;
-import pjto.SystemMI.service.ChartComparisonService;
-import pjto.SystemMI.service.ChartDescriptionService;
-import pjto.SystemMI.service.InterviewScheduleService;
-import pjto.SystemMI.service.JobSkillService;
+import pjto.SystemMI.service.*;
 
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -24,6 +21,7 @@ public class ApiController {
     private final ChartDescriptionService chartDescriptionService;
     private final InterviewScheduleService interviewScheduleService;
  private final ChartComparisonService chartComparisonService;
+ private final ChartSingleService chartSingleService;
 
     @Autowired
     public ApiController(JobSkillRepository jobSkillRepository,
@@ -34,6 +32,7 @@ public class ApiController {
         this.chartDescriptionService = chartDescriptionService;
         this.interviewScheduleService = interviewScheduleService;
         this.chartComparisonService = new ChartComparisonService();
+        this.chartSingleService = new ChartSingleService();
     }
 
     @PostMapping("/describe")
@@ -88,6 +87,16 @@ public class ApiController {
         Map<String, Object> requestData2 = (Map<String, Object>) requestData.get("chartData2");
 
         String description = chartComparisonService.compareCharts(requestData1, requestData2);
+
+        return ResponseEntity.ok(description);
+    }
+    @PostMapping("/single")
+    public ResponseEntity<String> getChartSingle(@RequestBody Map<String, Object> requestData) {
+        System.out.println("📥 Request Data: " + requestData);
+
+        Map<String, Object> requestData1 = (Map<String, Object>) requestData.get("chartData");
+
+        String description = chartSingleService.describeChart(requestData1);
 
         return ResponseEntity.ok(description);
     }
