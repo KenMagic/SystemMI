@@ -1,16 +1,20 @@
 package pjto.SystemMI.controller;
 
+import jakarta.mail.MessagingException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.InterviewSchedule;
 import pjto.SystemMI.service.CandidateService;
+import pjto.SystemMI.service.EmailService;
 import pjto.SystemMI.service.InterviewScheduleService;
+
 import java.util.List;
 
 @Controller
@@ -20,6 +24,8 @@ public class InterviewScheduleController {
     private InterviewScheduleService service;
     @Autowired
     private CandidateService candidateService;
+    @Autowired
+    private EmailService emailService;
 
     public InterviewScheduleController(InterviewScheduleService service) {
         this.service = service;
@@ -35,7 +41,7 @@ public class InterviewScheduleController {
 
         model.addAttribute("schedules", schedules);
         model.addAttribute("keyword", keyword);
-        model.addAttribute("content","interview_list");
+        model.addAttribute("content", "interview_list");
         model.addAttribute("tittle", "Interview Schedule");
         return "home-layout";
     }
@@ -48,7 +54,7 @@ public class InterviewScheduleController {
         List<Candidate> candidates = candidateService.getCandidates();
         model.addAttribute("schedule", schedule);
         model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
-        model.addAttribute("content","interview_form");
+        model.addAttribute("content", "interview_form");
         return "home-layout";
     }
 
@@ -71,7 +77,7 @@ public class InterviewScheduleController {
         List<Candidate> candidates = candidateService.getCandidates();
         model.addAttribute("schedule", schedule);
         model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
-        model.addAttribute("content","interview_form");
+        model.addAttribute("content", "interview_form");
         return "home-layout";
     }
 
@@ -79,7 +85,7 @@ public class InterviewScheduleController {
     @GetMapping("/view/{id}")
     public String viewSchedule(@PathVariable Long id, Model model) {
         model.addAttribute("schedule", service.getById(id));
-        model.addAttribute("content","interview_view");
+        model.addAttribute("content", "interview_view");
         model.addAttribute("tittle", "Interview Schedule View");
         return "home-layout";
     }
@@ -89,6 +95,7 @@ public class InterviewScheduleController {
         service.delete(id);
         return "redirect:/interviews";
     }
+
     @GetMapping("/search")
     public String searchSchedules(@RequestParam("keyword") String keyword,
                                   @RequestParam(value = "page", defaultValue = "0") int page,
@@ -99,20 +106,22 @@ public class InterviewScheduleController {
 
         model.addAttribute("schedules", schedules); // Truyền đối tượng Page vào model
         model.addAttribute("keyword", keyword); // Truyền từ khóa tìm kiếm vào model
-        model.addAttribute("content","interview_list");
+        model.addAttribute("content", "interview_list");
         model.addAttribute("tittle", "Interview Schedule");
         return "home-layout";
     }
+
     @PostMapping("/add")
     public String addInterviewSchedule(@ModelAttribute InterviewSchedule schedule) {
         schedule.setStatus("New"); // Đặt mặc định là "New"
         service.save(schedule);
         return "redirect:/interviews";
     }
+
     @PostMapping("/update")
     public String updateSchedule(@ModelAttribute("schedule") InterviewSchedule schedule) {
-        String n = "đây là "+schedule.getInterviewer();
-        System.out.println(n) ;
+        String n = "đây là " + schedule.getInterviewer();
+        System.out.println(n);
         service.updateSchedule(schedule.getId(), schedule);
 
         return "redirect:/interviews";
@@ -125,10 +134,11 @@ public class InterviewScheduleController {
             return "redirect:/interviews"; // Nếu không tìm thấy, quay lại danh sách
         }
         model.addAttribute("schedule", schedule); // Đảm bảo schedule được truyền vào view
-        model.addAttribute("content","interview_submit");
+        model.addAttribute("content", "interview_submit");
         model.addAttribute("tittle", "Submit Schedule");
         return "home-layout";
     }
+
     @PostMapping("/submit")
     public String submitInterviewResult(@RequestParam Long id,
                                         @RequestParam String note,
@@ -156,5 +166,26 @@ public class InterviewScheduleController {
             service.save(existingSchedule);
         }
         return "redirect:/interviews";
+    }
+
+    @PostMapping("/send-reminder/{id}")
+    public ResponseEntity<String> sendReminder(@PathVariable Long id, Model model) {
+        //Check if interview exists
+        if (service.existsById(id)) {
+            //Get the interview by id
+            InterviewSchedule is = service.getById(id);
+
+            //Send email
+            try {
+                emailService.sendInterviewScheduleReminderEmail(is.getInterviewerEmail(), is.getInterviewer(), is);
+            } catch (MessagingException e) {
+                e.printStackTrace();
+                return ResponseEntity.status(500).body("System has failed to send email, please try again later. If this problem persists, please contact the administrator.");
+            }
+        } else {
+            return ResponseEntity.status(404).body("Interview schedule with id not found.");
+        }
+
+        return ResponseEntity.ok("Reminder email sent successfully.");
     }
 }

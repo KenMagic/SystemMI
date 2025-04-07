@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import pjto.SystemMI.model.Offer;
 import pjto.SystemMI.repository.OfferRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -90,5 +91,10 @@ public class OfferServiceImpl implements OfferService {
 
     public List<String> getAllStatuses() {
         return offerRepository.findDistinctStatuses();
+    }
+
+    @Override
+    public List<Offer> findOffersByDueDate(LocalDate dueDate) {
+        return offerRepository.findOffersByDueDate(dueDate);
     }
 }

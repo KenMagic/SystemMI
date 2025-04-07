@@ -96,7 +96,8 @@ public class InterviewScheduleService {
     }
 
     public List<InterviewSchedule> findTodayOpenInterviewSchedules() {
-        return repository.findByScheduleDateAndStatus(LocalDate.now(), "Open");
+        //TODO: Confirm if status is "open" or "new"
+        return repository.findByScheduleDateAndStatus(LocalDate.now(), "New");
     }
 
     public Map<String, Integer> getInterviewResultsForChart() {
@@ -123,4 +124,7 @@ public class InterviewScheduleService {
         return resultMap;  // Trả về kết quả cho biểu đồ
     }
 
+    public boolean existsById(Long id) {
+        return repository.existsById(id);
+    }
 }

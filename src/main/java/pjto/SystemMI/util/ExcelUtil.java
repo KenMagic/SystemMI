@@ -4,19 +4,12 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.util.Units;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import pjto.SystemMI.exception.InvalidExcelFileHeaderException;
 import pjto.SystemMI.model.Candidate;
-import pjto.SystemMI.model.Job;
 import pjto.SystemMI.model.Offer;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 public class ExcelUtil {
@@ -24,15 +17,9 @@ public class ExcelUtil {
             "Contract type", "Position", "Level", "Department", "Recruiter owner", "Interviewer", "Contract start from",
             "Contract to", "Basic salary", "Status", "Interview notes", "Notes"};
 
-    private static final String[] JOB_LIST_HEADER = {"No.", "Job Title", "Required skills", "Start date", "End date",
-            "Salary from", "Salary to", "Benefits", "Working address", "Level", "Description"};
-
     /// Currency format: thousands separator and VND currency symbol (Example: 123,456 ₫)
     private static final String CURRENCY_FORMAT = "#,## [$₫-vi-VN]";
 
-    //Reference:
-    //https://stackoverflow.com/questions/18983203/how-to-speed-up-autosizing-columns-in-apache-poi/73571342#73571342
-    //https://stackoverflow.com/questions/59817504/how-to-set-cell-width-in-two-decimal-points-in-excel-apache-poi/59818288#59818288
     public static ByteArrayInputStream exportOfferList(List<Offer> offerList) throws IOException {
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("Sheet1");
@@ -133,6 +120,7 @@ public class ExcelUtil {
             currentRow.createCell(14).setCellValue(offer.getNotes());
         }
 
+        // Auto-size columns
         for (int i = 0; i < OFFER_LIST_HEADER.length; i++) {
             autoSizeColumn(sheet, i, OFFER_LIST_HEADER[i].length());
         }
@@ -153,78 +141,9 @@ public class ExcelUtil {
         return null;
     }
 
-    //TODO: Update this + create example template
-    public static ByteArrayInputStream exportCandidateList(List<Candidate> candidateList) throws IOException {
-        Workbook workbook = new XSSFWorkbook();
-        Sheet sheet = workbook.createSheet("Sheet1");
-        CreationHelper createHelper = workbook.getCreationHelper();
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-
-
-        try {
-            workbook.write(outputStream);
-            return new ByteArrayInputStream(outputStream.toByteArray());
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            workbook.close();
-            outputStream.close();
-        }
-
-        return null;
-    }
-
-    public static List<Job> importJobList(InputStream inputStream) throws IOException, InvalidExcelFileHeaderException {
-        List<Job> jobList = new ArrayList<>();
-
-        //1: create workbook from inputStream
-        Workbook workbook = new XSSFWorkbook(inputStream);
-        Sheet sheet = workbook.getSheetAt(0);
-
-        //2: read and confirm whether first row matches template
-        if (sheet.getRow(0).getLastCellNum() == JOB_LIST_HEADER.length) {
-            for (int i = 0; i < sheet.getRow(0).getLastCellNum(); i++) {
-                if (!sheet.getRow(0).getCell(i).getStringCellValue().equals(JOB_LIST_HEADER[i])) {
-                    throw new InvalidExcelFileHeaderException(JOB_LIST_HEADER);
-                }
-            }
-        }
-
-        Iterator<Row> rowIterator = sheet.iterator();
-
-        // Skip header row
-        if (rowIterator.hasNext()) {
-            rowIterator.next();
-        }
-
-        while (rowIterator.hasNext()) {
-            Row row = rowIterator.next();
-
-            String jobTitle = row.getCell(1).getStringCellValue();
-            String[] skills = row.getCell(2).getStringCellValue().trim().split("\\s*,\\s*");
-            LocalDate startDate = LocalDate.ofInstant(row.getCell(3).getDateCellValue().toInstant(), ZoneId.systemDefault());
-            LocalDate endDate = LocalDate.ofInstant(row.getCell(3).getDateCellValue().toInstant(), ZoneId.systemDefault());
-            double salaryFrom = row.getCell(4).getNumericCellValue();
-            String salaryTo = row.getCell(5).getStringCellValue();
-            String[] benefits = row.getCell(6).getStringCellValue().trim().split("\\s*,\\s*");
-            String workingAddress = row.getCell(7).getStringCellValue();
-            String level = row.getCell(8).getStringCellValue();
-            String description = row.getCell(9).getStringCellValue();
-        }
-
-
-        //Hướng đi:
-        //1: Kiểm tra xem hàng đầu tiên có đúng với format ko, sai return
-        //2: đi từ hàng tiếp theo đến hàng cuối có dữ liệu
-        //2.5: các hàng ko có đầy đủ dữ liệu -> skip
-        //3: thêm vào db
-
-        return jobList;
-    }
-
     //Handle resizing columns instead of using autoSizeColumn. While autoSizeColumn is convenient, it's also slow
     //and the result is not really satisfactory as it does not fit the content well.
-    private static void autoSizeColumn(Sheet sheet, int columnIndex, int headerLength) {
+    public static void autoSizeColumn(Sheet sheet, int columnIndex, int headerLength) {
         int maxNumCharactersInColumns = headerLength + 5; //+5 to account for filter
 
         for (int i = sheet.getFirstRowNum(); i <= sheet.getLastRowNum(); i++) {

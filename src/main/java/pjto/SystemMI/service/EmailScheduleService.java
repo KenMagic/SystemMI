@@ -1,11 +1,14 @@
 package pjto.SystemMI.service;
 
+import jakarta.mail.MessagingException;
+import org.hibernate.Hibernate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import pjto.SystemMI.model.InterviewSchedule;
 import pjto.SystemMI.model.Offer;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -21,31 +24,59 @@ public class EmailScheduleService {
     }
 
     //Trigger at 8:00 AM everyday
+    //free online cron generator: https://www.freeformatter.com/cron-expression-generator-quartz.html
     @Scheduled(cron = "0 0 8 * * ?")
+    //@Scheduled(cron = "30 * * ? * *") //Test schedule every minute
     private void onSchedule() {
         doWork();
     }
 
     private void doWork() {
-        List<Offer> offerList = offerService.getPendingOffers();
+        System.out.println("Email schedule service is now running...");
+        System.out.println("Current time: " + LocalDateTime.now());
 
-        if(!offerList.isEmpty()) {
-            for(Offer offer : offerList) {
-                //emailService.sendOfferActionReminderEmail();
+        System.out.println("Now fetching: offers due tomorrow...");
+        //1. Get list of offers that due tomorrow
+        //Today + 1 to get tomorrow offers
+        List<Offer> offerList = offerService.findOffersByDueDate(LocalDate.now().plusDays(1));
+
+        try {
+            //2. Check if offer list is empty or not
+            if (!offerList.isEmpty()) {
+                System.out.println("Now processing offers...");
+
+                //2.1. If not empty, send email to manager for each offer
+                for (Offer offer : offerList) {
+                    emailService.sendOfferActionReminderEmail(offer);
+                }
+            } else {
+                System.out.println("No offers due tomorrow.");
             }
+        } catch (MessagingException e) {
+            e.printStackTrace();
         }
 
+        //3. Get list of interview schedules that are open today
+        System.out.println("Now fetching: today's interviews...");
         List<InterviewSchedule> interviewList = interviewScheduleService.findTodayOpenInterviewSchedules();
 
-        if(!interviewList.isEmpty()) {
-            for(InterviewSchedule is : interviewList) {
-                //emailService.sendInterviewScheduleReminderEmail();
-
-                //Update status to invited
-                is.setStatus("Invited");
-
-                interviewScheduleService.save(is);
+        try {
+            //4. Check if interview list is empty or not
+            if (!interviewList.isEmpty()) {
+                System.out.println("Now processing interviews...");
+                //4.1. If not empty, send email to interviewers
+                for (InterviewSchedule is : interviewList) {
+                    //TODO: change this if needed
+                    emailService.sendInterviewScheduleReminderEmail(is.getInterviewerEmail(), is.getInterviewer(), is);
+//                    //Update status to invited
+//                    is.setStatus("Invited");
+//                    interviewScheduleService.save(is);
+                }
+            } else {
+                System.out.println("No interview today.");
             }
+        } catch (MessagingException e) {
+            e.printStackTrace();
         }
     }
 }
