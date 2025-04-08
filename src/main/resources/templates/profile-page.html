@@ -114,13 +114,84 @@
                             </button>
                         </div>
                     </div>
+                </div>
 
+                <div class="accordion accordion-flush" id="accordionChangePassword">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseItem" aria-expanded="false" aria-controls="flush-collapseItem">
+                                <h2>Change password</h2>
+                            </button>
+                        </h2>
 
+                        <div id="flush-collapseItem" class="accordion-collapse collapse" data-bs-parent="#accordionChangePassword">
+                            <div class="card p-4">
+                                <div class="row mb-3">
+                                    <div class="form-group required">
+                                        <label class="form-label control-label" for="oldPassword">Old Password</label>
+                                        <input type="password" class="form-control" id="oldPassword" name="oldPassword" required>
+                                        <small>You must provide your current password in order to change it.</small>
+                                        <div id="oldPasswordError" class="text-danger"></div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="form-group required">
+                                        <label class="form-label control-label" for="newPassword">New Password</label>
+                                        <input type="password" class="form-control" id="newPassword" name="newPassword" required>
+                                        <small>Use at least one letter, one number, and seven characters</small>
+                                        <div id="newPasswordError" class="text-danger"></div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="form-group required">
+                                        <label class="form-label control-label" for="repeatPassword">Confirm Password</label>
+                                        <input type="password" class="form-control" id="repeatPassword" name="repeatPassword" required>
+                                        <div id="repeatPasswordError" class="text-danger"></div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3" style="margin-top: 30px">
+                                    <div class="col d-flex justify-content-between">
+                                        <div>
+                                            <button id="clearPasswordBtn" class="btn btn-danger px-4 py-2 me-2"
+                                                    onclick="clearPasswordChange()">Clear fields
+                                            </button>
+                                        </div>
+
+                                        <div>
+                                            <button type="submit" class="btn btn-save px-4 py-2 me-4" id="changePasswordBtn"
+                                                    onclick="savePassword()">Save Password
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
     <style>
+        .form-group.required .control-label:after {
+            content:"*";
+            color:red;
+        }
+
+        .accordion-button:focus {
+            box-shadow: none;
+            border-color: rgba(0,0,0,.125);
+            background-color: transparent;
+        }
+
+        .accordion-button:not(.collapsed){
+            box-shadow: none;
+            border-color: rgba(0,0,0,.125);
+            background-color: transparent;
+        }
+
         .btn-cancel-up {
             background: linear-gradient(45deg, #f58529, #fd1d1d, #fcb045);
             color: white;
@@ -172,6 +243,77 @@
 
         }
     </style>
+
+    <script>
+        // Hàm gửi yêu cầu đổi mật khẩu đến server
+        function savePassword() {
+            //Lấy và kiểm tra xem csrfToken có tồn tại hay không
+            let csrfToken = document.querySelector("meta[name='_csrf']").getAttribute("content");
+            let csrfHeader = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+            if (!csrfToken || !csrfHeader) {
+                console.error("CSRF token or header is missing!");
+                return;
+            }
+
+            //Tạo formData để chứa dữ liệu để gửi
+            const formData = new FormData();
+            formData.append("oldPassword", document.getElementById("oldPassword").value)
+            formData.append("newPassword", document.getElementById("newPassword").value)
+            formData.append("repeatPassword", document.getElementById("repeatPassword").value)
+
+            //Gọi đến api
+            fetch("http://localhost:9090/profile/api/change-password", {
+                method: "POST",
+                headers: {
+                    [csrfHeader]: csrfToken
+                },
+                body: new URLSearchParams(formData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    clearPasswordError();
+
+                    if (data.message) {
+                        alert(data.message);
+
+                        // Xóa hết các trường sau khi update xong
+                        clearPasswordChange();
+                    } else {
+                        showPasswordError(data)
+                    }
+                }).catch(error => {
+                    console.error("Lỗi cập nhật mật khẩu:", error);
+                    alert("Có lỗi xảy ra khi cập nhật mật khẩu!");
+                });
+        }
+
+        // Hàm hiển thị lỗi mật khẩu của chương chình nếu có
+        function showPasswordError(data) {
+            if (data.errorOldPassword) {
+                document.getElementById("oldPasswordError").innerText = data.errorOldPassword;
+            }
+            if (data.errorNewPassword) {
+                document.getElementById("newPasswordError").innerText = data.errorNewPassword;
+            }
+            if (data.errorRepeatPassword) {
+                document.getElementById("repeatPasswordError").innerText = data.errorRepeatPassword;
+            }
+        }
+
+        //Hàm xóa thông báo lỗi mật khẩu
+        function clearPasswordError() {
+            document.getElementById("oldPasswordError").innerText = "";
+            document.getElementById("newPasswordError").innerText = "";
+            document.getElementById("repeatPasswordError").innerText = "";
+        }
+
+        //Hàm hủy thay đổi mật khẩu
+        function clearPasswordChange() {
+            document.getElementById("oldPassword").value = '';
+            document.getElementById("newPassword").value = '';
+            document.getElementById("repeatPassword").value = '';
+        }
+    </script>
 
     <!--hàm lưu thay đổi saveChange() và xóa error text-->
     <script>
