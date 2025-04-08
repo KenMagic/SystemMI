@@ -10,7 +10,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
-import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.Offer;
 import pjto.SystemMI.model.Role;
 import pjto.SystemMI.model.User;
@@ -159,32 +158,13 @@ public class OfferController {
         return "home-layout";
     }
 
-//TODO: VALIDATE DATE BEFORE DOWNLOADING
-//    @PostMapping("/export")
-//    private String processExportOfferRequest(@RequestParam("startDate") LocalDate startDate,
-//                                             @RequestParam("endDate") LocalDate endDate,
-//                                             Model model,
-//                                             HttpServletRequest request) {
-//        if (startDate.isAfter(endDate)) {
-//            model.addAttribute("error", "Start date cannot be after end date !");
-//            return "export-offer-test";
-//        }
-//
-//        //Before sending to download, check if there is offer between dates first
-//
-//        //redirect to actual download
-//        request.setAttribute(
-//                View.RESPONSE_STATUS_ATTRIBUTE, HttpStatus.TEMPORARY_REDIRECT);
-//        return "redirect:/download-offer";
-//    }
-
-    //TODO: ADD MULTIPLE EXTENSION SUPPORT: XLSX, XLS, CSV
+    //TODO: VALIDATE DATE BEFORE DOWNLOADING IF NEEDED
     @PostMapping("/export")
-    private ResponseEntity<Resource> testDownload(@RequestParam("startDate") LocalDate startDate,
-                                                  @RequestParam("endDate") LocalDate endDate) throws IOException {
+    private ResponseEntity<Resource> exportOffersList(@RequestParam("startDate") LocalDate startDate,
+                                                      @RequestParam("endDate") LocalDate endDate) throws IOException {
         //Expected format: OfferList-<startDate>_<endDate>
         String fileName = "OfferList-" + startDate + "_" + endDate + ".xlsx";
-        List<Offer> offers = offerService.getAllOffers();
+        List<Offer> offers = offerService.findOffersByDueDateBetween(startDate, endDate);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType

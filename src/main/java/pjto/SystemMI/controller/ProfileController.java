@@ -22,10 +22,12 @@ import java.time.Period;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @RequestMapping("/profile")
 @Controller
 public class ProfileController {
+    private static final String VALID_PASSWORD_REGEX_EXP = "^(?=.*[A-Za-z])(?=.*[0-9])(?=\\S+$).{7,}$";
     @Autowired
     UserImageRepository userImageRepository;
     @Autowired
@@ -157,9 +159,39 @@ public class ProfileController {
         }                 return ResponseEntity.badRequest().body(Map.of("messageE", "có lỗi khi cập nhật "));
 
     }
+
+    @PostMapping("/api/change-password")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> changePassword(@RequestParam("oldPassword") String oldPassword,
+                                            @RequestParam("newPassword") String newPassword,
+                                            @RequestParam("repeatPassword") String repeatPassword,
+                                            Principal principal) {
+        if (userService.existsByUsername(principal.getName())) {
+            Map<String, String> errors = new HashMap<>();
+
+            if(!Pattern.matches(VALID_PASSWORD_REGEX_EXP, newPassword)) {
+                errors.put("errorNewPassword", "New password does not meet requirements: Use at least one letter, one number, and seven characters!");
+            }
+
+            if(!repeatPassword.equals(newPassword)) {
+                errors.put("errorRepeatPassword", "Password confirmation does not match new password!");
+            }
+
+            if(!errors.isEmpty()) {
+                return ResponseEntity.badRequest().body(errors);
+            }
+
+            if(!userService.compareUserPassword(principal.getName(), oldPassword)) {
+                return ResponseEntity.badRequest().body(Map.of("errorOldPassword", "Password is incorrect!"));
+            }
+
+            int result = userService.updatePasswordByUsername(newPassword, principal.getName());
+
+            if(result == 1) {
+                return ResponseEntity.ok().body(Map.of("message", "Password has been updated."));
+            }
+        }
+
+        return ResponseEntity.internalServerError().body(Map.of("errorMessage", "Error when updating password!"));
+    }
 }
-
-
-
-
-

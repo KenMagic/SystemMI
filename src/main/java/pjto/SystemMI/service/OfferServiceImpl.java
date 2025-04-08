@@ -101,6 +101,11 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
+    public List<Offer> findOffersByDueDateBetween(LocalDate startDate, LocalDate endDate) {
+        return offerRepository.findOffersByDueDateBetween(startDate, endDate);
+    }
+
+    @Override
     public Page<Offer> searchOffers(String search, String status, Pageable pageable) {
         if ((search == null || search.isBlank()) && (status == null || status.isBlank())) {
             return offerRepository.findAll(pageable);

@@ -38,10 +38,20 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
+    boolean existsByUsername(String username);
+
     @Transactional
     @Modifying
     @Query("update User u set u.password = ?1 where u.id = ?2")
     int updatePasswordById(String password, Long id);
+
+    @Transactional
+    @Modifying
+    @Query("update User u set u.password = ?1 where u.username = ?2")
+    int updatePasswordByUsername(String password, String username);
+
+    @Query("select u.password from User u where u.username = ?1")
+    String getPasswordByUsername(String username);
 
     @Query("select u.username from User u where u.email = ?1")
     String getUsernameByEmail(String email);
@@ -50,4 +60,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Long getIdByPhone(String phone);
 
     List<User> findByRole(Role role);
+
+    @Query("select u.fullName from User u where u.username = ?1")
+    String getFullNameByUsername(String username);
 }

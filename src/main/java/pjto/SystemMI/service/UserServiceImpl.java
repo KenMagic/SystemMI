@@ -72,6 +72,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public boolean existsByUsername(String username) {
+        return userRepository.existsByUsername(username);
+    }
+
+    @Override
     public Status getStatusById(long id) {
         return userRepository.getStatusById(id);
     }
@@ -97,6 +102,16 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public int updatePasswordByUsername(String password, String username) {
+        return userRepository.updatePasswordByUsername(passwordEncoder.encode(password), username);
+    }
+
+    @Override
+    public boolean compareUserPassword(String username, String password) {
+        return passwordEncoder.matches(password, userRepository.getPasswordByUsername(username));
+    }
+
+    @Override
     public Optional<User> findByUsername(String username) {
         return userRepository.findByUsername(username);
     }
@@ -114,5 +129,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<User> findByRole(Role role) {
         return userRepository.findByRole(role);
+    }
+
+    @Override
+    public String getFullNameByUsername(String username) {
+        return userRepository.getFullNameByUsername(username);
     }
 }
