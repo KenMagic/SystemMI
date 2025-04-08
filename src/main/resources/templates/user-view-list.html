@@ -219,7 +219,7 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.message === "Status updated successfully!") {
-                        let a = 'bạn đã thay đổi sang trạng thái'+newStatus+'với tài khoản ';
+                        let a = 'Thay đổi sang trạng thái của tài khoản về '+newStatus;
                         alert(a);
                     } else {
                         alert("Không tìm thấy người dùng.");

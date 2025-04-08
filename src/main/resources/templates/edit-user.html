@@ -55,8 +55,14 @@
                         </div>
                         <div class="col">
                             <label class="form-label">Department</label>
-                            <input type="text" class="form-control" id="department" name="department" readonly>
-                        </div>
+                            <select class="form-control" id="department" name="department">
+                                <option value="IT">IT</option>
+                                <option value="HR">HR</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Communication">Communication</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Accounting">Accounting</option>
+                            </select>
                     </div>
                     <div class="row mb-3">
                         <div class="col">
@@ -230,16 +236,16 @@
                 .then(user => {
 
                     document.querySelector(".username").textContent = user.username;
-                    document.getElementById("fullName").value = user.fullName || '';
-                    document.getElementById("created").value = user.created || '';
-                    document.getElementById("birthday").value = user.dateOfBirth || '';
+                    document.getElementById("fullName").value = user.fullName || 'N/A';
+                    document.getElementById("created").value = user.created ||'N/A';
+                    document.getElementById("birthday").value = user.dateOfBirth || 'N/A';
                     document.getElementById("age").value = calculateAge(user.dateOfBirth);
-                    document.getElementById("email").value = user.email || '';
-                    document.getElementById("phone").value = user.phone || '';
-                    document.getElementById("address").value = user.address || '';
-                    document.getElementById("department").value = user.department || '';
-                    document.getElementById("role").value = user.role || '';
-                    document.getElementById("note").value = user.note || '';
+                    document.getElementById("email").value = user.email ||'N/A';
+                    document.getElementById("phone").value = user.phone || 'N/A';
+                    document.getElementById("address").value = user.address || 'N/A';
+                    document.getElementById("department").value = user.department ||'N/A';
+                    document.getElementById("role").value = user.role ||'N/A';
+                    document.getElementById("note").value = user.note ||'N/A';
 
                     // Chọn giới tính
                     document.getElementById("gender").value = user.gender || 'Other';
