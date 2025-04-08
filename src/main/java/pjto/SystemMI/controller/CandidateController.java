@@ -76,18 +76,23 @@ public class CandidateController {
         webDataBinder.registerCustomEditor(String.class, stringTrimmerEditor);
     }
     @PostConstruct
-    public void initData()
-    {
-        //add status
+    public void initData() {
         status = new ArrayList<>();
+        status.add("Waiting for interview");
+        status.add("Waiting for approval");
+        status.add("Waiting for response");
         status.add("Open");
-        status.add("Interviewed");
-        status.add("Offered");
-        status.add("Failed");
-        status.add("Offer rejected");
+        status.add("Passed Interview");
+        status.add("Approved Offer");
+        status.add("Rejected Offer");
+        status.add("Accepted offer");
+        status.add("Declined offer");
+        status.add("Cancelled offer");
+        status.add("Failed interview");
+        status.add("Cancelled interview");
         status.add("Banned");
-
     }
+
 
     @GetMapping("/candidate-list")
     public String candidateList(
@@ -150,7 +155,7 @@ public class CandidateController {
         loadLayout(model, "Candidate List > Candidate", "candidate");
         return home; //return home layout
     }
-    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN', 'MANAGER')")
     @GetMapping("/ban/{id}")
     public String ban(@PathVariable("id") long id, RedirectAttributes redirectAttributes) {
         Candidate candidate = candidateService.getCandidate(id);
@@ -221,7 +226,7 @@ public class CandidateController {
     }
 
     //edit
-    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN', 'MANAGER')")
     @GetMapping("/edit/{id}")
     public String editCandidate(@PathVariable("id") long id, Model model) {
         Candidate candidate = candidateService.getCandidate(id);
@@ -293,7 +298,7 @@ public class CandidateController {
 
         return "redirect:/candidate/candidate-list";
     }
-    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN', 'MANAGER')")
     @GetMapping("/delete/{id}")
     public String deleteCandidate(@PathVariable("id") long id,
                                   RedirectAttributes redirectAttributes)
@@ -331,7 +336,7 @@ public class CandidateController {
             throw new RuntimeException("File not found: " + filename);
         }
     }
-
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN', 'MANAGER')")
     @GetMapping("/reset/{id}")
     public String reset(@PathVariable long id, RedirectAttributes redirectAttributes)
     {
@@ -348,7 +353,7 @@ public class CandidateController {
         redirectAttributes.addFlashAttribute("successMessage", "Reset Successful "+curr.getFullName());
         return "redirect:/candidate/candidate-list";
     }
-
+    @PreAuthorize("hasAnyRole('RECRUITER', 'ADMIN', 'MANAGER')")
     @GetMapping("/export")
     public ResponseEntity<byte[]> exportCandidatesToExcel() {
         try {
