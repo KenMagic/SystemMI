@@ -1,14 +1,18 @@
 package pjto.SystemMI.controller;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import pjto.SystemMI.service.ResetPasswordService;
 import pjto.SystemMI.service.ResetTokenService;
 import pjto.SystemMI.service.UserService;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 @Controller
@@ -32,18 +36,19 @@ public class ForgotPasswordController {
     }
 
     @PostMapping("/forgot-password")
-    public String processForgotPasswordSubmit(@RequestParam String email, Model model) {
-
-        if (userService.existsByEmail(email)) {
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> forgotPassword(@RequestParam String email) {
+        if(userService.existsByEmail(email)) {
             resetPasswordService.processPasswordResetRequest(email);
-            model.addAttribute("message", "We've sent an email with the link to reset your password.");
-            model.addAttribute("isValid", true);
-        } else {
-            model.addAttribute("message", "The email address doesn’t exist. Please try again.");
-            model.addAttribute("isValid", false);
-        }
 
-        return "forgot-password";
+            return ResponseEntity
+                    .ok()
+                    .body(Map.of("successMessage", "We have sent an email with the link to reset your password."));
+        } else {
+            return ResponseEntity
+                    .badRequest()
+                    .body(Map.of("errorMessage", "Email address is either invalid or does not exist!"));
+        }
     }
 
     @GetMapping("/reset-password")
