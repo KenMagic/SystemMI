@@ -138,6 +138,7 @@
 
         <!-- Reset Status Button -->
         <a href="#" class="btn btn-warning" data-bs-toggle="modal"
+           sec:authorize="!hasRole('INTERVIEWER')"
            data-bs-target="#confirmResetModal"
            th:attr="data-id=${candidate.candidatesID}">
           <i class="bi bi-arrow-clockwise"></i> Reset Status
