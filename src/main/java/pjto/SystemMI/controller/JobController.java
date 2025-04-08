@@ -12,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pjto.SystemMI.model.*;
 import pjto.SystemMI.repository.*;
 import pjto.SystemMI.service.JobService;
@@ -150,35 +151,50 @@ public class JobController {
                          @RequestParam("skillIds") List<Long> skillIds,
                          @RequestParam("benefitIds") List<Long> benefitIds,
                          @RequestParam("salaryRangeFrom") Long salaryRangeFrom,
-                         @RequestParam(name = "salaryRangeTo" , required=false) Long salaryRangeTo ) {
-        //Skills
+                         @RequestParam(name = "salaryRangeTo", required = false) Long salaryRangeTo,
+                         Model model,
+                         RedirectAttributes redirectAttributes) {
+
+        // Skills
         List<Skill> selectedSkills = skillRepository.findAllById(skillIds);
         job.setSkills(selectedSkills);
 
-        //Benefits
+        // Benefits
         List<Benefit> selectedBenefits = benefitRepository.findAllById(benefitIds);
         job.setBenefits(selectedBenefits);
 
-        //Posted by
+        // Posted by
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         Optional<User> userOptional = userRepository.findByUsername(username);
-        User user = userOptional.get();
-        job.setPostedBy(user.getId());
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            job.setPostedBy(user.getId());
+        }
 
-        //Salary
+        // Salary Range
         String salaryRange = salaryRangeTo != null
                 ? salaryRangeFrom + " VND - " + salaryRangeTo + " VND"
                 : salaryRangeFrom + " VND";
         job.setSalaryRange(salaryRange);
 
-        //Time
+        // Dates
         job.setCreatedDate(LocalDate.now());
         job.setLastUpdatedDate(LocalDate.now());
 
+        // Validation
+        String errorMsg = job.checkJob();
+        if (!errorMsg.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", errorMsg);
+            return "redirect:/job/view-jobs";
+        }
+
+        // Save job
         jobService.addJob(job);
+        redirectAttributes.addFlashAttribute("message", "Job added successfully.");
         return "redirect:/job/view-jobs";
     }
+
 
     @GetMapping("/job-edit/{id}")
     public String showEditJobForm(@PathVariable("id") Long id, Model model) {
@@ -249,7 +265,8 @@ public class JobController {
             @RequestParam(value = "selectedSkills", required = false) List<Long> selectedSkillIds,
             @RequestParam(value = "selectedBenefits", required = false) List<Long> selectedBenefitIds,
             @RequestParam("salaryFrom") Long salaryRangeFrom,
-            @RequestParam(name = "salaryTo" , required=false) Long salaryRangeTo) {
+            @RequestParam(name = "salaryTo" , required=false) Long salaryRangeTo,
+            RedirectAttributes redirectAttributes) {
 
         if (job.getId() == null) {
             throw new RuntimeException("Job ID is required for updating!");
@@ -267,16 +284,23 @@ public class JobController {
                 : salaryRangeFrom + " VND";
         job.setSalaryRange(salaryRange);
         job.setLastUpdatedDate(LocalDate.now());
+        String errorMsg = job.checkJob();
+        if (!errorMsg.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", errorMsg);
+            return "redirect:/job/view-jobs";
+        }
         jobService.editJob(job.getId(), job);
         // Update job skills
         jobService.updateJobSkills(job.getId(), selectedSkillIds);
         jobService.updateJobBenefits(job.getId(), selectedBenefitIds);
+        redirectAttributes.addFlashAttribute("message", "Job edited successfully.");
         return "redirect:/job/view-jobs";
     }
 
     @GetMapping("/delete/{id}")
-    public String deleteJob(@PathVariable("id") Long id) {
+    public String deleteJob(@PathVariable("id") Long id,RedirectAttributes redirectAttributes) {
         jobService.deleteJob(id);
+        redirectAttributes.addFlashAttribute("message", "Job deleted successfully.");
         return "redirect:/job/view-jobs";
     }
 
@@ -299,12 +323,12 @@ public class JobController {
         }
     }
     @PostMapping("/import")
-    public String importJobs(@RequestParam("file") MultipartFile file) {
+    public String importJobs(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
         if (file.isEmpty()) {
-            System.out.println("File is empty");
-            return "redirect:/job/view-jobs?error=File is empty!";
+            redirectAttributes.addFlashAttribute("error", "File is empty!");
+            return "redirect:/job/view-jobs";
         }
-        // Postedby
+
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         Optional<User> userOptional = userRepository.findByUsername(username);
@@ -312,16 +336,23 @@ public class JobController {
 
         try (InputStream inputStream = file.getInputStream()) {
             List<Job> jobs = JobExcelImportUtil.importJobList(inputStream, skillRepository, benefitRepository);
-            System.out.println(jobs.size());
             for (Job job : jobs) {
                 job.setPostedBy(user.getId());
                 job.setCreatedDate(LocalDate.now());
                 job.setLastUpdatedDate(LocalDate.now());
+                String errorMsg = job.checkJob();
+                if (!errorMsg.isEmpty()) {
+                    redirectAttributes.addFlashAttribute("error", errorMsg);
+                    return "redirect:/job/view-jobs";
+                }
                 jobService.addJob(job);
             }
-            return "redirect:/job/view-jobs?success=Jobs imported!";
+            redirectAttributes.addFlashAttribute("message", "Jobs imported successfully.");
+            return "redirect:/job/view-jobs";
         } catch (IOException e) {
-            return "redirect:/job/view-jobs?error=Import failed!";
+            e.printStackTrace(); // optional logging
+            redirectAttributes.addFlashAttribute("error", "Import failed: " + e.getMessage());
+            return "redirect:/job/view-jobs";
         }
     }
 
