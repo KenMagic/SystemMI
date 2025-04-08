@@ -84,4 +84,46 @@ public class Job {
 
     @OneToMany(mappedBy = "job", cascade = CascadeType.ALL)
     private List<Candidate> candidates;
+
+    public String checkJob() {
+        StringBuilder errors = new StringBuilder();
+
+        if (title == null || title.trim().isEmpty()) {
+            errors.append("Title is required. ");
+        }
+
+        if (description == null || description.trim().isEmpty()) {
+            errors.append("Description is required. ");
+        }
+
+        if (startDate == null) {
+            errors.append("Start date is required. ");
+        }
+
+        if (endDate == null) {
+            errors.append("End date is required. ");
+        }
+
+
+        if (level == null || level.trim().isEmpty()) {
+            errors.append("Level is required. ");
+        }
+
+        if (workingAddress == null || workingAddress.trim().isEmpty()) {
+            errors.append("Working address is required. ");
+        }
+
+        if (skills == null || skills.isEmpty()) {
+            errors.append("At least one skill is required. ");
+        }
+
+        if (salaryRange == null || !salaryRange.matches("^\\d+ VND(?: - \\d+ VND)?$")) {
+            errors.append("Salary range must be in format 'X VND' or 'X VND - Y VND' with no comma.");
+        }
+
+        return errors.toString().trim();
+    }
+
+
+
 }

@@ -29,6 +29,17 @@
                 <button type="button" class="btn btn-success" id="importButton" style="width: 100px">Import</button>
             </form>
         </div>
+        <!-- Success Message -->
+        <div th:if="${message}" class="alert alert-info alert-dismissible fade show" role="alert">
+            <span th:text="${message}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Error Message -->
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
 
         <!-- Candidate Table -->
         <div class="table-responsive row">
