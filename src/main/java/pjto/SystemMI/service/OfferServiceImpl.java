@@ -1,6 +1,8 @@
 package pjto.SystemMI.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pjto.SystemMI.model.Offer;
 import pjto.SystemMI.repository.OfferRepository;
@@ -96,5 +98,17 @@ public class OfferServiceImpl implements OfferService {
     @Override
     public List<Offer> findOffersByDueDate(LocalDate dueDate) {
         return offerRepository.findOffersByDueDate(dueDate);
+    }
+
+    @Override
+    public Page<Offer> searchOffers(String search, String status, Pageable pageable) {
+        if ((search == null || search.isBlank()) && (status == null || status.isBlank())) {
+            return offerRepository.findAll(pageable);
+        } else if (search == null || search.isBlank()) {
+            return offerRepository.findByStatus(status, pageable);
+        } else if (status == null || status.isBlank()) {
+            return offerRepository.findByCandidateNameContainingIgnoreCase(search, pageable);
+        }
+        return offerRepository.findByCandidateNameContainingIgnoreCaseAndStatus(search, status, pageable);
     }
 }

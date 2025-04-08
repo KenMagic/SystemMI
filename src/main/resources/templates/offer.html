@@ -1,15 +1,14 @@
 <div th:fragment="content">
-
     <div class="container mt-4 p-0">
 
         <!-- Search & Filter -->
-        <form th:action="@{/offers}" method="get" class="row g-2 mb-3">
+        <form id="searchForm" th:action="@{/offers}" method="get" class="row g-2 mb-3">
             <div class="col-md-4">
                 <input type="text" name="search" class="form-control" placeholder="Search..."
                        th:value="${search}">
             </div>
             <div class="col-md-4">
-                <select name="status" class="form-select">
+                <select name="status" class="form-select" th:value="${status}">
                     <option value="">All Status</option>
                     <option value="Waiting for approval">Waiting for approval</option>
                     <option value="Approved">Approved</option>
@@ -17,11 +16,11 @@
                     <option value="Waiting for Response">Waiting for Response</option>
                     <option value="Accepted offer">Accepted offer</option>
                     <option value="Declined Offer">Declined Offer</option>
-                    <option value="Cancelled">Rejected</option>
+                    <option value="Cancelled">Cancelled</option>
                 </select>
             </div>
             <div class="col-md-2">
-                <button class="btn rounded" onclick="searchOffers()"
+                <button class="btn rounded" type="submit"
                         style="width: 40px; height: 40px; background: linear-gradient(45deg, #833ab4, #fd1d1d); color: white; border: none;">
                     <i class="bi bi-search"></i>
                 </button>
@@ -52,7 +51,7 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="offer : ${offers}">
+                <tr th:each="offer : ${offers.content}">
                     <td th:text="${offer.candidateName}"></td>
                     <td th:text="${offer.email}"></td>
                     <td th:text="${offer.approver}"></td>
@@ -66,20 +65,46 @@
                         </button>
 
                         <span sec:authorize="!hasRole('INTERVIEWER')">
-                            <button class="btn rounded" onclick="editOffer(this)" th:attr="data-id=${offer.id}"
-                                style="min-width: 40px; background: #ffc107; border: none;">
+                            <button class="btn rounded" onclick="editOffer(this)"
+                                    th:attr="data-id=${offer.id}"
+                                    th:disabled="${offer.status == 'Approved' or offer.status == 'Rejected'}"
+                                    style="min-width: 40px; background: #ffc107; border: none;">
                                 <i class="bi bi-pencil-square"></i>
                             </button>
                         </span>
                     </td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(offers)}">
+                <tr th:if="${#lists.isEmpty(offers.content)}">
                     <td colspan="7" class="text-center">No offer found.</td>
                 </tr>
                 </tbody>
             </table>
         </div>
+
+        <!-- Pagination -->
+        <div th:if="${offers.totalPages > 1}" class="d-flex justify-content-center mt-3">
+            <ul class="pagination">
+                <li class="page-item" th:classappend="${offers.first} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/offers(page=${offers.number - 1}, search=${search}, status=${status})}">Previous</a>
+                </li>
+
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, offers.totalPages - 1)}"
+                    th:classappend="${offers.number == i} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{/offers(page=${i}, search=${search}, status=${status})}"
+                       th:text="${i + 1}">1</a>
+                </li>
+
+                <li class="page-item" th:classappend="${offers.last} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/offers(page=${offers.number + 1}, search=${search}, status=${status})}">Next</a>
+                </li>
+            </ul>
+        </div>
+
     </div>
+
     <script>
         function viewOffer(button) {
             const id = button.getAttribute('data-id');
@@ -90,14 +115,9 @@
             const id = button.getAttribute('data-id');
             window.location.href = `/offers/edit/${id}`;
         }
-        function searchOffers() {
-            document.getElementById('searchForm').submit();
-        }
 
         function addOffer() {
             window.location.href = '/offers/add';
         }
     </script>
 </div>
-
-

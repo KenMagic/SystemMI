@@ -2,6 +2,9 @@ package pjto.SystemMI.controller;
 
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -43,11 +46,15 @@ public class OfferController {
     @GetMapping
     public String listOffers(@RequestParam(required = false) String search,
                              @RequestParam(required = false) String status,
+                             @RequestParam(defaultValue = "0") int page,
+                             @RequestParam(defaultValue = "7") int size,
                              Model model) {
-        List<Offer> offers = offerService.searchOffers(search, status);
-        List<String> statuses = offerService.getAllStatuses(); // Lấy danh sách trạng thái để hiển thị
 
-        model.addAttribute("offers", offers);
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Offer> offerPage = offerService.searchOffers(search, status, pageable);
+        List<String> statuses = offerService.getAllStatuses();
+
+        model.addAttribute("offers", offerPage); // <== Page object
         model.addAttribute("search", search);
         model.addAttribute("status", status);
         model.addAttribute("statuses", statuses);

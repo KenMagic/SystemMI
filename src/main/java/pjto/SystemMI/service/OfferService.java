@@ -1,5 +1,7 @@
 package pjto.SystemMI.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import pjto.SystemMI.model.Offer;
 
 import java.time.LocalDate;
@@ -21,4 +23,5 @@ public interface OfferService {
     List<Offer> searchOffers(String search, String status);
     List<String> getAllStatuses();
     List<Offer> findOffersByDueDate(LocalDate dueDate);
+    Page<Offer> searchOffers(String search, String status, Pageable pageable);
 }

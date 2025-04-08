@@ -86,6 +86,19 @@
         <div class="d-flex mt-3">
             <a th:href="@{/offers/edit/{id}(id=${offer.id})}" class="btn btn-primary me-2">Edit</a>
             <a href="/offers" class="btn btn-secondary">Back</a>
+            <div th:if="${offer.status == 'Waiting for approval'}" sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">
+                <form th:action="@{'/offers/approve/' + ${offer.id}}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-success me-2">
+                        <i class="bi bi-check-circle"></i> Approve
+                    </button>
+                </form>
+
+                <form th:action="@{'/offers/reject/' + ${offer.id}}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle"></i> Reject
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </div>
