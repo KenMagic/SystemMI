@@ -22,16 +22,11 @@
                         <input type="text" class="form-control" th:field="*{title}" required />
                     </div>
 
-                    <!-- Input phone number to auto-fetch candidate name -->
-
-                    <!-- Display candidate name based on phone number -->
-
-                    <!-- select candidate -->
                     <div class="mb-3">
-                        <label class="form-label">Candidate *</label>
+                        <label class="form-label">Candidate Email*</label>
                         <select class="form-control" th:field="*{candidate}" required>
                             <option value="" disabled selected>Select Candidate</option>
-                            <option th:each="candidate : ${candidates}" th:value="${candidate.candidatesID}" th:text="${candidate.fullName}"></option>
+                            <option th:each="candidate : ${candidates}" th:value="${candidate.candidatesID}" th:text="${candidate.email}"></option>
                         </select>
                     </div>
 
@@ -74,18 +69,20 @@
 
             <div class="text-center mt-4">
                 <button type="submit" class="btn btn-primary px-4">
-                    <i class="fas fa-save"></i>
+                    <i class="fas fa-save"></i> Save
                 </button>
 
+                <!-- Nút Delete: Màu nền xám -->
                 <a th:if="${schedule.id != null}"
                    th:href="@{/interviews/delete/{id}(id=${schedule.id})}"
-                   class="btn btn-danger px-4"
+                   class="btn rounded" style="min-width: 40px; background: #e0e0e0; border: none;"
                    onclick="return confirm('Are you sure you want to delete this interview?');">
-                    <i class="fas fa-trash-alt"></i>
+                    <i class="fas fa-trash-alt"></i> Delete
                 </a>
 
-                <a th:href="@{/interviews}" class="btn btn-secondary px-4">
-                    <i class="fas fa-arrow-left"></i>
+                <!-- Nút Cancel: Màu nền đỏ -->
+                <a th:href="@{/interviews}" class="btn rounded" style="min-width: 40px; background: #ff416c; color: white; border: none;">
+                    <i class="fas fa-arrow-left"></i> Cancel
                 </a>
             </div>
 
@@ -93,24 +90,23 @@
     </div>
 
 </div>
-
 <script>
-    function fetchCandidateByPhoneNumber() {
-        const phoneNumber = document.getElementById('phoneNumber').value;
-        if (phoneNumber.length >= 10) {
-            fetch('/api/candidates/phone/' + phoneNumber)
+    // Hàm kiểm tra email
+    document.getElementById("candidateEmail").addEventListener("blur", function() {
+        var email = this.value;
+        if (email) {
+            fetch('/api/candidates/check-email/' + email)  // API kiểm tra email
                 .then(response => response.json())
                 .then(data => {
-                    if (data && data.fullName) {
-                        document.getElementById('candidateName').value = data.fullName;
+                    if (data.exists) {
+                        document.getElementById("emailError").style.display = "none";  // Ẩn thông báo lỗi nếu email tồn tại
                     } else {
-                        document.getElementById('candidateName').value = '';
+                        document.getElementById("emailError").style.display = "block";  // Hiển thị thông báo lỗi nếu email không tồn tại
                     }
                 })
                 .catch(error => {
-                    console.error('Error fetching candidate data:', error);
-                    document.getElementById('candidateName').value = '';
+                    console.error('Error checking email:', error);
                 });
         }
-    }
+    });
 </script>
