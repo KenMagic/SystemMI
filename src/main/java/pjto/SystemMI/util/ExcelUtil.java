@@ -13,9 +13,9 @@ import java.io.IOException;
 import java.util.List;
 
 public class ExcelUtil {
-    private static final String[] OFFER_LIST_HEADER = {"No.", "Candidate name", "Approved by",
-            "Contract type", "Position", "Level", "Department", "Recruiter owner", "Interviewer", "Contract start from",
-            "Contract to", "Basic salary", "Status", "Interview notes", "Notes"};
+    private static final String[] OFFER_LIST_HEADER = {"No.", "Candidate Name", "Candidate Email", "Approved By",
+            "Contract Type", "Position", "Level", "Department", "Recruiter Owner", "Interviewer", "Contract Start",
+            "Contract End", "Basic Salary", "Status", "Due Date", "Interview Notes", "Notes"};
 
     /// Currency format: thousands separator and VND currency symbol (Example: 123,456 ₫)
     private static final String CURRENCY_FORMAT = "#,## [$₫-vi-VN]";
@@ -64,60 +64,64 @@ public class ExcelUtil {
             headerCell.setCellStyle(headerStyle);
         }
 
-        sheet.setDefaultColumnStyle(0, numeroCellStyle);
-        sheet.setDefaultColumnStyle(1, textCellStyle);
-        sheet.setDefaultColumnStyle(2, textCellStyle);
-        sheet.setDefaultColumnStyle(3, textCellStyle);
-        sheet.setDefaultColumnStyle(4, textCellStyle);
-        sheet.setDefaultColumnStyle(5, textCellStyle);
-        sheet.setDefaultColumnStyle(6, textCellStyle);
-        sheet.setDefaultColumnStyle(7, textCellStyle);
-        sheet.setDefaultColumnStyle(8, textCellStyle);
-        sheet.setDefaultColumnStyle(9, dateCellStyle);
-        sheet.setDefaultColumnStyle(10, dateCellStyle);
-        sheet.setDefaultColumnStyle(11, currencyCellStyle);
-        sheet.setDefaultColumnStyle(12, textCellStyle);
-        sheet.setDefaultColumnStyle(13, textCellStyle);
-        sheet.setDefaultColumnStyle(14, textCellStyle);
+        sheet.setDefaultColumnStyle(0, numeroCellStyle); //No.
+        sheet.setDefaultColumnStyle(1, textCellStyle); //Candidate Name
+        sheet.setDefaultColumnStyle(2, textCellStyle); //Candidate Email
+        sheet.setDefaultColumnStyle(3, textCellStyle); //Approved By
+        sheet.setDefaultColumnStyle(4, textCellStyle); // Contract Type
+        sheet.setDefaultColumnStyle(5, textCellStyle); //Position
+        sheet.setDefaultColumnStyle(6, textCellStyle); //Level
+        sheet.setDefaultColumnStyle(7, textCellStyle); //Department
+        sheet.setDefaultColumnStyle(8, textCellStyle); //Recruit Owner
+        sheet.setDefaultColumnStyle(9, textCellStyle); //Interviewer
+        sheet.setDefaultColumnStyle(10, dateCellStyle); //Contract Start
+        sheet.setDefaultColumnStyle(11, dateCellStyle); //Contract End
+        sheet.setDefaultColumnStyle(12, currencyCellStyle); //Basic Salary
+        sheet.setDefaultColumnStyle(13, textCellStyle); //Status
+        sheet.setDefaultColumnStyle(14, dateCellStyle); //Due Date
+        sheet.setDefaultColumnStyle(15, textCellStyle); //Interview Notes
+        sheet.setDefaultColumnStyle(16, textCellStyle); //Notes
 
         int rowIndex = 1;
         int indexNo = 1;
 
-        //TODO: Add candidate ID
         for (Offer offer : offerList) {
             Row currentRow = sheet.createRow(rowIndex++);
 
-            //Row no - number
+            //No.
             currentRow.createCell(0).setCellValue(indexNo++);
             //Candidate name
             currentRow.createCell(1).setCellValue(offer.getCandidateName());
+            //Candidate's email
+            currentRow.createCell(2).setCellValue(offer.getEmail());
             //Approved by
-            currentRow.createCell(2).setCellValue(offer.getApprover());
+            currentRow.createCell(3).setCellValue(offer.getApprover());
             //Contract type
-            currentRow.createCell(3).setCellValue(offer.getContractType());
+            currentRow.createCell(4).setCellValue(offer.getContractType());
             //Position
-            currentRow.createCell(4).setCellValue(offer.getPosition());
+            currentRow.createCell(5).setCellValue(offer.getPosition());
             //Level
-            currentRow.createCell(5).setCellValue(offer.getLevel());
+            currentRow.createCell(6).setCellValue(offer.getLevel());
             //Department
-            currentRow.createCell(6).setCellValue(offer.getDepartment());
+            currentRow.createCell(7).setCellValue(offer.getDepartment());
             //Recruiter owner
-            currentRow.createCell(7).setCellValue(offer.getRecruiterOwner());
-
-            //currentRow.createCell(9).setCellValue(String.join(", ", offer.getInterviewSchedule().getInterviewer()));
-            currentRow.createCell(8).setCellValue(offer.getInterviewSchedule().getInterviewer());
-
-            currentRow.createCell(9).setCellValue(offer.getContractStart());
-
-            currentRow.createCell(10).setCellValue(offer.getContractEnd());
-
-            currentRow.createCell(11).setCellValue(offer.getBasicSalary());
-
-            currentRow.createCell(12).setCellValue(offer.getStatus());
-
-            currentRow.createCell(13).setCellValue(offer.getInterviewSchedule().getNote());
-
-            currentRow.createCell(14).setCellValue(offer.getNotes());
+            currentRow.createCell(8).setCellValue(offer.getRecruiterOwner());
+            //Interviewer
+            currentRow.createCell(9).setCellValue(offer.getInterviewSchedule().getInterviewer());
+            //Contract start
+            currentRow.createCell(10).setCellValue(offer.getContractStart());
+            //Contract end
+            currentRow.createCell(11).setCellValue(offer.getContractEnd());
+            //Basic salary
+            currentRow.createCell(12).setCellValue(offer.getBasicSalary());
+            //Status
+            currentRow.createCell(13).setCellValue(offer.getStatus());
+            //Due date
+            currentRow.createCell(14).setCellValue(offer.getDueDate());
+            //Interview's notes
+            currentRow.createCell(14).setCellValue(offer.getInterviewSchedule().getNote());
+            //Notes
+            currentRow.createCell(15).setCellValue(offer.getNotes());
         }
 
         // Auto-size columns
