@@ -283,14 +283,7 @@
 
 
     </ul>
-    <h5 class="main-detail">Notifications</h5>
-    <ul class="nav flex-column">
-        <li class="nav-item">
-            <a class="nav-link" href="#">
-                <i class="bi bi-bell"></i> <span>Alerts</span>
-            </a>
-        </li>
-    </ul>
+
     <h5 class="main-detail">Manager</h5>
     <ul class="nav flex-column">
         <div sec:authorize="hasRole('ROLE_ADMIN')">
@@ -303,10 +296,7 @@
                     <a class="nav-link" th:href="@{/admin/view/list-users}"><i class="bi bi-people submenu-icon"></i>
                         <span>Employees</span></a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#"><i class="bi bi-building submenu-icon"></i>
-                        <span>Departments</span></a>
-                </li>
+
             </ul>
         </li>
         </div>

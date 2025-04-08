@@ -24,6 +24,7 @@ import pjto.SystemMI.service.UserService;
 import java.io.IOException;
 import java.security.Principal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.*;
 
@@ -325,6 +326,7 @@ public class AdminController {
 
         // Lưu thông tin user
         try {
+            user.setCreated(LocalDateTime.now());
             userService.registerUser(user);
         } catch (Exception e) {
             System.out.println("sự cố :");

@@ -1,4 +1,10 @@
 <div th:fragment="content">
+    <style>
+        .form-label::after {
+            content: " *";
+            color: red;
+        }
+    </style>
     <div id="infor" class="row ">
         <form id="userForm">
             <div class="row">
@@ -22,7 +28,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold">Role</label>
 
-                        <select class="form-control" id="role" name="role">
+                        <select class="form-select" id="role" name="role">
                             <option value="ADMIN">Admin</option>
                             <option value="RECRUITER">Recruiter</option>
                             <option value="INTERVIEWER">Interviewer</option>
@@ -32,7 +38,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Status</label>
-                        <select class="form-control" name="status">
+                        <select class="form-select" name="status">
                             <option value="Activate">Activate</option>
                             <option value="Deactivate">Deactivate</option>
                         </select>
@@ -54,15 +60,25 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Gender</label>
-                        <select class="form-control" name="gender">
+                        <select class="form-select" name="gender">
+                            <option value="" selected>-- Choose Gender --</option>
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
                         </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Department</label>
-                        <input type="text" class="form-control" name="department" placeholder="Department">
+                        <select class="form-select" name="department">
+                            <option value="" selected>-- Select Department --</option>
+                            <option value="IT">IT</option>
+                            <option value="HR">HR</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Communication">Communication</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Accounting">Accounting</option>
+                        </select>
                     </div>
+
                     <div class="mb-3">
                         <label class="form-label fw-bold">Note</label>
                         <textarea class="form-control" name="note" placeholder="Additional notes"></textarea>
@@ -73,7 +89,9 @@
 
             <div class="d-flex mt-3">
                 <button type="submit" id="submitBtn" class="btn btn-primary me-2">Submit</button>
-                <a href="/admin/users" class="btn btn-secondary">Cancel</a>
+
+                <button class="btn btn-danger" onclick="window.history.back()">Cancel</button>
+
             </div>
         </form>
     </div>
