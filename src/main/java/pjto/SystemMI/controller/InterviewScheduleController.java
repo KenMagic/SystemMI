@@ -151,12 +151,20 @@ public class InterviewScheduleController {
             // ✅ Nếu có result, đổi trạng thái thành "Interviewed"
             if (result != null && !result.isEmpty()) {
                 existingSchedule.setStatus("Interviewed");
+
+                // Cập nhật trạng thái của Candidate liên quan
+                Candidate candidate = existingSchedule.getCandidate(); // Giả sử mỗi InterviewSchedule liên kết với một Candidate
+                if (candidate != null) {
+                    candidate.setStatus("Interviewed");
+                    candidateService.saveCandidate(candidate); // Lưu lại Candidate sau khi cập nhật trạng thái
+                }
             }
 
-            service.save(existingSchedule);
+            service.save(existingSchedule); // Lưu lại InterviewSchedule
         }
         return "redirect:/interviews";
     }
+
 
     @PostMapping("/cancel")
     public String cancelInterview(@RequestParam Long id) {
