@@ -78,7 +78,8 @@ public class CandidateExcelUtil {
 
             // Auto-size columns
             for (int i = 0; i < CANDIDATE_LIST_HEADER.length; i++) {
-                sheet.autoSizeColumn(i);
+                //sheet.autoSizeColumn(i);
+                ExcelUtil.autoSizeColumn(sheet, i, CANDIDATE_LIST_HEADER[i].length());
             }
 
             // Enable Filter

@@ -11,19 +11,16 @@
                 <!-- Cột bên trái -->
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <label class="form-label">Candidate</label>
-                        <select th:field="*{candidateName}" required class="form-control">
-                            <option value="">Select Candidate</option>
-                            <option th:each="candidate : ${candidates}"
-                                    th:value="${candidate.fullName}"
-                                    th:text="${candidate.fullName}">
-                            </option>
-                        </select>
+                        <label class="form-label">Email</label>
+                        <input type="email" th:field="*{email}" list="emailList" id="emailInput" class="form-control" required>
+                        <datalist id="emailList">
+                            <option th:each="c : ${candidates}" th:value="${c.email}"></option>
+                        </datalist>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" th:field="*{email}" class="form-control" required>
+                        <label class="form-label">Candidate</label>
+                        <input type="text" th:field="*{candidateName}" id="candidateNameInput" class="form-control" required>
                     </div>
 
                     <div class="mb-3">
@@ -157,4 +154,18 @@
     });
 
     document.getElementById("dueDate").setAttribute("min", new Date().toISOString().split("T")[0]);
+</script>
+<script th:inline="javascript">
+    // Lấy danh sách candidates từ Thymeleaf vào JavaScript
+    let candidates = /*[[${candidates}]]*/ [];
+
+    document.getElementById('emailInput').addEventListener('change', function () {
+        const selectedEmail = this.value;
+        const nameInput = document.getElementById('candidateNameInput');
+
+        const matched = candidates.find(c => c.email === selectedEmail);
+        if (matched) {
+            nameInput.value = matched.fullName;
+        }
+    });
 </script>

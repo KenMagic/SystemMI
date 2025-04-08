@@ -3,12 +3,14 @@ package pjto.SystemMI.service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.Hibernate;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 import pjto.SystemMI.model.InterviewSchedule;
+import pjto.SystemMI.model.Offer;
 import pjto.SystemMI.util.RequestUtil;
 
 import java.io.File;
@@ -41,7 +43,9 @@ public class EmailService {
         this.emailTemplateEngine = emailTemplateEngine;
     }
 
-    public void sendResetPasswordEmail(String recipientEmail, String fullname, String token) throws MessagingException {
+    public void sendResetPasswordEmail(String recipientEmail,
+                                       String fullname,
+                                       String token) throws MessagingException {
         String subject = "[IMS][User Management] Reset password requested for your account on "
                 + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
@@ -52,19 +56,6 @@ public class EmailService {
         thContext.setVariable("currentDate", LocalDateTime.now());
 
         sendEmail(recipientEmail, subject, thContext, RESET_PASSWORD_HTML_TEMPLATE, RESET_PASSWORD_TEXT_TEMPLATE);
-    }
-
-    //TODO: Change method params and implementation
-    public void sendOfferActionReminderEmail(String recipientEmail) throws MessagingException {
-        String subject = "[IMS][System Reminder] Schedule reminder for: " + " on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-
-        String resumePath = "";
-
-        final Context thContext = new Context();
-
-        //sendHtmlEmail(recipientEmail, "Take action on Job offer", ctx, OFFER_ACTION_REMINDER_TEMPLATE);
-        sendEmail(recipientEmail, subject, thContext, OFFER_ACTION_REMINDER_HTML_TEMPLATE, OFFER_ACTION_REMINDER_TEXT_TEMPLATE,
-                true, resumePath);
     }
 
     public void sendNewUserCreatedEmail(String recipientEmail,
@@ -82,6 +73,29 @@ public class EmailService {
         thContext.setVariable("currentDate", LocalDateTime.now());
 
         sendEmail(recipientEmail, subject, thContext, NEW_ACCOUNT_CREATED_HTML_TEMPLATE, NEW_ACCOUNT_CREATED_TEXT_TEMPLATE);
+    }
+
+    public void sendOfferActionReminderEmail(Offer offer) throws MessagingException {
+        String subject = "[IMS][System Reminder] Reminder about offer for candidate " + offer.getCandidateName() + " on "
+                + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+        //TODO: Verify with Mạnh if this email is approver/manager's email address
+        String recipientEmail = offer.getEmail();
+
+        //Get resume path
+        //This is just dumb, straight up dumb, why? You can just add candidate directly to offer...
+        //TODO: Confirm with Mạnh if he wants to change this
+        String resumePath = offer.getInterviewSchedule().getCandidate().getResume();
+
+        final Context thContext = new Context();
+        thContext.setVariable("recipientFullname", offer.getApprover());
+        thContext.setVariable("candidateName", offer.getCandidateName());
+        thContext.setVariable("position", offer.getPosition());
+        thContext.setVariable("dueDate", offer.getDueDate());
+        thContext.setVariable("offerLink", RequestUtil.getBaseUrl() + "/offers/" + offer.getId());
+
+        sendEmail(recipientEmail, subject, thContext, OFFER_ACTION_REMINDER_HTML_TEMPLATE, OFFER_ACTION_REMINDER_TEXT_TEMPLATE,
+                true, resumePath);
     }
 
     //TODO: Update params and implementation
@@ -105,6 +119,7 @@ public class EmailService {
                 true, resumePath);
     }
 
+    //Send email without attachment
     private void sendEmail(String to,
                            String subject,
                            Context thContext,
@@ -113,6 +128,7 @@ public class EmailService {
         sendEmail(to, subject, thContext, htmlTemplate, textTemplate, false, null);
     }
 
+    //Main email sending method
     private void sendEmail(String to,
                            String subject,
                            Context thContext,
@@ -130,8 +146,9 @@ public class EmailService {
         final String textBody = this.emailTemplateEngine.process(textTemplate, thContext);
         messageHelper.setText(textBody, htmlBody);
 
+        //Check if there is attachment
         if (hasAttachment && StringUtils.isNotBlank(attachmentPath)) {
-            File attachment = new File(attachmentPath);
+            File attachment = new File("uploads/resumes/" + attachmentPath);
 
             if (attachment.exists() && attachment.isFile()) {
                 messageHelper.addAttachment(attachment.getName(), attachment);

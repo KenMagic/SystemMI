@@ -12,6 +12,8 @@ import java.util.Optional;
 public interface UserService {
     void save(User user);
 
+    boolean changeUserStatus(Long userId, Status status);
+
     void registerUser(User user);
 
     List<User> findAll();
@@ -26,6 +28,8 @@ public interface UserService {
 
     boolean existsByEmail(String email);
 
+    boolean existsByUsername(String username);
+
     Status getStatusById(long id);
 
     long getIdByEmail(String email);
@@ -36,9 +40,15 @@ public interface UserService {
 
     int updatePasswordById(String password, Long id);
 
+    int updatePasswordByUsername(String password, String username);
+
+    boolean compareUserPassword(String username, String password);
+
     Optional<User> findByUsername(String username);
 
     String getUsernameByEmail(String email);
 
     List<User> findByRole(Role role);
+
+    String getFullNameByUsername(String username);
 }

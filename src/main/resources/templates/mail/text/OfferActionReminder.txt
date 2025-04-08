@@ -1,0 +1,17 @@
+Dear [(${recipientFullname})],
+
+This email is from the IMS.
+
+You have a job offer that requires your action:
+
+    - Candidate: [(${candidateName})]
+    - Position: [(${position})]
+    - Due date: before [(${dueDate})]
+    - Offer link to take action: [(${offerLink})]
+
+If you have any questions or need assistance, feel free to reach out to our support team.
+
+Thank you for your time, and we wish you a productive day.
+
+Best Regards,
+IMS Team

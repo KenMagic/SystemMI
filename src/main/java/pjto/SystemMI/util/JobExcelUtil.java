@@ -122,7 +122,7 @@ public class JobExcelUtil {
 
             // Optimize Column Width
             for (int i = 0; i < JOB_LIST_HEADER.length; i++) {
-                autoSizeColumn(sheet, i, JOB_LIST_HEADER[i].length());
+                ExcelUtil.autoSizeColumn(sheet, i, JOB_LIST_HEADER[i].length());
             }
 
             // Enable Filter
@@ -132,25 +132,5 @@ public class JobExcelUtil {
             workbook.write(outputStream);
             return new ByteArrayInputStream(outputStream.toByteArray());
         }
-    }
-
-    // Optimized Column Resizing Instead of Auto-Size (Performance Improvement)
-    private static void autoSizeColumn(Sheet sheet, int columnIndex, int headerLength) {
-        int maxNumCharactersInColumns = headerLength + 5; // Extra padding for filter
-        for (int i = sheet.getFirstRowNum(); i <= sheet.getLastRowNum(); i++) {
-            Row row = sheet.getRow(i);
-            if (row != null) {
-                Cell cell = row.getCell(columnIndex);
-                if (cell != null) {
-                    int length = cell.toString().length();
-                    if (length > maxNumCharactersInColumns) {
-                        maxNumCharactersInColumns = length;
-                    }
-                }
-            }
-        }
-        int width256 = (int) Math.floor((maxNumCharactersInColumns * Units.DEFAULT_CHARACTER_WIDTH + 5)
-                / Units.DEFAULT_CHARACTER_WIDTH * 256);
-        sheet.setColumnWidth(columnIndex, Math.min(width256, 255 * 256)); // Max width in Excel
     }
 }

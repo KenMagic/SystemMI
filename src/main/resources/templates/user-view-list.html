@@ -1,4 +1,48 @@
 <div th:fragment="content">
+
+
+    <style>
+        .switch-with-label {
+            position: relative;
+            display: inline-block;
+            width: 70px;
+            height: 30px;
+        }
+
+        .switch-with-label input {
+            display: none;
+        }
+
+        .slider-label {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            border-radius: 30px;
+            transition: background-color 0.3s;
+            font-size: 12px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-label::before {
+            content: "INACTIVE";
+            transition: 0.3s;
+        }
+
+        .switch-with-label input:checked + .slider-label {
+            background: linear-gradient(45deg, #fcb045, #ff416c);
+        }
+
+        .switch-with-label input:checked + .slider-label::before {
+            content: "ACTIVE";
+        }
+    </style>
+
+
+
     <div id="list-user" class="container-fluid">
         <div class="row mb-3 align-items-center d-flex w-100">
             <!-- Ô tìm kiếm (chiếm 70%) -->
@@ -12,6 +56,8 @@
                     <option value="ADMIN">ADMIN</option>
                     <option value="RECRUITER">RECRUITER</option>
                     <option value="INTERVIEWER">INTERVIEWER</option>
+                    <option value="INTERVIEWER">MANAGER</option>
+
                 </select>
                 <button class="btn rounded" onclick="searchUser(0)"
                         style="width: 40px; height: 40px; background: linear-gradient(45deg, #833ab4, #fd1d1d); color: white; border: none;">
@@ -50,7 +96,17 @@
                     </td>
                     <td th:text="${user.phone}"></td>
                     <td th:text="${user.role}"></td>
-                    <td th:text="${user.status}"></td>
+                    <td>
+                        <label class="switch-with-label">
+                            <input type="checkbox" class="status-toggle"
+                                   th:checked="${user.status.name() == 'Activate'}"
+                                   th:attr="data-id=${user.id}" onchange="toggleStatus(this)">
+                            <span class="slider-label"></span>
+                        </label>
+                    </td>
+
+
+
                     <td>
                         <button class="btn rounded" onclick="viewUser(this)" th:attr="data-id=${user.id}"
                                 style="min-width: 40px; background: #e0e0e0; border: none;">
@@ -141,6 +197,41 @@
         }
     </script>
 
+    <!-- hàm đổi trạng thái của người user account-->
+
+    <script>
+
+        function toggleStatus(element) {
+            const userId = element.getAttribute("data-id");
+            const newStatus = element.checked ? "Activate" : "Deactivate"; // Lấy trạng thái mới từ checkbox
+            let csrfToken = document.querySelector("meta[name='_csrf']").getAttribute("content");
+            let csrfHeader = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+            const name = element.getAttribute("data-id");
+
+            // Gửi yêu cầu PUT đến API với trạng thái và userId
+            fetch(`/admin/api/change/${userId}/status?status=${newStatus}`, {
+                method: 'PUT',
+                headers: {
+                    [csrfHeader]: csrfToken,  // CSRF token
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message === "Status updated successfully!") {
+                        let a = 'Thay đổi sang trạng thái của tài khoản về '+newStatus;
+                        alert(a);
+                    } else {
+                        alert("Không tìm thấy người dùng.");
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert("Có lỗi xảy ra khi cập nhật trạng thái!");
+                });
+        }
+
+    </script>
 
     <!-- điều hướng -->
     <script>

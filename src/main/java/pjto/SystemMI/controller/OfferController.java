@@ -2,12 +2,14 @@ package pjto.SystemMI.controller;
 
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
-import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.Offer;
 import pjto.SystemMI.model.Role;
 import pjto.SystemMI.model.User;
@@ -43,11 +45,15 @@ public class OfferController {
     @GetMapping
     public String listOffers(@RequestParam(required = false) String search,
                              @RequestParam(required = false) String status,
+                             @RequestParam(defaultValue = "0") int page,
+                             @RequestParam(defaultValue = "7") int size,
                              Model model) {
-        List<Offer> offers = offerService.searchOffers(search, status);
-        List<String> statuses = offerService.getAllStatuses(); // Lấy danh sách trạng thái để hiển thị
 
-        model.addAttribute("offers", offers);
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Offer> offerPage = offerService.searchOffers(search, status, pageable);
+        List<String> statuses = offerService.getAllStatuses();
+
+        model.addAttribute("offers", offerPage); // <== Page object
         model.addAttribute("search", search);
         model.addAttribute("status", status);
         model.addAttribute("statuses", statuses);
@@ -152,32 +158,13 @@ public class OfferController {
         return "home-layout";
     }
 
-//TODO: VALIDATE DATE BEFORE DOWNLOADING
-//    @PostMapping("/export")
-//    private String processExportOfferRequest(@RequestParam("startDate") LocalDate startDate,
-//                                             @RequestParam("endDate") LocalDate endDate,
-//                                             Model model,
-//                                             HttpServletRequest request) {
-//        if (startDate.isAfter(endDate)) {
-//            model.addAttribute("error", "Start date cannot be after end date !");
-//            return "export-offer-test";
-//        }
-//
-//        //Before sending to download, check if there is offer between dates first
-//
-//        //redirect to actual download
-//        request.setAttribute(
-//                View.RESPONSE_STATUS_ATTRIBUTE, HttpStatus.TEMPORARY_REDIRECT);
-//        return "redirect:/download-offer";
-//    }
-
-    //TODO: ADD MULTIPLE EXTENSION SUPPORT: XLSX, XLS, CSV
+    //TODO: VALIDATE DATE BEFORE DOWNLOADING IF NEEDED
     @PostMapping("/export")
-    private ResponseEntity<Resource> testDownload(@RequestParam("startDate") LocalDate startDate,
-                                                  @RequestParam("endDate") LocalDate endDate) throws IOException {
+    private ResponseEntity<Resource> exportOffersList(@RequestParam("startDate") LocalDate startDate,
+                                                      @RequestParam("endDate") LocalDate endDate) throws IOException {
         //Expected format: OfferList-<startDate>_<endDate>
         String fileName = "OfferList-" + startDate + "_" + endDate + ".xlsx";
-        List<Offer> offers = offerService.getAllOffers();
+        List<Offer> offers = offerService.findOffersByDueDateBetween(startDate, endDate);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType

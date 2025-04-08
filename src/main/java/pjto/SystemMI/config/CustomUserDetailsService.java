@@ -4,11 +4,13 @@ package pjto.SystemMI.config;
 
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import pjto.SystemMI.model.Status;
 import pjto.SystemMI.model.User;
 import pjto.SystemMI.repository.UserRepository;
 
@@ -31,7 +33,9 @@ public class CustomUserDetailsService implements UserDetailsService {
                 );
         System.out.println("Mật khẩu từ DB: " + user.getPassword());
 
-
+        if (user.getStatus() != Status.Activate) {
+            throw new DisabledException("Tài khoản của bạn không hoạt động");
+        }
         return new org.springframework.security.core.userdetails.User(
                 user.getUsername(),
                 user.getPassword(),

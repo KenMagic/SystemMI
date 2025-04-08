@@ -70,7 +70,10 @@
          <strong>Candidate Name:</strong>
          <span th:text="${schedule.candidate.fullName}"></span>
        </div>
-
+       <div class="info-row">
+         <strong>Candidate Email:</strong>
+         <span th:text="${schedule.candidate.email}"></span>
+       </div>
        <div class="info-row">
          <strong>Schedule Time:</strong>
          <span th:text="${schedule.scheduleDate}"></span> |
@@ -120,9 +123,39 @@
 
        <div class="text-center mt-4">
          <a th:href="@{/interviews/edit/{id}(id=${schedule.id})}" class="btn btn-warning px-4">Edit</a>
+         <button class="btn btn-secondary px-4" onclick="sendReminderEmail()">Send Reminder</button>
          <a th:href="@{/interviews}" class="btn btn-secondary px-4">Back</a>
        </div>
      </div>
+   </div>
+  <script th:inline="javascript">
+    async function sendReminderEmail() {
+      var scheduleId = /*[[${schedule.id}]]*/;
+    const apiUrl = `http://localhost:9090/interviews/send-reminder/${scheduleId}`;
+    const token = document.querySelector("meta[name='_csrf']").getAttribute("content");
+    const header = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+
+    try {
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          [header]: token
+        }
+      })
+
+      if (response.ok) {
+        alert("Email reminder sent successfully!");
+      } else {
+        alert("Failed to send email reminder.");
+      }
+    } catch (error) {
+      console.error("Error sending email reminder:", error);
+      alert("An error occurred while sending the email reminder.");
+    }
+  }
+</script>
+
    </div>
 
  </div>

@@ -5,7 +5,6 @@
     <title>Reminder To Take Action On Job Offer From IMS</title>
 </head>
 
-<!-- TODO: Check if anything needs to be fixed/modified  -->
 <body>
 <div>
     <p>Dear <span th:text="${recipientFullname}"></span>,</p>
@@ -25,7 +24,8 @@
         </li>
 
         <li>
-            <strong>Offer link to take action</strong>: <span th:text="link">here</span>
+            <strong>Offer link to take action</strong>:  <a style="text-decoration: underline"
+                                                            th:href="@{__${offerLink}__}">here</a>
         </li>
     </ul>
     <p>If you have any questions or need assistance, feel free to reach out to our support team.</p>
