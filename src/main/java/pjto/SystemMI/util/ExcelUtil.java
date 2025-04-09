@@ -4,7 +4,6 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.util.Units;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.Offer;
 
 import java.io.ByteArrayInputStream;
