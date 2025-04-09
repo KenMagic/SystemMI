@@ -16,7 +16,7 @@ public interface InterviewScheduleRepository extends JpaRepository<InterviewSche
     @Query("SELECT is FROM InterviewSchedule is LEFT JOIN is.candidate c WHERE is.title LIKE %:title% OR c.fullName LIKE %:candidateName%")
     Page<InterviewSchedule> searchSchedules(String title, String candidateName, Pageable pageable);
 
-    @Query("select i from InterviewSchedule i left join fetch i.candidate where i.scheduleDate = ?1 and i.status = ?2 ")
+    @Query("select i from InterviewSchedule i left join fetch i.candidate c where i.scheduleDate = ?1 and i.status = ?2 ")
     List<InterviewSchedule> findByScheduleDateAndStatus(LocalDate scheduleDate, String status);
 
     boolean existsById(Long id);

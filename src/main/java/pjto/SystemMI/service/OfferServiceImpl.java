@@ -96,8 +96,8 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
-    public List<Offer> findOffersByDueDate(LocalDate dueDate) {
-        return offerRepository.findOffersByDueDate(dueDate);
+    public List<Offer> findOffersByDueDateAndStatus(LocalDate dueDate, String status) {
+        return offerRepository.findOffersByDueDateAndStatus(dueDate, status);
     }
 
     @Override

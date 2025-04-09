@@ -3,7 +3,6 @@ package pjto.SystemMI.service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.Hibernate;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -36,11 +35,13 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
     private final TemplateEngine emailTemplateEngine;
+    private final UserService userService;
 
     //Constructor to inject JavaMailSender + TemplateEngine (beans created in config/MailConfig)
-    public EmailService(JavaMailSender mailSender, TemplateEngine emailTemplateEngine) {
+    public EmailService(JavaMailSender mailSender, TemplateEngine emailTemplateEngine, UserService userService) {
         this.mailSender = mailSender;
         this.emailTemplateEngine = emailTemplateEngine;
+        this.userService = userService;
     }
 
     public void sendResetPasswordEmail(String recipientEmail,
@@ -79,16 +80,13 @@ public class EmailService {
         String subject = "[IMS][System Reminder] Reminder about offer for candidate " + offer.getCandidateName() + " on "
                 + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
-        //TODO: Verify with Mạnh if this email is approver/manager's email address
-        String recipientEmail = offer.getEmail();
+        //Approver is manager's username
+        String recipientEmail = userService.getUserEmailByUsername(offer.getApprover());
 
-        //Get resume path
-        //This is just dumb, straight up dumb, why? You can just add candidate directly to offer...
-        //TODO: Confirm with Mạnh if he wants to change this
-        String resumePath = offer.getInterviewSchedule().getCandidate().getResume();
+        String resumePath = "uploads/resumes/" + offer.getInterviewSchedule().getCandidate().getResume();
 
         final Context thContext = new Context();
-        thContext.setVariable("recipientFullname", offer.getApprover());
+        thContext.setVariable("recipientFullname", userService.getFullNameByUsername(offer.getApprover()));
         thContext.setVariable("candidateName", offer.getCandidateName());
         thContext.setVariable("position", offer.getPosition());
         thContext.setVariable("dueDate", offer.getDueDate());
@@ -98,11 +96,11 @@ public class EmailService {
                 true, resumePath);
     }
 
-    //TODO: Update params and implementation
+
     public void sendInterviewScheduleReminderEmail(String recipientEmail,
                                                    String recipientFullname,
                                                    InterviewSchedule interviewSchedule) throws MessagingException{
-        String resumePath = interviewSchedule.getCandidate().getResume();
+        String resumePath = "uploads/resumes/" + interviewSchedule.getCandidate().getResume();
 
         String subject = "[IMS][System Reminder] Schedule reminder for: " + interviewSchedule.getTitle()
                 + " on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
@@ -148,7 +146,7 @@ public class EmailService {
 
         //Check if there is attachment
         if (hasAttachment && StringUtils.isNotBlank(attachmentPath)) {
-            File attachment = new File("uploads/resumes/" + attachmentPath);
+            File attachment = new File(attachmentPath);
 
             if (attachment.exists() && attachment.isFile()) {
                 messageHelper.addAttachment(attachment.getName(), attachment);

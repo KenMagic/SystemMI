@@ -23,9 +23,9 @@ public interface OfferRepository extends JpaRepository<Offer, Long> {
     @Query("select o from Offer o where o.dueDate between ?1 and ?2")
     List<Offer> findOffersByDueDateBetween(LocalDate startDate, LocalDate endDate);
 
-    //TODO: Join Fetch
-    @Query("select o from Offer o where o.dueDate = ?1")
-    List<Offer> findOffersByDueDate(LocalDate dueDate);
+    @Query("select o from Offer o left join fetch o.interviewSchedule is left join fetch is.candidate c where o.dueDate = ?1 and o.status = ?2")
+    List<Offer> findOffersByDueDateAndStatus(LocalDate dueDate, String status);
+
     Page<Offer> findByCandidateNameContainingIgnoreCase(String candidateName, Pageable pageable);
     Page<Offer> findByStatus(String status, Pageable pageable);
     Page<Offer> findByCandidateNameContainingIgnoreCaseAndStatus(String candidateName, String status, Pageable pageable);
