@@ -5,12 +5,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pjto.SystemMI.model.Skill;
 import pjto.SystemMI.repository.JobSkillRepository;
+import pjto.SystemMI.repository.OfferRepository;
 import pjto.SystemMI.service.*;
 
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.jar.JarOutputStream;
 import java.util.stream.Collectors;
 
 @RestController
@@ -20,9 +22,9 @@ public class ApiController {
     private final JobSkillService jobSkillService;
     private final ChartDescriptionService chartDescriptionService;
     private final InterviewScheduleService interviewScheduleService;
- private final ChartComparisonService chartComparisonService;
- private final ChartSingleService chartSingleService;
-
+    private final ChartComparisonService chartComparisonService;
+    private final ChartSingleService chartSingleService;
+private   OfferRepository offerRepository;
     @Autowired
     public ApiController(JobSkillRepository jobSkillRepository,
                          JobSkillService jobSkillService,
@@ -46,6 +48,20 @@ public class ApiController {
 
 
     // Tạo endpoint REST API chung
+    @GetMapping("/get/filter/from-to/circle")
+    public Map<String, Integer> getNumberof(@RequestParam LocalDate startDate, @RequestParam LocalDate endDate) {
+
+        System.out.println( startDate + " " + endDate);
+        System.out.println("đang vào api controller");
+
+        Map<String, Integer> a = interviewScheduleService.filterGetResult(startDate, endDate);
+        System.out.println("đây là ");
+        System.out.println(a);
+
+        return a;
+
+    }
+
 
     @GetMapping("/chart-data")
     public Map<String, Integer> getChartData() {

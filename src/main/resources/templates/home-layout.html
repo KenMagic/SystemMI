@@ -15,24 +15,15 @@
         }
 
         // Lưu trạng thái của submenu khi mở hoặc đóng
-        function saveState() {
-            // Lưu trạng thái của cả hai submenu (manager và analyst)
-            let managerSubmenu = document.getElementById("managerSubmenu");
-            let analystSubmenu = document.getElementById("analystSubmenu");
-
-            localStorage.setItem('managerSubmenuState', managerSubmenu.classList.contains("d-none") ? 'closed' : 'open');
-            localStorage.setItem('analystSubmenuState', analystSubmenu.classList.contains("d-none") ? 'closed' : 'open');
-        }
-
-        // Khôi phục trạng thái của submenu khi trang được tải lại
         document.addEventListener("DOMContentLoaded", function () {
             let managerSubmenu = document.getElementById("managerSubmenu");
             let analystSubmenu = document.getElementById("analystSubmenu");
 
-            // Lấy trạng thái của submenu từ localStorage
+            // Lấy trạng thái từ localStorage
             let managerState = localStorage.getItem('managerSubmenuState');
             let analystState = localStorage.getItem('analystSubmenuState');
 
+            // Khôi phục trạng thái submenu
             if (managerState === 'open') {
                 managerSubmenu.classList.remove("d-none");
             } else {
@@ -45,13 +36,31 @@
                 analystSubmenu.classList.add("d-none");
             }
 
-            // Đánh dấu các mục đang được chọn
+            // Xác định đường dẫn hiện tại
             let path = window.location.pathname;
             let navLinks = document.querySelectorAll(".nav-link");
 
             navLinks.forEach(link => {
-                if (link.getAttribute("href") === path) {
+                let href = link.getAttribute("href");
+
+                if (!href || href === "#") return;
+
+                // Lấy tiền tố từ href và path để so sánh
+                let prefixHref = href.split('/')[1];
+                let prefixPath = path.split('/')[1];
+
+                if (prefixHref === prefixPath) {
                     link.classList.add("active");
+
+                    // Nếu nó nằm trong submenu → mở luôn submenu
+                    let parentUl = link.closest("ul");
+                    if (parentUl && parentUl.id === "managerSubmenu") {
+                        parentUl.classList.remove("d-none");
+                        localStorage.setItem('managerSubmenuState', 'open');
+                    } else if (parentUl && parentUl.id === "analystSubmenu") {
+                        parentUl.classList.remove("d-none");
+                        localStorage.setItem('analystSubmenuState', 'open');
+                    }
                 }
             });
         });
@@ -271,7 +280,7 @@
             </a>
             <ul class="nav flex-column ps-3 d-none" id="analystSubmenu">
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/analyst/page}"><i class="bi bi-people submenu-icon"></i>
+                    <a class="nav-link" th:href="@{/circle/analyst/page}"><i class="bi bi-people submenu-icon"></i>
                         <span>Interviews & Offers</span></a>
                 </li>
                 <li class="nav-item">

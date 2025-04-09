@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import pjto.SystemMI.model.InterviewSchedule;
 
+import java.awt.image.ImageProducer;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -18,6 +19,15 @@ public interface InterviewScheduleRepository extends JpaRepository<InterviewSche
 
     @Query("select i from InterviewSchedule i left join fetch i.candidate c where i.scheduleDate = ?1 and i.status = ?2 ")
     List<InterviewSchedule> findByScheduleDateAndStatus(LocalDate scheduleDate, String status);
+
+    @Query("SELECT is.result, COUNT(is) " +
+            "FROM InterviewSchedule is " +
+            "WHERE is.scheduleDate BETWEEN :startDate AND :endDate " +
+            "AND is.status <> 'Cancelled' " +
+            "GROUP BY is.result")
+    List<Object[]> filterGetResultRepository(@Param("startDate") LocalDate startDate,
+                                             @Param("endDate") LocalDate endDate);
+
 
     boolean existsById(Long id);
     List<InterviewSchedule> findByStatus(String status);

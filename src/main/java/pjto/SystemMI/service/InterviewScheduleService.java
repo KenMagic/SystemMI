@@ -12,14 +12,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
+import static java.util.Arrays.stream;
 
 @Service
 public class InterviewScheduleService {
-    private final InterviewScheduleRepository repository;
+    private final   InterviewScheduleRepository repository;
 
     public InterviewScheduleService(InterviewScheduleRepository repository) {
         this.repository = repository;
     }
+
+
 
     // Find schedule
     public Page<InterviewSchedule> searchSchedules(String keyword, Pageable pageable) {
@@ -124,11 +129,23 @@ public class InterviewScheduleService {
         return resultMap;  // Trả về kết quả cho biểu đồ
     }
 
+
+
     public boolean existsById(Long id) {
         return repository.existsById(id);
     }
-    public List<InterviewSchedule> getPassedSchedules() {
-        return repository.findByStatus("Pass");
+
+    public Map<String, Integer> filterGetResult(LocalDate startDate, LocalDate endDate) {
+        return repository.filterGetResultRepository(startDate, endDate)
+                .stream()
+                .collect(Collectors.toMap(
+                        row -> row[0] == null ? "waiting" : (String) row[0],
+                        row -> ((Long) row[1]).intValue(),
+                        Integer::sum
+                ));
     }
 
+
+    public List<InterviewSchedule> getPassedSchedules() {
+        return repository.findByStatus("Passed");}
 }

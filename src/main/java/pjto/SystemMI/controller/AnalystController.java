@@ -8,9 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.Map;
 
 @Controller
-@RequestMapping("/analyst")
+@RequestMapping("/circle/analyst")
 public class AnalystController {
-
     @GetMapping("/chart-test")
     public String showChart(Model model) {
 
@@ -25,13 +24,7 @@ public class AnalystController {
         model.addAttribute("content", "testAI");
         return "home-layout";
     }
-    @GetMapping("/page/job")
-    public String comePageJob(Model model) {
-        model.addAttribute("tittle", "Analyst Skill");
 
-        model.addAttribute("content", "analyst-job");
-        return "home-layout";
-    }
 
     @GetMapping("/page")
     public String comePage(Model model) {
