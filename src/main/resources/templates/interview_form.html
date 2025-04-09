@@ -23,12 +23,19 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Candidate Email*</label>
-                        <select class="form-control" th:field="*{candidate}" required>
-                            <option value="" disabled selected>Select Candidate</option>
-                            <option th:each="candidate : ${candidates}" th:value="${candidate.candidatesID}" th:text="${candidate.email}"></option>
-                        </select>
+                        <label class="form-label">Candidate Email *</label>
+                        <input list="candidateEmails"
+                               class="form-control"
+                               name="candidateEmail"
+                               id="candidateEmail"
+                               th:value="${candidateEmail}" required />
+
+                        <datalist id="candidateEmails">
+                            <option th:each="candidate : ${candidates}" th:value="${candidate.email}"> </option>
+                        </datalist>
+                        <small id="emailError" style="color: red; display: none;">Email not found in candidate list.</small>
                     </div>
+
 
                     <div class="mb-3">
                         <label class="form-label">Schedule Date *</label>
