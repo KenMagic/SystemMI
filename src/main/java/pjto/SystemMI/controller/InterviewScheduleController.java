@@ -196,4 +196,21 @@ public class InterviewScheduleController {
 
         return ResponseEntity.ok("Reminder email sent successfully.");
     }
+
+    @GetMapping("/add")
+    public String addInterview(@RequestParam("candidateId") Long candidateId, Model model) {
+        InterviewSchedule schedule = new InterviewSchedule();
+
+        // Gán Candidate
+        Candidate candidate = candidateService.getCandidate(candidateId);
+        schedule.setCandidate(candidate);
+
+        // Gán thêm email vào model
+        model.addAttribute("candidateEmail", candidate.getEmail());
+
+        model.addAttribute("schedule", schedule);
+        model.addAttribute("candidates", candidateService.getCandidates());
+        model.addAttribute("content", "interview_form");
+        return "home-layout";
+    }
 }

@@ -81,6 +81,11 @@
                        th:attr="data-id=${candidate.candidatesID}">
                         <i class="bi bi-trash"></i>
                     </a>
+
+                    <a th:href="@{/interviews/add(candidateId=${candidate.candidatesID})}"
+                       class="btn btn-sm btn-secondary">
+                        <i class="bi bi-calendar-plus"></i>
+                    </a>
                 </td>
 
 
