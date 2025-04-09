@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
+import pjto.SystemMI.model.InterviewSchedule;
 import pjto.SystemMI.model.Offer;
 import pjto.SystemMI.model.Role;
 import pjto.SystemMI.model.User;
@@ -80,8 +81,9 @@ public class OfferController {
 
     @GetMapping("/add")
     public String showCreateOfferForm(Model model) {
+        List<InterviewSchedule> passedSchedules = interviewScheduleService.getPassedSchedules(); // new method
+        model.addAttribute("passedSchedules", passedSchedules);
         model.addAttribute("offer", new Offer());
-        model.addAttribute("candidates", candidateService.getCandidates());
         model.addAttribute("approvers", userService.findByRole(Role.MANAGER));
         model.addAttribute("recruiters", userService.findByRole(Role.RECRUITER));
         model.addAttribute("content", "offer-add");
@@ -91,6 +93,11 @@ public class OfferController {
 
     @PostMapping
     public String createOffer(@ModelAttribute Offer offer, Model model) {
+        boolean eligible = offerService.isEmailEligibleForNewOffer(offer.getEmail());
+        if (!eligible) {
+            model.addAttribute("error", "This candidate already has an active offer.");
+            return "home-layout";
+        }
         try {
             offerService.createOffer(offer);
             return "redirect:/offers";
