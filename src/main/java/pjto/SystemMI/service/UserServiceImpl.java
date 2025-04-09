@@ -127,6 +127,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public String getUserEmailByUsername(String username) {
+        return userRepository.getUserEmailByUsername(username);
+    }
+
+    @Override
     public List<User> findByRole(Role role) {
         return userRepository.findByRole(role);
     }

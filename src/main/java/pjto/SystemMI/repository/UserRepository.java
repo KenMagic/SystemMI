@@ -56,6 +56,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("select u.username from User u where u.email = ?1")
     String getUsernameByEmail(String email);
 
+    @Query("select u.email from User u where u.username = ?1")
+    String getUserEmailByUsername(String username);
+
     @Query("select u.id from User u where u.phone = ?1")
     Long getIdByPhone(String phone);
 

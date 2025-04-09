@@ -26,7 +26,7 @@ public class EmailScheduleService {
     //Trigger at 8:00 AM everyday
     //free online cron generator: https://www.freeformatter.com/cron-expression-generator-quartz.html
     @Scheduled(cron = "0 0 8 * * ?")
-    //@Scheduled(cron = "30 * * ? * *") //Test schedule every minute
+    //@Scheduled(cron = "0 * * ? * *") //Test schedule every minute
     private void onSchedule() {
         doWork();
     }
@@ -38,12 +38,16 @@ public class EmailScheduleService {
         System.out.println("Now fetching: offers due tomorrow...");
         //1. Get list of offers that due tomorrow
         //Today + 1 to get tomorrow offers
-        List<Offer> offerList = offerService.findOffersByDueDate(LocalDate.now().plusDays(1));
+        List<Offer> offerList = offerService.findOffersByDueDateAndStatus(
+                LocalDate.now().plusDays(1),
+                "Waiting for approval"
+        );
 
         try {
             //2. Check if offer list is empty or not
             if (!offerList.isEmpty()) {
                 System.out.println("Now processing offers...");
+                System.out.println("Pending offers: " + offerList.size());
 
                 //2.1. If not empty, send email to manager for each offer
                 for (Offer offer : offerList) {
@@ -64,13 +68,11 @@ public class EmailScheduleService {
             //4. Check if interview list is empty or not
             if (!interviewList.isEmpty()) {
                 System.out.println("Now processing interviews...");
+                System.out.println("Pending: " + interviewList.size());
                 //4.1. If not empty, send email to interviewers
                 for (InterviewSchedule is : interviewList) {
                     //TODO: change this if needed
                     emailService.sendInterviewScheduleReminderEmail(is.getInterviewerEmail(), is.getInterviewer(), is);
-//                    //Update status to invited
-//                    is.setStatus("Invited");
-//                    interviewScheduleService.save(is);
                 }
             } else {
                 System.out.println("No interview today.");

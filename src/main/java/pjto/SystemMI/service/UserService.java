@@ -48,6 +48,8 @@ public interface UserService {
 
     String getUsernameByEmail(String email);
 
+    String getUserEmailByUsername(String username);
+
     List<User> findByRole(Role role);
 
     String getFullNameByUsername(String username);

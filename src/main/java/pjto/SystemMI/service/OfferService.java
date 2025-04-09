@@ -22,7 +22,7 @@ public interface OfferService {
 
     List<Offer> searchOffers(String search, String status);
     List<String> getAllStatuses();
-    List<Offer> findOffersByDueDate(LocalDate dueDate);
+    List<Offer> findOffersByDueDateAndStatus(LocalDate dueDate, String status);
     List<Offer> findOffersByDueDateBetween(LocalDate startDate, LocalDate endDate);
     Page<Offer> searchOffers(String search, String status, Pageable pageable);
 
