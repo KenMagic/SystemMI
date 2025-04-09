@@ -2,100 +2,385 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+
+
     <style>
-        .analyst-ui-page {
-            display: grid;
-            grid-template-columns: 4fr 1fr; /* Phần chính chiếm 4 phần, phần chi tiết chiếm 1 phần */
-            grid-template-areas: "present-general detail-each";
-            gap: 5px;
-            background-color: #fafafa;
-            color: #333;
+
+
+        .detail-each button {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background-color: #e6683c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
         }
 
-
-        /* Bố cục chính của phần tổng quan */
-        .present-general {
-            grid-area: present-general;
-            display: grid;
-            grid-template-rows: 100px 2fr 3fr;
-            grid-template-columns: 4fr 2fr;
-            grid-template-areas:
-                "chart chart"
-                "chart1 chart2"
-                "chart3 chart3";
-            gap: 10px;
-            background-color: white;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            height: 1250px;
-            overflow-x: auto ;
+        .detail-each button:hover {
+            background-color: #e6683c;
         }
 
-        /* Phần tổng quan chung */
-        .chart {
-            grid-area: chart;
-            background-color: ghostwhite;
-            padding: 20px;
-            text-align: center;
-            border-radius: 10px;
-        }
-
-        /* Các ô hiển thị chart nhỏ */
-        .chart1, .chart2, .chart3 {
-            background-color: ghostwhite;
+        .button {
+            background-color: #e6683c;
+            color: white; /* White text */
+            font-size: 16px; /* Readable font size */
+            border: none; /* Remove default border */
+            border-radius: 8px; /* Rounded corners */
+            padding: 12px 20px; /* Spacing inside button */
+            cursor: pointer; /* Change cursor to pointer */
+            transition: all 0.3s ease-in-out; /* Smooth hover effect */
+            box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.1); /* Light shadow for depth */
             text-align: center;
         }
 
-        .chart1 {
-            grid-area: chart1;
+
+        .chart-container {
+            width: 100%;
+            height: 350px; /* ✅ Sửa ở đây */
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0px;
         }
 
-        .chart2 {
-            grid-area: chart2;
+        .chart-container {
+            position: relative;
         }
 
-        .chart3 {
-            grid-area: chart3;
+        #myPieChart {
+            width: 100% !important;
+            height: 100% !important;
+            max-height: 100%;
         }
 
-        /* Phần chi tiết bên phải */
-        .detail-each {
-            grid-area: detail-each;
-            position: sticky;
-            top: 60px; /* Điều chỉnh lại vị trí cố định */
-            max-height: calc(100vh - 70px); /* Để phần này không vượt quá chiều cao màn hình */
-            overflow-y: auto; /* Cho phép cuộn riêng phần này nếu nội dung quá dài */
-            background-color: white;
-            padding: 20px;
-            border: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+
+        .toggle-container {
+            display: flex;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            padding: 5px;
+            width: 180px;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            overflow: hidden;
+            align-items: center;
+            border-radius: 50px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+        }
+
+        .toggle-indicator {
+            position: absolute;
+            width: 48%;
+            height: 85%;
+            background: white;
+            transition: transform 0.3s ease-in-out;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            top: 50%;
+            left: 1%;
+            transform: translateY(-50%);
+            border-radius: 50px;
+        }
+
+        .active {
+            color: #bc1888 !important;
         }
     </style>
 
+
     <div class="analyst-ui-page">
-        <div class="present-general">
+
             <div class="chart">
                 <h2>General Overview</h2>
                 <p>Thông tin tổng quan về dữ liệu phân tích...</p>
             </div>
-            <div class="chart1" style="justify-items:center">
-                <h3>Chart 1</h3>
-                <div style="height: 100%;width: 100%" th:insert="~{/chart :: chart}"></div>
+            <div class="row " style="justify-items:center">
+                <div class="col-md-8">
+
+
+
+
+
+                    <div class="chart-container">
+                        <canvas id="myPieChart"></canvas>
+                    </div>
+
+                    <div class="toggle-container">
+                        <div class="toggle-indicator"></div>
+                        <div class="toggle-btn active"
+                             onclick="toggleChart('interviews'); fetchChartData('/api/chart-data', 'INTERVIEWS')">INTERVIEWS
+                        </div>
+                        <div class="toggle-btn" onclick="toggleChart('offers'); fetchChartData('/api/chart-data-offer', 'OFFERS')">
+                            OFFERS
+                        </div>
+                    </div>
+                </div>
+                <div class=" col-md-2">
+                    <button class="button" id="toggleSingleDates"  >Select Time Periods ▼</button>
+                    <div id="singleDateInputs" style="display: none;">
+                        <div>Time Period</div>
+
+                        <label for="singleStartDate1">Start Date:</label>
+                        <input type="date" id="singleStartDate1">
+                        <label for="singleEndDate1">End Date:</label>
+                        <input type="date" id="singleEndDate1">
+                        <button onclick="createSingle()">Generate Chart</button>
+                    </div>
+                </div>
 
             </div>
-            <div class="chart2">
-                <h3>Chart 2</h3>
-            </div>
-            <div class="chart3">
-              <div  th:insert="~{/test-char-bar :: char3}"></div>
 
-                <h3>Chart 3</h3>
-            </div>
-        </div>
 
-        <div class="detail-each">
-            <h2>Detailed Analysis</h2>
-            <p>Chi tiết phân tích dữ liệu...</p>
-        </div>
+
+
+
+
     </div>
+<!--         Hàm gọi API và render lại biểu đồ   -->
+    <script>
+        let dataI=null ;
+
+        let chartInstance = null;
+
+        let typeOfChart = "INTERVIEWS"
+        function fetchChartData(apiUrl, labelText) {
+            console.log("Gọi API: " + apiUrl);
+             typeOfChart =labelText;
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if(dataI!=null && labelText.localeCompare("OFFERS")){
+                         data= dataI;
+
+                    }
+
+                    renderChart(data, labelText);
+                })
+                .catch(error => console.error('Lỗi khi gọi API:', error));
+        }
+
+        // Hàm vẽ biểu đồ
+        function renderChart(chartData, labelText) {
+            document.querySelector('.chart-container').style.display = 'block';
+            console.log("Bắt đầu vẽ biểu đồ");
+
+            let labels = Object.keys(chartData);
+            console.log("Dữ liệu API nhận được:", chartData);
+            const labelColors = {
+                "Passed": "#4CAF50",         // Xanh lá
+                "Failed": "#F44336",         // Đỏ
+                "Waiting": "#FFC107",      // Vàng
+                "Accepted": "#2196F3",   // Xanh dương
+                "Rejected": "#9E9E9E",  // Xám
+                "Cancelled": "#9E9E9E"   // Xám
+            };
+
+            // Gán màu sắc dựa theo nhãn
+            let backgroundColors = labels.map(label => labelColors[label] || "#CCCCCC");
+
+
+            if (!chartData.labels || !chartData.data) {
+                let labels = Object.keys(chartData);
+                let values = Object.values(chartData);
+                chartData = {labels: labels, data: values};
+            }
+
+            // Xóa biểu đồ cũ trước khi tạo mới, tránh lỗi khi chuyển nút
+            if (chartInstance) {
+                chartInstance.destroy();
+                console.log("⚠️ Xóa biểu đồ cũ");
+            }
+
+            let ctx = document.getElementById('myPieChart').getContext('2d');
+            let total = chartData.data.reduce((acc, val) => acc + val, 0);
+
+            // Plugin hiển thị text ở giữa biểu đồ
+            const centerText = {
+                id: 'centerText',
+                beforeDraw: function (chart) {
+                    console.log("Vẽ lại biểu đồ");
+
+                    if (chart.config.type !== 'doughnut') return;
+                    let width = chart.width, height = chart.height;
+                    let ctx = chart.ctx;
+                    ctx.restore();
+                    ctx.font = (height / 100).toFixed(2) + "em sans-serif";
+                    ctx.textBaseline = "middle";
+                    ctx.fillStyle = "black";
+                    ctx.textAlign = "center";
+                    let textX = width / 2;
+                    let textYNumber = height / 2.2;
+                    let textYLabel = height / 1.7;
+                    ctx.fillText(total, textX, textYNumber);
+                    ctx.font = (height / 280).toFixed(2) + "em sans-serif";
+                    ctx.fillText(labelText, textX, textYLabel);
+                    ctx.save();
+                }
+            };
+
+            if (Chart.registry.plugins.get('centerText')) {
+                Chart.unregister(centerText);
+            }
+            Chart.register(centerText);
+
+            // Vẽ biểu đồ
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        data: chartData.data,
+                        backgroundColor: backgroundColors,
+                        borderColor: 'rgba(255, 255, 255, 0.3)',
+                        borderWidth: 0.5
+                    }]
+                },
+                options: {
+                    cutout: '70%',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                font: {size: 14, weight: '500'},
+                                color: 'black',
+                                padding: 15,
+                                usePointStyle: true
+                            },
+                            onClick: function (e, legendItem, legend) {
+                                let index = legendItem.index;
+                                let ci = legend.chart;
+                                let meta = ci.getDatasetMeta(0);
+
+                                // Đảo trạng thái ẩn/hiện
+                                meta.data[index].hidden = !meta.data[index].hidden;
+
+                                // Cập nhật lại tổng mới chỉ tính phần không bị ẩn
+                                let dataset = ci.data.datasets[0];
+                                let newTotal = dataset.data.reduce((acc, val, i) => {
+                                    return meta.data[i].hidden ? acc : acc + val;
+                                }, 0);
+
+                                // Cập nhật lại phần trăm trên biểu đồ
+                                ci.options.plugins.datalabels.formatter = function (value, context) {
+                                    let i = context.dataIndex;
+                                    if (meta.data[i].hidden) return ""; // Ẩn phần trăm nếu bị ẩn
+                                    return ((value / newTotal) * 100).toFixed(1) + "%";
+                                };
+
+                                // Thêm hiệu ứng gạch ngang vào legend nếu ẩn
+                                let legendItems = legend.legendItems;
+                                legendItems[index].hidden = meta.data[index].hidden;
+
+                                // Cập nhật lại tổng và biểu đồ
+                                ci.update();
+                            }
+                        },
+                        datalabels: {
+                            color: 'white',
+                            font: {size: 14, weight: 'bold'},
+                            anchor: 'center',
+                            align: 'center',
+                            formatter: function (value, context) {
+                                let chart = context.chart;
+                                let dataset = chart.data.datasets[0];
+                                let meta = chart.getDatasetMeta(0);
+
+                                // Tính tổng mới chỉ tính những phần không bị ẩn
+                                let newTotal = dataset.data.reduce((acc, val, index) => {
+                                    return meta.data[index].hidden ? acc : acc + val;
+                                }, 0);
+
+                                if (newTotal === 0) return "";
+                                return ((value / newTotal) * 100).toFixed(1) + "%";
+                            }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]  // **Thêm plugin vào đây để đảm bảo nó hoạt động**
+            });
+        }
+
+        // Gọi API khi tải trang (mặc định là "INTERVIEWS")
+        fetchChartData('/api/chart-data', "INTERVIEWS");
+    </script>
+
+
+    <script>
+        function toggleChart(type) {
+            const indicator = document.querySelector('.toggle-indicator');
+            const buttons = document.querySelectorAll('.toggle-btn');
+            console.log("🔄 toggleChart được gọi với:", type);
+
+            if (type === 'interviews') {
+                indicator.style.transform = 'translateX(0) translateY(-50%)';
+            } else {
+                indicator.style.transform = 'translateX(100%) translateY(-50%)';
+            }
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.toggle-btn:nth-child(${type === 'interviews' ? 2 : 3})`).classList.add('active');
+        }
+    </script>
+
+
+    <!-- mở filter-->
+    <script>
+
+
+        document.getElementById("toggleSingleDates").addEventListener("click", function () {
+            const dateInputs = document.getElementById("singleDateInputs");
+            const isHidden = dateInputs.style.display === "none" || dateInputs.style.display === "";
+
+            dateInputs.style.display = isHidden ? "block" : "none";
+            this.innerText = isHidden ? "Hide Time Periods ▲" : "Select Time Periods ▼";
+        });
+    </script>
+
+
+    <script>
+        async function createSingle() {
+            const startDate = document.getElementById("singleStartDate1").value;
+            const endDate = document.getElementById("singleEndDate1").value;
+
+            if (!startDate || !endDate) {
+                alert("Vui lòng nhập cả ngày bắt đầu và ngày kết thúc.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/get/filter/from-to/circle?startDate=${startDate}&endDate=${endDate}`);
+                if (!response.ok) throw new Error("Lỗi khi lấy dữ liệu");
+                const data = await response.json();
+
+                // Lưu dữ liệu vào biến toàn cục (nếu cần)
+                dataI = data;
+           renderChart(dataI,typeOfChart);
+                // Vẽ biểu đồ (giả sử bạn có hàm renderChartSingle)
+             //   skillChartInstance = renderChartSingle(data);
+
+            } catch (error) {
+                console.error("Lỗi:", error);
+                alert("Đã xảy ra lỗi khi lấy dữ liệu!");
+            }
+        }
+
+    </script>
+
 </div>
