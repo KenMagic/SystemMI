@@ -20,4 +20,5 @@ public interface InterviewScheduleRepository extends JpaRepository<InterviewSche
     List<InterviewSchedule> findByScheduleDateAndStatus(LocalDate scheduleDate, String status);
 
     boolean existsById(Long id);
+    List<InterviewSchedule> findByStatus(String status);
 }

@@ -30,4 +30,6 @@ public interface OfferRepository extends JpaRepository<Offer, Long> {
     Page<Offer> findByStatus(String status, Pageable pageable);
     Page<Offer> findByCandidateNameContainingIgnoreCaseAndStatus(String candidateName, String status, Pageable pageable);
     Page<Offer> findAll(Pageable pageable);
+    boolean existsByEmailAndStatusIn(String email, List<String> statuses);
+
 }

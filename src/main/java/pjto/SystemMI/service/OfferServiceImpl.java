@@ -116,4 +116,10 @@ public class OfferServiceImpl implements OfferService {
         }
         return offerRepository.findByCandidateNameContainingIgnoreCaseAndStatus(search, status, pageable);
     }
+
+    public boolean isEmailEligibleForNewOffer(String email) {
+        List<String> allowedStatuses = List.of("Rejected", "Declined Offer", "Cancelled");
+        return offerRepository.existsByEmailAndStatusIn(email, allowedStatuses);
+    }
+
 }

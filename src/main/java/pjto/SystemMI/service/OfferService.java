@@ -25,4 +25,6 @@ public interface OfferService {
     List<Offer> findOffersByDueDate(LocalDate dueDate);
     List<Offer> findOffersByDueDateBetween(LocalDate startDate, LocalDate endDate);
     Page<Offer> searchOffers(String search, String status, Pageable pageable);
+
+    boolean isEmailEligibleForNewOffer(String email);
 }
