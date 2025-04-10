@@ -2,6 +2,7 @@ package pjto.SystemMI.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -27,6 +28,8 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @Nationalized
+    @Column(nullable = false)
     private String fullName;
     @Column( unique = true)
 

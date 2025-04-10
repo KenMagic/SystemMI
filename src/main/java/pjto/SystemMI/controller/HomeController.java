@@ -14,11 +14,9 @@ public class HomeController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String role = auth.getAuthorities().toString();
 
-        if (role.contains("ROLE_ADMIN")) {
-            return "redirect:/admin/home";
-        } else  {
+
             return "redirect:/home-page";
-        }
+
 
     }
 

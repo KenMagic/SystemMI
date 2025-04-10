@@ -6,85 +6,218 @@
 </head>
 <body>
 
-<div th:fragment = "content" class="container mt-4">
+<div class="container mt-4 p-0">
+
+  <!-- Search & Filter -->
+  <form th:action="@{/candidate/candidate-list}" method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+      <input type="text" name="search" class="form-control" placeholder="Search..."
+             th:value="${search}">
+    </div>
+    <div class="col-md-4">
+      <select name="status" class="form-select">
+        <option value="">All Status</option>
+        <option th:each="status : ${statuses}"
+                th:value="${status}"
+                th:text="${status}"
+                th:selected="${status == selectedStatus}"></option>
+      </select>
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+    <div class="col-md-2 text-end">
+      <a href="/candidate/new" class="btn btn-success">
+        <i class="bi bi-person-plus"></i>
+      </a>
+    </div>
+    <div class="col-md-1 text-end">
+      <a href="/candidate/export" class="btn btn-success" sec:authorize="!hasRole('INTERVIEWER')">
+        <i class="bi bi-file-earmark-spreadsheet"></i>
+      </a>
+    </div>
+
+  </form>
+
+  <!-- Candidate Table -->
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead class="table-light">
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone No.</th>
+        <th>Current Position</th>
+        <th>Owner HR</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="candidate : ${candidates}">
+        <td th:text="${candidate.fullName}"></td>
+        <td>
+          <a th:href="@{'mailto:' + ${candidate.email}}" th:text="${candidate.email}"></a>
+        </td>
+        <td th:text="${candidate.phoneNumber}"></td>
+        <td th:text="${candidate.position}"></td>
+        <td th:text="${candidate.ownerHr.username}"></td>
+        <td th:text="${candidate.status}"></td>
+        <td>
+          <!-- View button (always visible) -->
+          <a th:href="@{/candidate/{id}(id=${candidate.candidatesID})}"
+             class="btn btn-sm btn-info">
+            <i class="bi bi-eye"></i>
+          </a>
+
+          <!-- Edit button (only visible for roles other than Interviewer) -->
+          <a sec:authorize="!hasRole('INTERVIEWER')"
+             th:href="@{/candidate/edit/{id}(id=${candidate.candidatesID})}"
+             class="btn btn-sm btn-warning">
+            <i class="bi bi-pencil-square"></i>
+          </a>
+
+          <!-- Delete button (only visible for roles other than Interviewer and when status is Open) -->
+          <a sec:authorize="!hasRole('INTERVIEWER')"
+             th:if="${candidate.status == 'Open'}"
+             href="#" class="btn btn-sm btn-danger"
+             data-bs-toggle="modal" data-bs-target="#confirmDelModal"
+             th:attr="data-id=${candidate.candidatesID}">
+            <i class="bi bi-trash"></i>
+          </a>
+
+          <a th:href="@{/interviews/add(candidateId=${candidate.candidatesID})}"
+             class="btn btn-sm btn-secondary">
+            <i class="bi bi-calendar-plus"></i>
+          </a>
+        </td>
 
 
-  <!-- Thanh tìm kiếm -->
-  <div class="d-flex justify-content-between mb-3">
-    <form th:action="@{/interviews/search}" method="get" class="d-flex">
-      <input type="text" name="keyword" class="form-control me-2" placeholder="Search..."
-             th:value="${keyword}" style="max-width: 250px;">
-      <button type="submit" class="btn btn-primary">Search</button>
-    </form>
-    <a th:href="@{/interviews/new}" class="btn btn-success">Add New</a>
+      </tr>
+      <tr th:if="${#lists.isEmpty(candidates)}">
+        <td colspan="7" class="text-center">No candidates found.</td>
+      </tr>
+      </tbody>
+    </table>
   </div>
 
-  <!-- Bảng danh sách lịch phỏng vấn -->
-  <table class="table table-bordered table-striped">
-    <thead>
-    <tr>
-      <th>Title</th>
-      <th>Candidate</th>
-      <th>Interviewer</th>
-      <th>Schedule</th>
-      <th>Result</th>
-      <th>Status</th>
-      <th>Job</th>
-      <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="schedule : ${schedules}">
-      <td th:text="${schedule.title}"></td>
-      <p th:text="${schedule.candidate?.fullName != null ? schedule.candidate.fullName : 'N/A'}">Full Name</p>
-      <td th:text="${schedule.interviewer}"></td>
-      <td>
-        <span th:text="${#temporals.format(schedule.scheduleDate, 'dd/MM/yyyy')}"></span><br>
-        <span th:text="${#temporals.format(schedule.startTime, 'HH:mm')}"></span> -
-        <span th:text="${#temporals.format(schedule.endTime, 'HH:mm')}"></span>
-      </td>
-      <td th:text="${schedule.result}"></td>
-      <td th:text="${schedule.status}"></td>
-      <td th:text="${schedule.job}"></td>
-      <td>
-        <!-- View -->
-        <a th:href="@{/interviews/view/{id}(id=${schedule.id})}" class="btn btn-info btn-sm">👁️</a>
-
-        <!-- Edit -->
-        <a th:if="${schedule.status != 'Cancelled'}"
-           th:href="@{/interviews/edit/{id}(id=${schedule.id})}"
-           class="btn btn-warning btn-sm">✏️</a>
-
-        <!-- Submit: Only if result is null or empty and status is not 'Cancelled' -->
-        <a th:if="${(schedule.result == null or schedule.result.isEmpty()) and schedule.status != 'Cancelled'}"
-           th:href="@{/interviews/submit/{id}(id=${schedule.id})}"
-           class="btn btn-primary btn-sm">✔️</a>
-      </td>
-    </tr>
-    </tbody>
-  </table>
-
-  <!-- Phân trang -->
-  <nav aria-label="Page navigation">
+  <!-- Pagination -->
+  <nav th:if="${totalPages > 1}">
     <ul class="pagination justify-content-center">
-      <!-- Nút Previous -->
-      <li class="page-item" th:classappend="${schedules.hasPrevious() ? '' : 'disabled'}">
-        <a class="page-link" th:href="@{/interviews/search(keyword=${keyword}, page=${schedules.number - 1}, size=${schedules.size})}" aria-label="Previous">Previous</a>
+      <!-- First Page -->
+      <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+        <a class="page-link" th:href="@{/candidate/candidate-list(page=1, search=${search}, status=${selectedStatus})}">First</a>
       </li>
-      <!-- Số trang -->
-      <li class="page-item" th:each="i : ${#numbers.sequence(0, schedules.totalPages - 1)}"
-          th:classappend="${i == schedules.number ? 'active' : ''}">
-        <a class="page-link" th:href="@{/interviews/search(keyword=${keyword}, page=${i}, size=${schedules.size})}" th:text="${i + 1}"></a>
+
+      <!-- Previous Page -->
+      <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+        <a class="page-link" th:href="@{/candidate/candidate-list(page=${currentPage - 1}, search=${search}, status=${selectedStatus})}">«</a>
       </li>
-      <!-- Nút Next -->
-      <li class="page-item" th:classappend="${schedules.hasNext() ? '' : 'disabled'}">
-        <a class="page-link" th:href="@{/interviews/search(keyword=${keyword}, page=${schedules.number + 1}, size=${schedules.size})}" aria-label="Next">Next</a>
+
+      <!-- Dynamic Page Numbers (Max 3 pages) -->
+      <li th:each="i : ${#numbers.sequence(
+                        currentPage > 2 ? currentPage - 1 : 1,
+                        currentPage < totalPages - 1 ? currentPage + 1 : totalPages)}"
+          class="page-item" th:classappend="${currentPage == i} ? 'active'">
+        <a class="page-link" th:href="@{/candidate/candidate-list(page=${i}, search=${search}, status=${selectedStatus})}" th:text="${i}"></a>
+      </li>
+
+      <!-- Next Page -->
+      <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+        <a class="page-link" th:href="@{/candidate/candidate-list(page=${currentPage + 1}, search=${search}, status=${selectedStatus})}">»</a>
+      </li>
+
+      <!-- Last Page -->
+      <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+        <a class="page-link" th:href="@{/candidate/candidate-list(page=${totalPages}, search=${search}, status=${selectedStatus})}">Last</a>
       </li>
     </ul>
   </nav>
 
+  <!-- Notification Container -->
+  <div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+    <div id="toast-container"></div>
+  </div>
+
+  <!-- Thymeleaf Toast Template (Hidden) -->
+  <div id="toast-template" class="toast align-items-center text-white bg-success border-0 fade hide" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body">
+        <span id="toast-message">Success message</span>
+      </div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+  <!--    Popup notification-->
+  <div class="modal fade" id="confirmDelModal" tabindex="-1" aria-labelledby="confirmDelLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="confirmDelLabel">Confirm Delete</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to delete this candidate?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <a id="confirmDelBtn" href="#" class="btn btn-danger">🚫 Confirm Delete</a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    function showToast(message, type) {
+      const toastContainer = document.getElementById("toast-container");
+      const toastTemplate = document.getElementById("toast-template").cloneNode(true);
+
+      // Set message and type (success or error)
+      toastTemplate.querySelector("#toast-message").innerText = message;
+      toastTemplate.classList.add("show"); // Make it visible
+      toastTemplate.classList.remove("hide"); // Ensure it's visible
+
+      if (type === "error") {
+        toastTemplate.classList.remove("bg-success");
+        toastTemplate.classList.add("bg-danger");
+      }
+
+      // Append and show the toast
+      toastContainer.appendChild(toastTemplate);
+      const toast = new bootstrap.Toast(toastTemplate);
+      toast.show();
+
+      // Remove the toast after 5 seconds
+      setTimeout(() => {
+        toast.hide();
+        setTimeout(() => toastTemplate.remove(), 500);
+      }, 5000);
+    }
+
+    // Check if a message exists in Thymeleaf session
+    const successMessage = "[[${successMessage}]]";
+    const errorMessage = "[[${errorMessage}]]";
+
+    if (successMessage && successMessage !== "null") {
+      showToast(successMessage, "success");
+    }
+    if (errorMessage && errorMessage !== "null") {
+      showToast(errorMessage, "error");
+    }
+    const confirmDelModal = document.getElementById("confirmDelModal");
+    const confirmDelBtn = document.getElementById("confirmDelBtn");
+
+    confirmDelModal.addEventListener("show.bs.modal", function (event) {
+      const button = event.relatedTarget;
+      const candidateId = button.getAttribute("data-id");
+      confirmDelBtn.setAttribute("href", `/candidate/delete/${candidateId}`);
+    });
+  });
+</script>
 
 
 
