@@ -87,9 +87,13 @@
         </div>
         <div class="col-md-4">
           <label class="form-label">Recruiter</label>
-          <select id="ownerHrSelect" th:field="*{ownerHr}" class="form-select" required>
+          <select id="ownerHrSelect" name="ownerHrId" class="form-select" required>
             <option value="">Select a recruiter</option>
-            <option th:each="recruiter : ${recruiters}" th:value="${recruiter.username}" th:text="${recruiter.username}"></option>
+            <option th:each="recruiter : ${recruiters}"
+                    th:value="${recruiter.id}"
+                    th:text="${recruiter.fullName + ' (' + recruiter.username + ')'}"
+                    th:selected="${candidate.ownerHr?.id == recruiter.id}">
+            </option>
           </select>
           <a href="#" id="assignMeLink" class="ms-2 text-primary text-decoration-none"
              sec:authorize=" hasRole('RECRUITER')">
