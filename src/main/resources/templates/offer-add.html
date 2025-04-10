@@ -47,10 +47,13 @@
                         </select>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Interview Info</label>
-                        <input type="text" th:field="*{interviewInfo}" class="form-control">
-                    </div>
+                    <select th:field="*{interviewInfo}" id="interviewInfo" class="form-control">
+                        <option value="">Select Interview</option>
+                        <option th:each="schedule : ${passedSchedules}"
+                                th:value="${schedule.title}"
+                                th:text="${schedule.title}">
+                        </option>
+                    </select>
 
                     <div class="mb-3">
                         <label class="form-label">Basic Salary</label>
@@ -109,7 +112,7 @@
 
                     <div class="mb-3">
                         <label class="form-label">Recruiter Owner</label>
-                        <select th:field="*{recruiterOwner}" class="form-control">
+                        <select th:field="*{recruiterOwner}" id="recruiterOwner" class="form-control">
                             <option value="">Select Recruiter Owner</option>
                             <option th:each="recruiter : ${recruiters}"
                                     th:value="${recruiter.username}"
@@ -154,6 +157,18 @@
     });
 
     document.getElementById("dueDate").setAttribute("min", new Date().toISOString().split("T")[0]);
+    document.getElementById('emailInput').addEventListener('change', function () {
+        const email = this.value;
+        fetch(`/offers/fetch-info?email=${encodeURIComponent(email)}`)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('candidateNameInput').value = data.candidateName || '';
+                document.getElementById('recruiterOwner').value = data.recruiterOwner || '';
+                document.getElementById('interviewInfo').value = data.interviewTitle || '';
+                document.getElementById('scheduleNote').value = data.note || '';
+            })
+            .catch(err => console.log(err));
+    });
 </script>
 <script th:inline="javascript">
     // Lấy danh sách candidates từ Thymeleaf vào JavaScript

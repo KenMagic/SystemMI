@@ -10,10 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
-import pjto.SystemMI.model.InterviewSchedule;
-import pjto.SystemMI.model.Offer;
-import pjto.SystemMI.model.Role;
-import pjto.SystemMI.model.User;
+import pjto.SystemMI.model.*;
 import pjto.SystemMI.service.CandidateService;
 import pjto.SystemMI.service.InterviewScheduleService;
 import pjto.SystemMI.service.OfferService;
@@ -24,8 +21,11 @@ import java.io.IOException;
 import java.beans.PropertyEditorSupport;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/offers")
@@ -81,9 +81,15 @@ public class OfferController {
 
     @GetMapping("/add")
     public String showCreateOfferForm(Model model) {
-        List<InterviewSchedule> passedSchedules = interviewScheduleService.getPassedSchedules(); // new method
+        List<InterviewSchedule> passedSchedules = interviewScheduleService.getPassedSchedules();
+        List<Candidate> candidatesPassedAndEligible = passedSchedules.stream()
+                .map(InterviewSchedule::getCandidate)
+                .distinct() // tránh duplicate
+                .filter(candidate -> offerService.isEmailEligibleForNewOffer(candidate.getEmail()))
+                .collect(Collectors.toList());
         model.addAttribute("passedSchedules", passedSchedules);
         model.addAttribute("offer", new Offer());
+        model.addAttribute("candidates", candidatesPassedAndEligible);
         model.addAttribute("approvers", userService.findByRole(Role.MANAGER));
         model.addAttribute("recruiters", userService.findByRole(Role.RECRUITER));
         model.addAttribute("content", "offer-add");
@@ -191,4 +197,61 @@ public class OfferController {
                 .headers(headers)
                 .body(resource);
     }
+
+    @GetMapping("/fetch-info")
+    @ResponseBody
+    public ResponseEntity<?> fetchInfoByEmail(@RequestParam("email") String email) {
+        Optional<InterviewSchedule> interview = interviewScheduleService.findByEmailAndResult(email, "Passed");
+        if (interview.isPresent()) {
+            InterviewSchedule i = interview.get();
+            Candidate c = i.getCandidate();
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("candidateName", c.getFullName());
+            response.put("recruiterOwner", i.getRecruiterOwner());
+            response.put("interviewTitle", i.getTitle());
+            response.put("note", i.getNote());
+
+            return ResponseEntity.ok(response);
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No data found");
+        }
+    }
+
+    @PostMapping("/approve/{id}")
+    public String approveOffer(@PathVariable Long id, Model model) {
+        offerService.updateStatus(id, "Approved");
+        return "redirect:/offers/" + id;
+    }
+
+    @PostMapping("/reject/{id}")
+    public String rejectOffer(@PathVariable Long id, Model model) {
+        offerService.updateStatus(id, "Rejected");
+        return "redirect:/offers/" + id;
+    }
+
+    @PostMapping("/cancel/{id}")
+    public String cancelOffer(@PathVariable Long id, Model model) {
+        offerService.updateStatus(id, "Cancelled");
+        return "redirect:/offers/" + id;
+    }
+
+    @PostMapping("/send-to-candidate/{id}")
+    public String markAsSentToCandidate(@PathVariable Long id) {
+        offerService.updateStatus(id, "Waiting for Response");
+        return "redirect:/offers/" + id;
+    }
+
+    @PostMapping("/accept-offer/{id}")
+    public String acceptOffer(@PathVariable Long id) {
+        offerService.updateStatus(id, "Accepted Offer");
+        return "redirect:/offers/" + id;
+    }
+
+    @PostMapping("/decline-offer/{id}")
+    public String declineOffer(@PathVariable Long id) {
+        offerService.updateStatus(id, "Declined Offer");
+        return "redirect:/offers/" + id;
+    }
+
 }

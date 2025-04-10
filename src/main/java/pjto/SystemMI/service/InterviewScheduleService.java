@@ -147,5 +147,10 @@ public class InterviewScheduleService {
 
 
     public List<InterviewSchedule> getPassedSchedules() {
-        return repository.findByStatus("Passed");}
+        return repository.findByResult("Passed");
+    }
+
+    public Optional<InterviewSchedule> findByEmailAndResult(String email, String result) {
+        return repository.findByInterviewerEmailAndResult(email, result);
+    }
 }

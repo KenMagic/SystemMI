@@ -27,4 +27,6 @@ public interface OfferService {
     Page<Offer> searchOffers(String search, String status, Pageable pageable);
 
     boolean isEmailEligibleForNewOffer(String email);
+
+    void updateStatus(Long id, String status);
 }

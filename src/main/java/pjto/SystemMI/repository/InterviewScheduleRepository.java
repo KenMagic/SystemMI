@@ -11,6 +11,7 @@ import pjto.SystemMI.model.InterviewSchedule;
 import java.awt.image.ImageProducer;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface InterviewScheduleRepository extends JpaRepository<InterviewSchedule, Long> {
@@ -30,5 +31,7 @@ public interface InterviewScheduleRepository extends JpaRepository<InterviewSche
 
 
     boolean existsById(Long id);
-    List<InterviewSchedule> findByStatus(String status);
+    List<InterviewSchedule> findByResult(String result);
+
+    Optional<InterviewSchedule> findByInterviewerEmailAndResult(String email, String result);
 }

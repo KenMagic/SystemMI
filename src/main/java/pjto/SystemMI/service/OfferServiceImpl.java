@@ -122,4 +122,15 @@ public class OfferServiceImpl implements OfferService {
         return offerRepository.existsByEmailAndStatusIn(email, allowedStatuses);
     }
 
+    @Override
+    public void updateStatus(Long id, String status) {
+        Optional<Offer> optionalOffer = offerRepository.findById(id);
+        if (optionalOffer.isPresent()) {
+            Offer offer = optionalOffer.get();
+            offer.setStatus(status);
+            offerRepository.save(offer);
+        } else {
+            throw new RuntimeException("Offer not found with id: " + id);
+        }
+    }
 }

@@ -28,7 +28,6 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    @Nationalized
     @Column(nullable = false)
     private String fullName;
     @Column( unique = true)
