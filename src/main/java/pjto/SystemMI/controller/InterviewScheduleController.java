@@ -1,6 +1,7 @@
 package pjto.SystemMI.controller;
 
 import jakarta.mail.MessagingException;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -8,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pjto.SystemMI.model.Candidate;
@@ -62,9 +64,30 @@ public class InterviewScheduleController {
     }
 
     @PostMapping("/save")
-    public String saveInterviewSchedule(@ModelAttribute InterviewSchedule schedule,
-                                        @RequestParam("candidateEmail") String candidateEmail) {
+    public String saveInterviewSchedule(@ModelAttribute @Valid InterviewSchedule schedule,
+                                        BindingResult result,
+                                        @RequestParam("candidateEmail") String candidateEmail,
+                                        Model model) {
+        if (schedule.getStartTime().isAfter(schedule.getEndTime())) {
+            result.rejectValue("endTime", "error.endTime", "End time must be after start time.");
+        }
 
+        // Kiểm tra nếu ngày phỏng vấn là quá khứ
+        if (schedule.getScheduleDate().isBefore(LocalDate.now())) {
+            result.rejectValue("scheduleDate", "error.scheduleDate", "Schedule date cannot be in the past.");
+        }
+        if (result.hasErrors()) {
+            // Nếu có lỗi validate, quay lại trang add new và hiển thị thông báo lỗi
+            model.addAttribute("errorMessage", "Please enter valid day and time!");
+
+            // Lấy danh sách ứng viên để hiển thị lại trong form
+            List<Candidate> candidates = candidateService.getCandidates();
+            model.addAttribute("candidates", candidates);
+
+            model.addAttribute("schedule", schedule);
+            model.addAttribute("content", "interview_form"); // Trả lại trang thêm lịch phỏng vấn
+            return "home-layout";
+        }
         // Tìm Candidate theo email
         Candidate candidate = candidateService.findByEmail(candidateEmail);
         if (candidate != null) {
@@ -132,22 +155,49 @@ public class InterviewScheduleController {
     }
 
     @PostMapping("/update")
-    public String updateSchedule(@ModelAttribute("schedule") InterviewSchedule schedule,
-                                 @RequestParam("candidateEmail") String candidateEmail) {
+    public String updateSchedule(@ModelAttribute @Valid InterviewSchedule schedule,
+                                 BindingResult result,
+                                 @RequestParam("candidateEmail") String candidateEmail,
+                                 Model model) {
+
+        // Kiểm tra xem start time có trước end time hay không
+        if (schedule.getStartTime().isAfter(schedule.getEndTime())) {
+            result.rejectValue("endTime", "error.endTime", "End time must be after start time.");
+        }
+
+        // Kiểm tra nếu ngày phỏng vấn là quá khứ
+        if (schedule.getScheduleDate().isBefore(LocalDate.now())) {
+            result.rejectValue("scheduleDate", "error.scheduleDate", "Schedule date cannot be in the past.");
+        }
+
+        if (result.hasErrors()) {
+            // Nếu có lỗi, quay lại trang add new và hiển thị thông báo lỗi
+            model.addAttribute("errorMessage", "Please enter valid day and time!");
+
+            // Lấy danh sách ứng viên để hiển thị lại trong form
+            List<Candidate> candidates = candidateService.getCandidates();
+            model.addAttribute("candidates", candidates);
+
+            model.addAttribute("schedule", schedule);
+            model.addAttribute("content", "interview_form"); // Trả lại trang thêm lịch phỏng vấn
+            return "home-layout";
+        }
+
         // Tìm Candidate theo email
         Candidate candidate = candidateService.findByEmail(candidateEmail);
         if (candidate != null) {
-            schedule.setCandidate(candidate); // Đảm bảo rằng Candidate được gán đúng
+            schedule.setCandidate(candidate);
         } else {
-            // Email không tồn tại → có thể xử lý lỗi hoặc redirect
-            return "redirect:/interviews?error=invalid_candidate";
+            // Nếu không tìm thấy ứng viên
+            model.addAttribute("errorMessage", "Ứng viên không tồn tại.");
+            return "home-layout"; // Quay lại trang add new với thông báo lỗi
         }
 
-        // Cập nhật Schedule
-        service.updateSchedule(schedule.getId(), schedule);
-
-        return "redirect:/interviews";
+        schedule.setStatus("Updated");
+        service.updateSchedule(schedule.getId(), schedule); // Cập nhật lịch phỏng vấn
+        return "redirect:/interviews"; // Thành công, chuyển đến danh sách phỏng vấn
     }
+
 
     @GetMapping("/submit/{id}")
     public String showSubmitForm(@PathVariable("id") Long id, Model model) {
