@@ -31,6 +31,7 @@ public class InterviewSchedule {
 //            inverseJoinColumns = @JoinColumn(name = "interviewer_id")
 //    )
 //    private List<Skill> interviewers;
+    @FutureOrPresent(message = "Ngày phỏng vấn phải là ngày hiện tại hoặc ngày trong tương lai.")
     private LocalDate scheduleDate;
     private LocalTime startTime;  // Start time
     private LocalTime endTime;  // End time

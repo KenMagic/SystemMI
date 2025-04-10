@@ -11,6 +11,9 @@
         </form>
     </div>
 
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        <p th:text="${errorMessage}"></p>
+    </div>
     <div class="card shadow-lg p-4">
         <form id="scheduleForm" th:action="${schedule.id == null ? '/interviews/save' : '/interviews/update'}" method="post" th:object="${schedule}">
             <input type="hidden" th:field="*{id}" />
@@ -90,21 +93,3 @@
         </form>
     </div>
 </div>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const scheduleDate = document.getElementById("scheduleDate");
-        const startTime = document.getElementById("startTime");
-        const endTime = document.getElementById("endTime");
-
-        const currentDate = new Date().toISOString().split('T')[0]; // yyyy-mm-dd format
-        const currentTime = new Date().toISOString().split('T')[1].slice(0, 5); // hh:mm format
-
-        // Đặt giá trị min cho scheduleDate
-        scheduleDate.setAttribute("min", currentDate);
-
-        // Đặt giá trị min cho startTime và endTime
-        startTime.setAttribute("min", currentTime);
-        endTime.setAttribute("min", currentTime);
-    });
-
-</script>
