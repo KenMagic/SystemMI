@@ -9,12 +9,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.InterviewSchedule;
 import pjto.SystemMI.service.CandidateService;
 import pjto.SystemMI.service.EmailService;
 import pjto.SystemMI.service.InterviewScheduleService;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @Controller
@@ -59,9 +62,19 @@ public class InterviewScheduleController {
     }
 
     @PostMapping("/save")
-    public String saveInterviewSchedule(@ModelAttribute InterviewSchedule schedule, Model model) {
+    public String saveInterviewSchedule(@ModelAttribute InterviewSchedule schedule,
+                                        @RequestParam("candidateEmail") String candidateEmail) {
+
+        // Tìm Candidate theo email
+        Candidate candidate = candidateService.findByEmail(candidateEmail);
+        if (candidate != null) {
+            schedule.setCandidate(candidate);
+        } else {
+            // Email không tồn tại → có thể xử lý lỗi hoặc redirect
+            return "redirect:/interviews?error=invalid_candidate";
+        }
+
         schedule.setStatus("New");
-        // ✅ Đặt mặc định là "New"
         service.save(schedule);
         return "redirect:/interviews";
     }
@@ -119,9 +132,18 @@ public class InterviewScheduleController {
     }
 
     @PostMapping("/update")
-    public String updateSchedule(@ModelAttribute("schedule") InterviewSchedule schedule) {
-        String n = "đây là " + schedule.getInterviewer();
-        System.out.println(n);
+    public String updateSchedule(@ModelAttribute("schedule") InterviewSchedule schedule,
+                                 @RequestParam("candidateEmail") String candidateEmail) {
+        // Tìm Candidate theo email
+        Candidate candidate = candidateService.findByEmail(candidateEmail);
+        if (candidate != null) {
+            schedule.setCandidate(candidate); // Đảm bảo rằng Candidate được gán đúng
+        } else {
+            // Email không tồn tại → có thể xử lý lỗi hoặc redirect
+            return "redirect:/interviews?error=invalid_candidate";
+        }
+
+        // Cập nhật Schedule
         service.updateSchedule(schedule.getId(), schedule);
 
         return "redirect:/interviews";
