@@ -1,0 +1,173 @@
+<div th:fragment="content">
+    <style>
+        .page-title {
+            display: none;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .banner {
+            position: relative;
+            width: 100%;
+            height: 50vh;
+            background-image: url(/images/hola-park-banner.jpg); /* Replace with your image path */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .banner-text {
+            background-color: rgba(255, 255, 255, 0.13);
+            backdrop-filter: blur(2px);
+            color: white;
+            text-align: center;
+            padding: 1rem 1rem;
+            border-radius: 1rem;
+            font-size: clamp(1.5rem, 4vw, 3rem);
+        }
+
+        @media (max-width: 600px) {
+            .banner-text {
+                padding: 0.75rem 1.5rem;
+            }
+        }
+
+        .welcome-message {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .typewriter-animation {
+            overflow: hidden;
+            white-space: nowrap;
+            animation: typewriter 3s steps(40, end);
+        }
+
+        .container .btn {
+            background: #e6683c !important;
+            color: white !important;
+        }
+
+        @keyframes typewriter {
+            from {
+                width: 0
+            }
+            to {
+                width: 100%
+            }
+        }
+
+        .card h5 {
+            text-align: center;
+        }
+    </style>
+
+    <script>
+
+    </script>
+
+    <div>
+        <div class="banner">
+            <div class="banner-text">Interview Management System</div>
+        </div>
+
+        <h2 class="welcome-message typewriter-animation" id="welcome-message">
+            Welcome, [[${userFullName}]].
+        </h2>
+
+        <!--        <div>-->
+        <!--            <h2>Quick Access</h2>-->
+        <!--            <div class="quick-access">-->
+        <!--                <a href="/candidates">Candidate List</a>-->
+        <!--                <a href="/candidates/new">Create New Candidate</a>-->
+        <!--                <a href="/jobs">Job List</a>-->
+        <!--                <a href="/jobs/new">Create New Job</a>-->
+        <!--                <a href="/interviews">Interview Schedule List</a>-->
+        <!--                <a href="/interviews/new">Create New Interview Schedule</a>-->
+        <!--                <a href="/offers">Offer List</a>-->
+        <!--                <a href="/offers/new">Create New Offer</a>-->
+        <!--            </div>-->
+        <!--        </div>-->
+
+        <div class="container">
+            <h4 style="text-align: center">Quick Access</h4>
+
+            <div class="row row-cols-2 row-cols-md-4 row-cols-lg-4 g-3">
+                <!-- Candidate Card -->
+                <div class="col">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Candidate</h5>
+                            <div class="row row-cols-2 row-cols-lg-1 g-2" style="text-align: center;">
+                                <div class="col">
+                                    <a class="btn btn-primary" href="/candidate/candidate-list">View Candidate List</a>
+                                </div>
+                                <div class="col">
+                                    <a class="btn btn-primary" href="/candidate/new">Add New Candidate</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Card -->
+                <div class="col">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Job</h5>
+                            <div class="row row-cols-2 row-cols-lg-1 g-2" style="text-align: center;">
+                                <div class="col">
+                                    <a class="btn btn-primary" href="/job/view-jobs">View Job List</a>
+                                </div>
+                                <div class="col">
+                                    <a class="btn btn-primary" href="/job/add-job">Add New Job</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule Card -->
+                <div class="col">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Schedule</h5>
+                            <div class="row row-cols-2 row-cols-lg-1 g-2" style="text-align: center;">
+                                <div class="col">
+                                    <a class="btn btn-primary" href="/interviews">View Interview List</a>
+                                </div>
+                                <div class="col">
+                                    <a class="btn btn-primary" href="/interviews/new">Add New Interview</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Offer Card -->
+                <div class="col">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Offer</h5>
+                            <div class="row row-cols-2 row-cols-lg-1 g-2" style="text-align: center;">
+                                <div class="col">
+                                    <a class="btn btn-primary" href="/offers">View Offer List</a>
+                                </div>
+                                <div class="col">
+                                    <a class="btn btn-primary" href="/offers/add">Add New Offer</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
