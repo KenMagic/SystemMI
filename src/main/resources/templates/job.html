@@ -14,19 +14,27 @@
                             th:selected="${status == selectedStatus}"></option>
                 </select>
 
-                <button type="submit" class="btn btn-primary" style="width: 100px">Search</button>
+                <button type="submit" class="btn btn-primary" >
+                    <i class="bi bi-search"></i>
+                </button>
 
                 <div sec:authorize="!hasRole('INTERVIEWER')">
-                    <a href="/job/add-job" class="btn btn-success" style="width: 100px">Add New</a>
+                    <a href="/job/add-job" class="btn btn-success" >
+                        <i class="bi bi-plus-circle"></i>
+                    </a>
                 </div>
 
-                <a href="/job/export" class="btn btn-success" style="width: 100px">Export</a>
+                <a href="/job/export" class="btn btn-success" >
+                    <i class="bi bi-box-arrow-up"></i>
+                </a>
             </form>
 
             <form th:action="@{/job/import}" method="post" enctype="multipart/form-data" id="importForm" class="d-flex align-items-center gap-2">
                 <input type="hidden" name="_csrf" th:value="${_csrf.token}">
                 <input type="file" name="file" id="fileInput" class="d-none" required>
-                <button type="button" class="btn btn-success" id="importButton" style="width: 100px">Import</button>
+                <button type="button" class="btn btn-success" id="importButton">
+                    <i class="bi bi-box-arrow-in-down"></i>
+                </button>
             </form>
         </div>
         <!-- Success Message -->
