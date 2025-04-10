@@ -1,6 +1,8 @@
 package pjto.SystemMI.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Type;
@@ -29,7 +31,7 @@ public class InterviewSchedule {
 //            inverseJoinColumns = @JoinColumn(name = "interviewer_id")
 //    )
 //    private List<Skill> interviewers;
-    private LocalDate scheduleDate;  // Add day
+    private LocalDate scheduleDate;
     private LocalTime startTime;  // Start time
     private LocalTime endTime;  // End time
     private String result;

@@ -16,4 +16,5 @@ public interface CandidateService {
     void deleteCandidate(long id);
     boolean existEmail(String email);
     Candidate getCandidateByPhoneNumber(String phoneNumber);
+    Candidate findByEmail(String email);
 }

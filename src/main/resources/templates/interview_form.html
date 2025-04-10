@@ -2,7 +2,7 @@
     <h2 th:text="${schedule.id == null ? 'Add Schedule' : 'Edit Schedule'}"></h2>
 
     <div class="text-end mb-3" th:if="${schedule.id != null}">
-        <form th:action="@{/interviews/cancel}" method="post" class="d-inline">
+        <form id="scheduleForm" th:action="@{/interviews/cancel}" method="post" class="d-inline">
             <input type="hidden" name="id" th:value="${schedule.id}" />
             <button type="submit" class="btn btn-warning px-4"
                     onclick="return confirm('Are you sure you want to cancel this interview?');">
@@ -12,7 +12,7 @@
     </div>
 
     <div class="card shadow-lg p-4">
-        <form th:action="${schedule.id == null ? '/interviews/save' : '/interviews/update'}" method="post" th:object="${schedule}">
+        <form id="scheduleForm" th:action="${schedule.id == null ? '/interviews/save' : '/interviews/update'}" method="post" th:object="${schedule}">
             <input type="hidden" th:field="*{id}" />
 
             <div class="row">
@@ -24,30 +24,27 @@
 
                     <div class="mb-3">
                         <label class="form-label">Candidate Email *</label>
-                        <input list="candidateEmails"
-                               class="form-control"
-                               name="candidateEmail"
-                               id="candidateEmail"
-                               th:value="${candidateEmail}" required />
-
+                        <input list="candidateEmails" class="form-control" name="candidateEmail" id="candidateEmail" required />
                         <datalist id="candidateEmails">
-                            <option th:each="candidate : ${candidates}" th:value="${candidate.email}"> </option>
+                            <option th:each="candidate : ${candidates}" th:value="${candidate.email}"></option>
                         </datalist>
                         <small id="emailError" style="color: red; display: none;">Email not found in candidate list.</small>
                     </div>
 
-
                     <div class="mb-3">
                         <label class="form-label">Schedule Date *</label>
-                        <input type="date" class="form-control" th:field="*{scheduleDate}" required />
+                        <input type="date" class="form-control" th:field="*{scheduleDate}" id="scheduleDate" required
+                               min="${#dates.format(#dates.create('now'), 'yyyy-MM-dd')}" />
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Start Time *</label>
-                        <input type="time" class="form-control" th:field="*{startTime}" required />
+                        <input type="time" class="form-control" th:field="*{startTime}" id="startTime" required
+                               min="${#dates.format(#dates.create('now'), 'HH:mm')}" />
                     </div>
                     <div class="mb-3">
                         <label class="form-label">End Time *</label>
-                        <input type="time" class="form-control" th:field="*{endTime}" required />
+                        <input type="time" class="form-control" th:field="*{endTime}" id="endTime" required
+                               min="${#dates.format(#dates.create('now'), 'HH:mm')}" />
                     </div>
                 </div>
                 <div class="col-md-6">
@@ -79,7 +76,6 @@
                     <i class="fas fa-save"></i> Save
                 </button>
 
-                <!-- Nút Delete: Màu nền xám -->
                 <a th:if="${schedule.id != null}"
                    th:href="@{/interviews/delete/{id}(id=${schedule.id})}"
                    class="btn rounded" style="min-width: 40px; background: #e0e0e0; border: none;"
@@ -87,33 +83,28 @@
                     <i class="fas fa-trash-alt"></i> Delete
                 </a>
 
-                <!-- Nút Cancel: Màu nền đỏ -->
-                <a th:href="@{/interviews}" class="btn rounded" style="min-width: 40px; background: #ff416c; color: white; border: none;">
+                <a th:href="@{/interviews}" class="btn rounded" style="min-width: 40px; background: #ff4141; color: white; border: none;">
                     <i class="fas fa-arrow-left"></i> Cancel
                 </a>
             </div>
-
         </form>
     </div>
-
 </div>
 <script>
-    // Hàm kiểm tra email
-    document.getElementById("candidateEmail").addEventListener("blur", function() {
-        var email = this.value;
-        if (email) {
-            fetch('/api/candidates/check-email/' + email)  // API kiểm tra email
-                .then(response => response.json())
-                .then(data => {
-                    if (data.exists) {
-                        document.getElementById("emailError").style.display = "none";  // Ẩn thông báo lỗi nếu email tồn tại
-                    } else {
-                        document.getElementById("emailError").style.display = "block";  // Hiển thị thông báo lỗi nếu email không tồn tại
-                    }
-                })
-                .catch(error => {
-                    console.error('Error checking email:', error);
-                });
-        }
+    document.addEventListener("DOMContentLoaded", function() {
+        const scheduleDate = document.getElementById("scheduleDate");
+        const startTime = document.getElementById("startTime");
+        const endTime = document.getElementById("endTime");
+
+        const currentDate = new Date().toISOString().split('T')[0]; // yyyy-mm-dd format
+        const currentTime = new Date().toISOString().split('T')[1].slice(0, 5); // hh:mm format
+
+        // Đặt giá trị min cho scheduleDate
+        scheduleDate.setAttribute("min", currentDate);
+
+        // Đặt giá trị min cho startTime và endTime
+        startTime.setAttribute("min", currentTime);
+        endTime.setAttribute("min", currentTime);
     });
+
 </script>

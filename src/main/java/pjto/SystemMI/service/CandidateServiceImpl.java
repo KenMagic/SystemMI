@@ -62,4 +62,7 @@ public class CandidateServiceImpl implements CandidateService {
     public Candidate getCandidateByPhoneNumber(String phoneNumber) {
         return candidateRepository.findByPhone(phoneNumber);
     }
+    public Candidate findByEmail(String email) {
+        return candidateRepository.findByEmail(email);
+    }
 }
