@@ -76,33 +76,16 @@ public class Candidate {
     @Column(nullable = false, updatable = false)
     private Date timeCreated;
 
-    @Column()
-    private String ownerHr;
+    @ManyToOne
+    @JoinColumn(name = "owner_hr_id") // foreign key in the Candidates table
+    private User ownerHr;
+
 
     @OneToMany(mappedBy = "candidate", cascade = CascadeType.ALL)
     private List<CandidateSkill> skills;
 
 
     public Candidate() {
-    }
-
-    public Candidate(long candidatesID, String fullName, String address, String resume, String highestLevel, String note, String email, String phoneNumber, Date dateOfBirth, String gender, int yearOfExperience, String status, String position, Date timeCreated, String ownerHr, List<CandidateSkill> skills) {
-        this.candidatesID = candidatesID;
-        this.fullName = fullName;
-        this.address = address;
-        this.resume = resume;
-        this.highestLevel = highestLevel;
-        this.note = note;
-        this.email = email;
-        this.phoneNumber = phoneNumber;
-        this.dateOfBirth = dateOfBirth;
-        this.gender = gender;
-        this.yearOfExperience = yearOfExperience;
-        this.status = status;
-        this.position = position;
-        this.timeCreated = timeCreated;
-        this.ownerHr = ownerHr;
-        this.skills = skills;
     }
 
     public long getCandidatesID() {
@@ -217,11 +200,11 @@ public class Candidate {
         this.timeCreated = timeCreated;
     }
 
-    public String getOwnerHr() {
+    public User getOwnerHr() {
         return ownerHr;
     }
 
-    public void setOwnerHr(String ownerHr) {
+    public void setOwnerHr(User ownerHr) {
         this.ownerHr = ownerHr;
     }
 

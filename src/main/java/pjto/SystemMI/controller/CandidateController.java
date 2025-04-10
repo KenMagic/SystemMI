@@ -194,6 +194,7 @@ public class CandidateController {
                                   BindingResult result,
                                   @RequestParam("resumeFile") MultipartFile resume,
                                   @RequestParam(value = "selectedSkill", required = false) List<Integer> selectedSkill,
+                                  @RequestParam("ownerHrId") Long ownerHrId,
                                   RedirectAttributes redirectAttribute,
                                   Model model
             ) {
@@ -215,6 +216,7 @@ public class CandidateController {
         candidate.setTimeCreated(new Date());
 
         try {
+            candidate.setOwnerHr(userService.findById(ownerHrId));
             candidateService.saveCandidate(candidate);
             candidateSkillService.updateSkill(candidate, selectedSkill);
             redirectAttribute.addFlashAttribute("successMessage", "Added successfully");
@@ -240,6 +242,7 @@ public class CandidateController {
                                   BindingResult result,
                                   @RequestParam(value = "resumeFile", required = false) MultipartFile resume,
                                   @RequestParam(value = "selectedSkill", required = false) List<Integer> selectedSkill,
+                                  @RequestParam("ownerHrId") Long ownerHrId,
                                   RedirectAttributes redirectAttribute,
                                   Model model) {
         Candidate existingCandidate = candidateService.getCandidate(candidate.getCandidatesID());
@@ -287,6 +290,10 @@ public class CandidateController {
         }
 
         try {
+            if(candidate.getOwnerHr().getId().equals(ownerHrId))
+            {
+                candidate.setOwnerHr(userService.findById(ownerHrId));
+            }
             candidateSkillService.updateSkill(candidate,selectedSkill);
             candidateService.updateCandidate(candidate);
 
