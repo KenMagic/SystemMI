@@ -69,7 +69,7 @@ public class AdminController {
         model.addAttribute("content", "user-view-list");
         model.addAttribute("search", search);
         model.addAttribute("role", roleEnum);
-        return "fixbug";
+        return "test";
     }
 
     @GetMapping("/home")
