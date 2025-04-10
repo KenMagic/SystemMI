@@ -118,9 +118,9 @@ public class ExcelUtil {
             //Due date
             currentRow.createCell(14).setCellValue(offer.getDueDate());
             //Interview's notes
-            currentRow.createCell(14).setCellValue(offer.getInterviewSchedule().getNote());
+            currentRow.createCell(15).setCellValue(offer.getInterviewSchedule().getNote());
             //Notes
-            currentRow.createCell(15).setCellValue(offer.getNotes());
+            currentRow.createCell(16).setCellValue(offer.getNotes());
         }
 
         // Auto-size columns
