@@ -1,6 +1,7 @@
 package pjto.SystemMI.controller;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +38,7 @@ public class ForgotPasswordController {
 
     @PostMapping("/forgot-password")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> forgotPassword(@RequestParam String email) {
+    public ResponseEntity<Map<String, String>> processForgotPasswordRequest(@RequestParam String email) {
         if(userService.existsByEmail(email)) {
             resetPasswordService.processPasswordResetRequest(email);
 
@@ -81,8 +82,8 @@ public class ForgotPasswordController {
         }
 
         if (!password.equals(confirmPassword)) {
-            model.addAttribute("errorMessage",
-                    "Password and Confirm password don’t match. Please try again.");
+            model.addAttribute("errorConfirmPasswordMessage",
+                    "Password confirmation does not match new password!");
             return "reset-password";
         }
 
