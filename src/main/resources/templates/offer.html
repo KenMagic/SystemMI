@@ -68,7 +68,7 @@
                         <span sec:authorize="!hasRole('INTERVIEWER')">
                             <button class="btn rounded" onclick="editOffer(this)"
                                     th:attr="data-id=${offer.id}"
-                                    th:disabled="${offer.status == 'Approved' or offer.status == 'Rejected'}"
+                                    th:disabled="${offer.status != 'Waiting for approval'}"
                                     style="min-width: 40px; background: #ffc107; border: none;">
                                 <i class="bi bi-pencil-square"></i>
                             </button>

@@ -6,7 +6,7 @@
         }
     </style>
     <div id="infor" class="row">
-        <form id="offerForm" th:action="@{/offers}" th:object="${offer}" method="post">
+        <form id="offerForm" th:action="@{/offers/add}" th:object="${offer}" method="post">
             <div class="row">
                 <!-- Cột bên trái -->
                 <div class="col-md-6">
@@ -41,19 +41,22 @@
                         <select th:field="*{approver}" required class="form-control">
                             <option value="">Select an Approver</option>
                             <option th:each="approver : ${approvers}"
-                                    th:value="${approver.username}"
-                                    th:text="${approver.username}">
+                                    th:value="${approver.fullName}"
+                                    th:text="${approver.fullName}">
                             </option>
                         </select>
                     </div>
 
-                    <select th:field="*{interviewInfo}" id="interviewInfo" class="form-control">
-                        <option value="">Select Interview</option>
-                        <option th:each="schedule : ${passedSchedules}"
-                                th:value="${schedule.title}"
-                                th:text="${schedule.title}">
-                        </option>
-                    </select>
+                    <div class="mb-3">
+                        <label class="form-label">Interview Info</label>
+                        <select th:field="*{interviewInfo}" id="interviewInfo" class="form-control">
+                            <option value="">Select Interview</option>
+                            <option th:each="schedule : ${passedSchedules}"
+                                    th:value="${schedule.title}"
+                                    th:text="${schedule.title}">
+                            </option>
+                        </select>
+                    </div>
 
                     <div class="mb-3">
                         <label class="form-label">Basic Salary</label>
@@ -115,8 +118,8 @@
                         <select th:field="*{recruiterOwner}" id="recruiterOwner" class="form-control">
                             <option value="">Select Recruiter Owner</option>
                             <option th:each="recruiter : ${recruiters}"
-                                    th:value="${recruiter.username}"
-                                    th:text="${recruiter.username}">
+                                    th:value="${recruiter.fullName}"
+                                    th:text="${recruiter.fullName}">
                             </option>
                         </select>
                     </div>
@@ -144,9 +147,9 @@
 
 <script>
     document.getElementById("contractEnd").addEventListener("change", function () {
-        var start = new Date(document.getElementById("contractStart").value);
-        var end = new Date(this.value);
-        var errorMsg = document.getElementById("contractError");
+        const start = new Date(document.getElementById("contractStart").value);
+        const end = new Date(this.value);
+        const errorMsg = document.getElementById("contractError");
 
         if (end <= start) {
             errorMsg.innerText = "End date must be later than start date.";
@@ -157,30 +160,4 @@
     });
 
     document.getElementById("dueDate").setAttribute("min", new Date().toISOString().split("T")[0]);
-    document.getElementById('emailInput').addEventListener('change', function () {
-        const email = this.value;
-        fetch(`/offers/fetch-info?email=${encodeURIComponent(email)}`)
-            .then(res => res.json())
-            .then(data => {
-                document.getElementById('candidateNameInput').value = data.candidateName || '';
-                document.getElementById('recruiterOwner').value = data.recruiterOwner || '';
-                document.getElementById('interviewInfo').value = data.interviewTitle || '';
-                document.getElementById('scheduleNote').value = data.note || '';
-            })
-            .catch(err => console.log(err));
-    });
-</script>
-<script th:inline="javascript">
-    // Lấy danh sách candidates từ Thymeleaf vào JavaScript
-    let candidates = /*[[${candidates}]]*/ [];
-
-    document.getElementById('emailInput').addEventListener('change', function () {
-        const selectedEmail = this.value;
-        const nameInput = document.getElementById('candidateNameInput');
-
-        const matched = candidates.find(c => c.email === selectedEmail);
-        if (matched) {
-            nameInput.value = matched.fullName;
-        }
-    });
 </script>

@@ -73,4 +73,8 @@ public class Offer {
     @JoinColumn(name = "interview_id")
     private InterviewSchedule interviewSchedule;
 
+    @ManyToOne
+    @JoinColumn(name = "candidate_id")
+    private Candidate candidate;
+
 }

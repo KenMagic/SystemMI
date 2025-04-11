@@ -18,7 +18,10 @@
 
           <div class="mb-3">
             <label class="form-label">Email</label>
-            <input type="email" th:field="*{email}" class="form-control" required>
+            <input type="email" th:field="*{email}" list="emailList" id="emailInput" class="form-control" required>
+            <datalist id="emailList">
+              <option th:each="c : ${candidates}" th:value="${c.email}"></option>
+            </datalist>
           </div>
 
           <div class="mb-3">
@@ -55,14 +58,22 @@
           </div>
 
           <div class="mb-3">
-            <label>Interview Note</label>
-            <p class="form-control" th:text="${interviewNote}"></p>
+            <label for="interviewInfo" class="form-label">Interview Info</label>
+            <select th:field="*{interviewInfo}" id="interviewInfo" class="form-control">
+              <option value="">Select Interview</option>
+              <option th:each="schedule : ${passedSchedules}"
+                      th:value="${schedule.title}"
+                      th:text="${schedule.title}">
+              </option>
+            </select>
           </div>
 
           <div class="mb-3">
             <label>Status</label>
             <p class="form-control" th:text="${offer.status}"></p>
+            <input type="hidden" th:field="*{status}">
           </div>
+
         </div>
 
         <!-- Cột bên phải -->
@@ -77,11 +88,6 @@
               <option value="3 years">3 years</option>
               <option value="Unlimited">Unlimited</option>
             </select>
-          </div>
-
-          <div class="mb-3">
-            <label>Interview Info</label>
-            <input type="text" th:field="*{interviewInfo}" class="form-control">
           </div>
 
           <div class="mb-3">

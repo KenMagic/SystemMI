@@ -1,10 +1,13 @@
 package pjto.SystemMI.service;
 
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.Offer;
+import pjto.SystemMI.repository.CandidateRepository;
 import pjto.SystemMI.repository.OfferRepository;
 
 import java.time.LocalDate;
@@ -15,9 +18,11 @@ import java.util.Optional;
 public class OfferServiceImpl implements OfferService {
 
     private final OfferRepository offerRepository;
+    private final CandidateRepository candidateRepository;
 
-    public OfferServiceImpl(OfferRepository offerRepository) {
+    public OfferServiceImpl(OfferRepository offerRepository, CandidateRepository candidateRepository) {
         this.offerRepository = offerRepository;
+        this.candidateRepository = candidateRepository;
     }
 
     @Override
@@ -26,8 +31,11 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
+    @Transactional
     public Offer createOffer(Offer offer) {
         offer.setStatus("Waiting for approval");
+        Candidate candidate = offer.getCandidate();
+        candidateRepository.updateCandidate(candidate);
         return offerRepository.save(offer);
     }
 
@@ -40,7 +48,12 @@ public class OfferServiceImpl implements OfferService {
             existingOffer.setDepartment(offer.getDepartment());
             existingOffer.setNotes(offer.getNotes());
             existingOffer.setStatus(offer.getStatus());
-
+            existingOffer.setPosition(offer.getPosition());
+            existingOffer.setContractType(offer.getContractType());
+            existingOffer.setBasicSalary(offer.getBasicSalary());
+            existingOffer.setLevel(offer.getLevel());
+            existingOffer.setRecruiterOwner(offer.getRecruiterOwner());
+            existingOffer.setInterviewInfo(offer.getInterviewInfo());
             existingOffer.setContractStart(offer.getContractStart());
             existingOffer.setContractEnd(offer.getContractEnd());
             existingOffer.setDueDate(offer.getDueDate());
@@ -128,9 +141,40 @@ public class OfferServiceImpl implements OfferService {
         if (optionalOffer.isPresent()) {
             Offer offer = optionalOffer.get();
             offer.setStatus(status);
+
+            // Cập nhật status cho Candidate (nếu có)
+            Candidate candidate = offer.getCandidate();
+            if (candidate != null) {
+                switch (status) {
+                    case "Approved":
+                        candidate.setStatus("Approved Offer");
+                        break;
+                    case "Rejected":
+                        candidate.setStatus("Rejected Offer");
+                        break;
+                    case "Cancelled":
+                        candidate.setStatus("Cancelled Offer");
+                        break;
+                    case "Waiting for Response":
+                        candidate.setStatus("Waiting for Response");
+                        break;
+                    case "Accepted Offer":
+                        candidate.setStatus("Accepted Offer");
+                        break;
+                    case "Declined Offer":
+                        candidate.setStatus("Declined Offer");
+                        break;
+                    default:
+                        candidate.setStatus("Updated");
+                        break;
+                }
+                candidateRepository.updateCandidate(candidate);
+            }
+
             offerRepository.save(offer);
         } else {
             throw new RuntimeException("Offer not found with id: " + id);
         }
     }
+
 }

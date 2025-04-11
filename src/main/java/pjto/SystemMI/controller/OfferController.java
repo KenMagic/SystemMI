@@ -80,39 +80,44 @@ public class OfferController {
     }
 
     @GetMapping("/add")
-    public String showCreateOfferForm(Model model) {
-        List<InterviewSchedule> passedSchedules = interviewScheduleService.getPassedSchedules();
-        List<Candidate> candidatesPassedAndEligible = passedSchedules.stream()
-                .map(InterviewSchedule::getCandidate)
-                .distinct() // tránh duplicate
-                .filter(candidate -> offerService.isEmailEligibleForNewOffer(candidate.getEmail()))
-                .collect(Collectors.toList());
-        model.addAttribute("passedSchedules", passedSchedules);
-        model.addAttribute("offer", new Offer());
-        model.addAttribute("candidates", candidatesPassedAndEligible);
+    public String showAddOfferForm(Model model) {
+        Offer offer = new Offer();
+        model.addAttribute("offer", offer);
+
+        model.addAttribute("candidates", candidateService.getCandidates());
+        model.addAttribute("passedSchedules", interviewScheduleService.getPassedSchedules());
         model.addAttribute("approvers", userService.findByRole(Role.MANAGER));
         model.addAttribute("recruiters", userService.findByRole(Role.RECRUITER));
+        model.addAttribute("contractTypes", offerService.getContractTypes());
+
         model.addAttribute("content", "offer-add");
-        model.addAttribute("tittle", "Add Offer");
+        model.addAttribute("tittle", "Add New Offer");
         return "home-layout";
     }
 
-    @PostMapping
-    public String createOffer(@ModelAttribute Offer offer, Model model) {
-        boolean eligible = offerService.isEmailEligibleForNewOffer(offer.getEmail());
-        if (!eligible) {
-            model.addAttribute("error", "This candidate already has an active offer.");
-            return "home-layout";
-        }
+    @PostMapping("/add")
+    public String addOffer(@ModelAttribute("offer") Offer offer, Model model) {
         try {
+            Candidate candidate = offer.getCandidate();
+            candidate.setStatus("Waiting for approval");
             offerService.createOffer(offer);
             return "redirect:/offers";
         } catch (Exception e) {
             model.addAttribute("error", "Failed to create offer: " + e.getMessage());
-            model.addAttribute("offer", offer);
+
+            model.addAttribute("candidates", candidateService.getCandidates());
+            model.addAttribute("passedSchedules", interviewScheduleService.getPassedSchedules());
+            model.addAttribute("approvers", userService.findByRole(Role.MANAGER));
+            model.addAttribute("recruiters", userService.findByRole(Role.RECRUITER));
+            model.addAttribute("contractTypes", offerService.getContractTypes());
+
+            model.addAttribute("content", "offer-add");
+            model.addAttribute("tittle", "Add New Offer");
             return "home-layout";
         }
     }
+
+
 
     @GetMapping("/edit/{id}")
     public String showEditOfferForm(@PathVariable Long id, Model model) {
@@ -120,8 +125,8 @@ public class OfferController {
         if (offer.isPresent()) {
             Offer existingOffer = offer.get();
             model.addAttribute("offer", existingOffer);
-            model.addAttribute("interviewNote", existingOffer.getInterviewSchedule() != null ?
-                    existingOffer.getInterviewSchedule().getNote() : "No Note Available");
+
+            model.addAttribute("passedSchedules", interviewScheduleService.getPassedSchedules());
             model.addAttribute("approvers", userService.findByRole(Role.MANAGER));
             model.addAttribute("recruiters", userService.findByRole(Role.RECRUITER));
             model.addAttribute("contractTypes", offerService.getContractTypes());
@@ -142,13 +147,17 @@ public class OfferController {
     public String updateOffer( @ModelAttribute Offer offerEdit, Model model) {
         try {
             offerService.updateOffer(offerEdit.getId(), offerEdit);
-            model.addAttribute("content", "offer-edit");
+            model.addAttribute("offer", offerService.viewOffer(offerEdit.getId()).get());
+            model.addAttribute("passedSchedules", interviewScheduleService.getPassedSchedules());
             model.addAttribute("approvers", userService.findByRole(Role.MANAGER));
             model.addAttribute("recruiters", userService.findByRole(Role.RECRUITER));
             model.addAttribute("contractTypes", offerService.getContractTypes());
+            model.addAttribute("content", "offer-edit");
+            model.addAttribute("tittle", "Edit Offer");
             return "home-layout";
         } catch (Exception e) {
             model.addAttribute("error", "Failed to update offer: " + e.getMessage());
+            model.addAttribute("content", "offer-edit");
             model.addAttribute("offer", offerEdit);
             return "home-layout";
         }
