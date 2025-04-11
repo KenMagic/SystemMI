@@ -1,12 +1,14 @@
 package pjto.SystemMI.controller;
 
 import jakarta.mail.MessagingException;
+import jakarta.mail.UIDFolder;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,9 +16,12 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pjto.SystemMI.model.Candidate;
 import pjto.SystemMI.model.InterviewSchedule;
+import pjto.SystemMI.model.Role;
+import pjto.SystemMI.model.User;
 import pjto.SystemMI.service.CandidateService;
 import pjto.SystemMI.service.EmailService;
 import pjto.SystemMI.service.InterviewScheduleService;
+import pjto.SystemMI.service.UserService;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -31,7 +36,8 @@ public class InterviewScheduleController {
     private CandidateService candidateService;
     @Autowired
     private EmailService emailService;
-
+@Autowired
+    private UserService userService;
     public InterviewScheduleController(InterviewScheduleService service) {
         this.service = service;
     }
@@ -56,7 +62,10 @@ public class InterviewScheduleController {
         InterviewSchedule schedule = new InterviewSchedule();
 
         // Lấy danh sách ứng viên và truyền vào model
+        List<User> interviews = userService.findAllByRole(Role.INTERVIEWER);
         List<Candidate> candidates = candidateService.getCandidates();
+        model.addAttribute("interviews", interviews);
+
         model.addAttribute("schedule", schedule);
         model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
         model.addAttribute("content", "interview_form");
@@ -83,7 +92,6 @@ public class InterviewScheduleController {
             // Lấy danh sách ứng viên để hiển thị lại trong form
             List<Candidate> candidates = candidateService.getCandidates();
             model.addAttribute("candidates", candidates);
-
             model.addAttribute("schedule", schedule);
             model.addAttribute("content", "interview_form"); // Trả lại trang thêm lịch phỏng vấn
             return "home-layout";
@@ -109,9 +117,12 @@ public class InterviewScheduleController {
             return "redirect:/interviews"; // Nếu không tìm thấy, quay lại danh sách
         }
 
+        List<User> interviews = userService.findAllByRole(Role.INTERVIEWER);
+
         // Lấy danh sách ứng viên và truyền vào model
         List<Candidate> candidates = candidateService.getCandidates();
         model.addAttribute("schedule", schedule);
+        model.addAttribute("interviews", interviews);
         model.addAttribute("candidates", candidates);  // Thêm danh sách ứng viên vào model
         model.addAttribute("content", "interview_form");
         return "home-layout";
@@ -257,7 +268,7 @@ public class InterviewScheduleController {
 
             //Send email
             try {
-                emailService.sendInterviewScheduleReminderEmail(is.getInterviewerEmail(), is.getInterviewer(), is);
+                emailService.sendInterviewScheduleReminderEmail(is);
             } catch (MessagingException e) {
                 e.printStackTrace();
                 return ResponseEntity.status(500).body("System has failed to send email, please try again later. If this problem persists, please contact the administrator.");

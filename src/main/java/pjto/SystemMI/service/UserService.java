@@ -14,6 +14,8 @@ public interface UserService {
 
     boolean changeUserStatus(Long userId, Status status);
 
+    List<User> findAllByRole(Role role);
+
     void registerUser(User user);
 
     List<User> findAll();

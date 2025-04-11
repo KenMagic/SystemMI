@@ -83,8 +83,6 @@ public class EmailService {
         //Approver is manager's username
         String recipientEmail = userService.getUserEmailByUsername(offer.getApprover());
 
-        String resumePath = "uploads/resumes/" + offer.getInterviewSchedule().getCandidate().getResume();
-
         final Context thContext = new Context();
         thContext.setVariable("recipientFullname", userService.getFullNameByUsername(offer.getApprover()));
         thContext.setVariable("candidateName", offer.getCandidateName());
@@ -92,14 +90,11 @@ public class EmailService {
         thContext.setVariable("dueDate", offer.getDueDate());
         thContext.setVariable("offerLink", RequestUtil.getBaseUrl() + "/offers/" + offer.getId());
 
-        sendEmail(recipientEmail, subject, thContext, OFFER_ACTION_REMINDER_HTML_TEMPLATE, OFFER_ACTION_REMINDER_TEXT_TEMPLATE,
-                true, resumePath);
+        sendEmail(recipientEmail, subject, thContext, OFFER_ACTION_REMINDER_HTML_TEMPLATE, OFFER_ACTION_REMINDER_TEXT_TEMPLATE);
     }
 
 
-    public void sendInterviewScheduleReminderEmail(String recipientEmail,
-                                                   String recipientFullname,
-                                                   InterviewSchedule interviewSchedule) throws MessagingException{
+    public void sendInterviewScheduleReminderEmail(InterviewSchedule interviewSchedule) throws MessagingException{
         String resumePath = "uploads/resumes/" + interviewSchedule.getCandidate().getResume();
 
         String subject = "[IMS][System Reminder] Schedule reminder for: " + interviewSchedule.getTitle()
@@ -107,13 +102,13 @@ public class EmailService {
 
         final Context thContext = new Context();
         //Interviewer should be linked directly with table InterviewSchedule
-        thContext.setVariable("recipientFullname", recipientFullname);
+        thContext.setVariable("recipientFullname", userService.getUsernameByEmail(interviewSchedule.getInterviewer()));
         thContext.setVariable("isToday", LocalDate.now().isEqual(interviewSchedule.getScheduleDate()));
         thContext.setVariable("interviewSchedule", interviewSchedule);
         thContext.setVariable("interviewDetailUrl",
                 RequestUtil.getBaseUrl() + "/interviews/view/" + interviewSchedule.getId());
 
-        sendEmail(recipientEmail, subject, thContext, SCHEDULE_REMINDER_HTML_TEMPLATE, SCHEDULE_REMINDER_TEXT_TEMPLATE,
+        sendEmail(interviewSchedule.getInterviewer(), subject, thContext, SCHEDULE_REMINDER_HTML_TEMPLATE, SCHEDULE_REMINDER_TEXT_TEMPLATE,
                 true, resumePath);
     }
 

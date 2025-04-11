@@ -49,6 +49,7 @@ public class CandidateServiceImpl implements CandidateService {
         candidateRepository.saveCandidate(candidate);
     }
 
+
     @Override
     public void deleteCandidate(long id) {
         candidateRepository.deleteCandidate(id);

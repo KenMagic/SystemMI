@@ -119,15 +119,6 @@
                         <canvas id="myPieChart"></canvas>
                     </div>
 
-                    <div class="toggle-container">
-                        <div class="toggle-indicator"></div>
-                        <div class="toggle-btn active"
-                             onclick="toggleChart('interviews'); fetchChartData('/api/chart-data', 'INTERVIEWS')">INTERVIEWS
-                        </div>
-                        <div class="toggle-btn" onclick="toggleChart('offers'); fetchChartData('/api/chart-data-offer', 'OFFERS')">
-                            OFFERS
-                        </div>
-                    </div>
                 </div>
                 <div class=" col-md-2">
                     <button class="button" id="toggleSingleDates"  >Select Time Periods ▼</button>
@@ -153,6 +144,7 @@
 <!--         Hàm gọi API và render lại biểu đồ   -->
     <script>
         let dataI=null ;
+        let dataO=null ;
 
         let chartInstance = null;
 
@@ -166,7 +158,11 @@
                     if(dataI!=null && labelText.localeCompare("OFFERS")){
                          data= dataI;
 
+                    }  if(dataO!=null && labelText.localeCompare("INTERVIEWS")){
+                        data= dataO;
+
                     }
+
 
                     renderChart(data, labelText);
                 })
@@ -368,10 +364,23 @@
                 const response = await fetch(`/api/get/filter/from-to/circle?startDate=${startDate}&endDate=${endDate}`);
                 if (!response.ok) throw new Error("Lỗi khi lấy dữ liệu");
                 const data = await response.json();
-
-                // Lưu dữ liệu vào biến toàn cục (nếu cần)
+                const response1 = await fetch(`/api/get/filter/from-to/circle?startDate=${startDate}&endDate=${endDate}`);
+                if (!response1.ok) throw new Error("Lỗi khi lấy dữ liệu");
+                const data1 = await response1.json();
+                dataO = data1;
                 dataI = data;
-           renderChart(dataI,typeOfChart);
+                // Lưu dữ liệu vào biến toàn cục (nếu cần)
+                if(typeOfChart.localeCompare("OFFERS")){
+
+                    renderChart(dataI,typeOfChart);
+
+                }else {
+
+
+                    renderChart(dataO,typeOfChart);
+
+                }
+
                 // Vẽ biểu đồ (giả sử bạn có hàm renderChartSingle)
              //   skillChartInstance = renderChartSingle(data);
 

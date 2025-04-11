@@ -81,8 +81,8 @@ public class OfferController {
 
     @GetMapping("/add")
     public String showAddOfferForm(Model model) {
-        Offer offer = new Offer();
-        model.addAttribute("offer", offer);
+        Offer newOffer = new Offer();
+        model.addAttribute("offer", newOffer);
 
         model.addAttribute("candidates", candidateService.getCandidates());
         model.addAttribute("passedSchedules", interviewScheduleService.getPassedSchedules());
@@ -96,26 +96,27 @@ public class OfferController {
     }
 
     @PostMapping("/add")
-    public String addOffer(@ModelAttribute("offer") Offer offer, Model model) {
+    public String addOffer(@ModelAttribute Offer offer, Model model) {
         try {
-            Candidate candidate = offer.getCandidate();
-            candidate.setStatus("Waiting for approval");
+            System.out.println(offer);
             offerService.createOffer(offer);
             return "redirect:/offers";
         } catch (Exception e) {
-            model.addAttribute("error", "Failed to create offer: " + e.getMessage());
+            System.out.println(e.getMessage());
 
+            model.addAttribute("error", "Failed to add offer: " + e.getMessage());
+            model.addAttribute("offer", offer);
             model.addAttribute("candidates", candidateService.getCandidates());
             model.addAttribute("passedSchedules", interviewScheduleService.getPassedSchedules());
             model.addAttribute("approvers", userService.findByRole(Role.MANAGER));
             model.addAttribute("recruiters", userService.findByRole(Role.RECRUITER));
             model.addAttribute("contractTypes", offerService.getContractTypes());
-
             model.addAttribute("content", "offer-add");
             model.addAttribute("tittle", "Add New Offer");
             return "home-layout";
         }
     }
+
 
 
 

@@ -46,6 +46,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public List<User> findAllByRole(Role role) {
+
+        return userRepository.findAllByRole(role);
+    }
+
+    @Override
     public void registerUser(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);

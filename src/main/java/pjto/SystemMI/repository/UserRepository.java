@@ -26,6 +26,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findById(@NonNull long id);
 
     Optional<User> findByEmail(@NonNull String email);
+    @Query("SELECT u FROM User u WHERE u.role = :role")
+    List<User> findAllByRole(@Param("role") Role role);
+
 
     @Query("select u.status from User u where u.id = ?1")
     Status getStatusById(long id);
