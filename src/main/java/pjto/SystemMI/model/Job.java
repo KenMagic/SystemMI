@@ -113,9 +113,6 @@ public class Job {
             errors.append("Working address is required. ");
         }
 
-        if (skills == null || skills.isEmpty()) {
-            errors.append("At least one skill is required. ");
-        }
 
         if (salaryRange == null || !salaryRange.matches("^\\d+ VND(?: - \\d+ VND)?$")) {
             errors.append("Salary range must be in format 'X VND' or 'X VND - Y VND' with no comma.");

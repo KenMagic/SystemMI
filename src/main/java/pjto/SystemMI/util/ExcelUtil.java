@@ -13,8 +13,8 @@ import java.util.List;
 
 public class ExcelUtil {
     private static final String[] OFFER_LIST_HEADER = {"No.", "Candidate Name", "Candidate Email", "Approved By",
-            "Contract Type", "Position", "Level", "Department", "Recruiter Owner", "Interviewer", "Contract Start",
-            "Contract End", "Basic Salary", "Status", "Due Date", "Interview Notes", "Notes"};
+            "Contract Type", "Position", "Level", "Department", "Recruiter Owner", "Interview Info", "Contract Start",
+            "Contract End", "Basic Salary", "Status", "Due Date", "Notes"};
 
     /// Currency format: thousands separator and VND currency symbol (Example: 123,456 ₫)
     private static final String CURRENCY_FORMAT = "#,## [$₫-vi-VN]";
@@ -72,14 +72,14 @@ public class ExcelUtil {
         sheet.setDefaultColumnStyle(6, textCellStyle); //Level
         sheet.setDefaultColumnStyle(7, textCellStyle); //Department
         sheet.setDefaultColumnStyle(8, textCellStyle); //Recruit Owner
-        sheet.setDefaultColumnStyle(9, textCellStyle); //Interviewer
+        sheet.setDefaultColumnStyle(9, textCellStyle); //Interview_info
         sheet.setDefaultColumnStyle(10, dateCellStyle); //Contract Start
         sheet.setDefaultColumnStyle(11, dateCellStyle); //Contract End
         sheet.setDefaultColumnStyle(12, currencyCellStyle); //Basic Salary
         sheet.setDefaultColumnStyle(13, textCellStyle); //Status
         sheet.setDefaultColumnStyle(14, dateCellStyle); //Due Date
-        sheet.setDefaultColumnStyle(15, textCellStyle); //Interview Notes
-        sheet.setDefaultColumnStyle(16, textCellStyle); //Notes
+//        sheet.setDefaultColumnStyle(15, textCellStyle); //Interview Notes
+        sheet.setDefaultColumnStyle(15, textCellStyle); //Notes
 
         int rowIndex = 1;
         int indexNo = 1;
@@ -106,7 +106,7 @@ public class ExcelUtil {
             //Recruiter owner
             currentRow.createCell(8).setCellValue(offer.getRecruiterOwner());
             //Interviewer
-            currentRow.createCell(9).setCellValue(offer.getInterviewSchedule().getInterviewer());
+            currentRow.createCell(9).setCellValue(offer.getInterviewInfo());
             //Contract start
             currentRow.createCell(10).setCellValue(offer.getContractStart());
             //Contract end
@@ -117,10 +117,10 @@ public class ExcelUtil {
             currentRow.createCell(13).setCellValue(offer.getStatus());
             //Due date
             currentRow.createCell(14).setCellValue(offer.getDueDate());
-            //Interview's notes
-            currentRow.createCell(15).setCellValue(offer.getInterviewSchedule().getNote());
+//            //Interview's notes
+//            currentRow.createCell(15).setCellValue(offer.getInterviewSchedule().getNote());
             //Notes
-            currentRow.createCell(16).setCellValue(offer.getNotes());
+            currentRow.createCell(15).setCellValue(offer.getNotes());
         }
 
         // Auto-size columns

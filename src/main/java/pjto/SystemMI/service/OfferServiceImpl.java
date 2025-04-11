@@ -16,7 +16,8 @@ import java.util.Optional;
 
 @Service
 public class OfferServiceImpl implements OfferService {
-
+    @Autowired
+    CandidateService candidateService;
     private final OfferRepository offerRepository;
     private final CandidateRepository candidateRepository;
 
@@ -34,8 +35,6 @@ public class OfferServiceImpl implements OfferService {
     @Transactional
     public Offer createOffer(Offer offer) {
         offer.setStatus("Waiting for approval");
-        Candidate candidate = offer.getCandidate();
-        candidateRepository.updateCandidate(candidate);
         return offerRepository.save(offer);
     }
 
@@ -141,40 +140,14 @@ public class OfferServiceImpl implements OfferService {
         if (optionalOffer.isPresent()) {
             Offer offer = optionalOffer.get();
             offer.setStatus(status);
+            System.out.println("status updated nè " + offer.getStatus());
+            Candidate can = candidateService.findByEmail(offer.getEmail());
+            can.setStatus(status);
+            System.out.println("status updated nè " + can);
 
-            // Cập nhật status cho Candidate (nếu có)
-            Candidate candidate = offer.getCandidate();
-            if (candidate != null) {
-                switch (status) {
-                    case "Approved":
-                        candidate.setStatus("Approved Offer");
-                        break;
-                    case "Rejected":
-                        candidate.setStatus("Rejected Offer");
-                        break;
-                    case "Cancelled":
-                        candidate.setStatus("Cancelled Offer");
-                        break;
-                    case "Waiting for Response":
-                        candidate.setStatus("Waiting for Response");
-                        break;
-                    case "Accepted Offer":
-                        candidate.setStatus("Accepted Offer");
-                        break;
-                    case "Declined Offer":
-                        candidate.setStatus("Declined Offer");
-                        break;
-                    default:
-                        candidate.setStatus("Updated");
-                        break;
-                }
-                candidateRepository.updateCandidate(candidate);
-            }
-
+            candidateService.saveCandidate(can);
             offerRepository.save(offer);
-        } else {
-            throw new RuntimeException("Offer not found with id: " + id);
+
         }
     }
-
 }

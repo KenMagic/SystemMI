@@ -42,8 +42,8 @@
             <select th:field="*{approver}" required class="form-control">
               <option value="">Select an Approver</option>
               <option th:each="approver : ${approvers}"
-                      th:value="${approver.fullName}"
-                      th:text="${approver.fullName}">
+                      th:value="${approver.username}"
+                      th:text="${approver.username}">
               </option>
             </select>
           </div>

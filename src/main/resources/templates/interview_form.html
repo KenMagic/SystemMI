@@ -57,7 +57,10 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Interviewer *</label>
-                        <input type="text" class="form-control" th:field="*{interviewer}" required />
+                        <input list="interEmails" type="text" class="form-control" th:field="*{interviewer}" required />
+                        <datalist id="interEmails">
+                            <option th:each="interviews : ${interviews}" th:value="${interviews.email}"></option>
+                        </datalist>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Location</label>
